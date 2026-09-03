@@ -14,24 +14,33 @@ import { useApp } from '@/lib/store';
 import type { OnboardingAnswers, PlanResult, ScarcityInfo, WeatherSnapshot } from '@/lib/types';
 import type { ProfileSummary } from '@/lib/store';
 
+/** JSON payload shape returned by GET /api/plan */
+interface PlanPreviewPayload {
+  profile?: ProfileSummary;
+  weather?: WeatherSnapshot | null;
+  engine?: string | null;
+  plan?: PlanResult | null;
+  blurredPreview?: {
+    engine: string;
+    insight: string | null;
+    weatherNote: string | null;
+    targets?: { calories: number; protein: number; carbs: number; fat: number };
+    sampleMeals: { slot: string; name: string; emoji: string; calories: number; protein: number }[];
+    lockedDays: number;
+  } | null;
+}
+
 export default function Home() {
   const { view, setView, profile, setProfile, plan, setPlan, weather, setWeather, engine, setEngine, reset } = useApp();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [scarcity, setScarcity] = useState<ScarcityInfo | null>(null);
-  const [preview, setPreview] = useState<Awaited<ReturnType<typeof loadPreview>> | null>(null);
+  const [preview, setPreview] = useState<PlanPreviewPayload | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const startedGeneration = useRef(false);
 
   // zustand persist hydration guard
   useEffect(() => { setHydrated(true); }, []);
-
-  // ── fetch plan preview (paywall teaser) + scarcity once generation starts ──
-  async function loadPreview(pid: string) {
-    const r = await fetch(`/api/plan?profileId=${pid}`);
-    if (!r.ok) return null;
-    return r.json();
-  }
 
   // ── 1. onboarding complete → persist profile → generate plan ──
   const handleOnboardingComplete = async (answers: OnboardingAnswers) => {
@@ -69,7 +78,11 @@ export default function Home() {
     }
   };
 
-  // ── 2. generating screen: kick off AI generation once, then reveal paywall ──
+  // ── 2. generating screen: fast baseline → poll until AI upgrade lands ──
+  // The server saves a DB baseline in ~2s, then upgrades it to the AI plan
+  // in the background (7 parallel per-day calls, ~15-25s). We poll and
+  // proceed as soon as the AI plan lands — or with the baseline after a
+  // grace window. Hard cap guarantees the screen can never hang forever.
   useEffect(() => {
     if (view !== 'generating' || startedGeneration.current) return;
     const pid = profile?.id ?? window.localStorage.getItem('ai-diet-architect-profile');
@@ -77,29 +90,95 @@ export default function Home() {
     startedGeneration.current = true;
 
     let cancelled = false;
-    (async () => {
+    const t0 = Date.now();
+    const MIN_THEATER = 11_000; // let the reveal land
+    const AI_GRACE = 33_000;    // proceed with baseline if AI hasn't landed by now
+    const HARD_CAP = 50_000;    // never hang: proceed with whatever exists
+
+    const fetchJson = async (url: string, init?: RequestInit, ms = 30_000) => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
       try {
-        await fetch('/api/generate-plan', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ profileId: pid }),
-        });
-        const [planData, sc] = await Promise.all([
-          loadPreview(pid),
-          fetch('/api/scarcity').then((r) => r.json()).catch(() => null),
-        ]);
-        if (cancelled) return;
-        setPreview(planData);
-        setScarcity(sc);
-        setEngine(planData?.engine ?? null);
-        // minimum theater time so the reveal lands
-        await new Promise((r) => setTimeout(r, 1400));
-        if (!cancelled) setView('paywall');
-      } catch {
-        if (!cancelled) setView('paywall');
+        const r = await fetch(url, { ...init, signal: ctrl.signal });
+        const data = r.ok ? await r.json().catch(() => null) : null;
+        return { ok: r.ok, data };
+      } finally {
+        clearTimeout(timer);
       }
+    };
+
+    (async () => {
+      // kick generation (2 attempts) — server persists a baseline fast
+      for (let attempt = 0; attempt < 2 && !cancelled; attempt++) {
+        try {
+          const res = await fetchJson('/api/generate-plan', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ profileId: pid }),
+          }, 30_000);
+          if (res.ok) break;
+        } catch { /* retry */ }
+        await new Promise((r) => setTimeout(r, 2_500));
+      }
+
+      // scarcity (independent, best-effort)
+      fetchJson('/api/scarcity', undefined, 10_000)
+        .then((s) => { if (!cancelled && s.ok && s.data) setScarcity(s.data); })
+        .catch(() => {});
+
+      // poll plan state every 2s
+      let hasPlan = false;
+      let engineSeen: string | null = null;
+      while (!cancelled) {
+        try {
+          const r = await fetchJson(`/api/plan?profileId=${pid}`, undefined, 15_000);
+          if (r.ok && r.data) {
+            hasPlan = !!(r.data.blurredPreview || r.data.plan);
+            engineSeen = r.data.engine ?? null;
+            setPreview(r.data);
+            setEngine(engineSeen);
+          }
+        } catch { /* keep polling */ }
+
+        const elapsed = Date.now() - t0;
+        const ready = hasPlan && elapsed >= MIN_THEATER && (engineSeen === 'ai' || elapsed >= AI_GRACE);
+        if (ready || elapsed >= HARD_CAP) break;
+        await new Promise((r) => setTimeout(r, 2_000));
+      }
+
+      if (!cancelled) setView('paywall');
     })();
     return () => { cancelled = true; };
   }, [view, profile, setView, setEngine]);
+
+  // ── 2b. paywall: live-upgrade watcher ──
+  // The AI pool finishes ~35-50s after generation started. If the user
+  // already reached the paywall with the baseline plan, keep polling so
+  // the teaser silently upgrades to the AI plan the moment it lands.
+  const watchedUpgrade = useRef(false);
+  useEffect(() => {
+    if (view !== 'paywall' || watchedUpgrade.current) return;
+    const pid = profile?.id ?? window.localStorage.getItem('ai-diet-architect-profile');
+    if (!pid) return;
+    watchedUpgrade.current = true;
+
+    let cancelled = false;
+    const t0 = Date.now();
+    (async () => {
+      while (!cancelled && Date.now() - t0 < 75_000) {
+        await new Promise((r) => setTimeout(r, 3_000));
+        try {
+          const r = await fetch(`/api/plan?profileId=${pid}`);
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (cancelled) return;
+          setPreview(j);
+          setEngine(j.engine ?? null);
+          if (j.engine === 'ai') return; // upgrade landed — teaser now shows the AI plan
+        } catch { /* keep watching */ }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [view, profile, setEngine]);
 
   // ── 3. payment success → load full plan → dashboard ──
   const handlePaid = async () => {
@@ -133,6 +212,7 @@ export default function Home() {
   const handleSignOut = () => {
     window.localStorage.removeItem('ai-diet-architect-profile');
     startedGeneration.current = false;
+    watchedUpgrade.current = false;
     reset();
     setPreview(null);
   };

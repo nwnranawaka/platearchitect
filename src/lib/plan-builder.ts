@@ -98,7 +98,7 @@ export async function buildPlanFromDatabase(
   }
   function a0(x: OnboardingAnswers) { return x.diet; }
 
-  const scale = (m: Omit<R, 'ingredientsParsed' | 'instructionsParsed' | 'tagsParsed'>, k: number) => Math.max(5, Math.round(m * k));
+  const scale = (m: number, k: number) => Math.max(5, Math.round(m * k));
 
   const days = Array.from({ length: 7 }, (_, i) => {
     // rotate offset so each day differs

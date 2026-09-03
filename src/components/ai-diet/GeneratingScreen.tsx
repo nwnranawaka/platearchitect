@@ -19,8 +19,17 @@ const PHASES = [
   'Final quality check by the AI architect…',
 ];
 
+// Rotating reassurance while the last phase runs — the screen must never look frozen
+const STILL_WORKING = [
+  'Cross-checking NASM macro precision…',
+  'Fine-tuning with live weather + local market data…',
+  'Polishing your chef instructions…',
+  'Almost there — finalizing your plan…',
+];
+
 export default function GeneratingScreen({ done }: { done: boolean }) {
   const [phase, setPhase] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   const idx = useRef(0);
 
   useEffect(() => {
@@ -28,8 +37,12 @@ export default function GeneratingScreen({ done }: { done: boolean }) {
       idx.current = Math.min(idx.current + 1, PHASES.length - 1);
       setPhase(idx.current);
     }, 1600);
-    return () => clearInterval(t);
+    const e = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => { clearInterval(t); clearInterval(e); };
   }, []);
+
+  const atLastPhase = phase === PHASES.length - 1;
+  const statusLine = STILL_WORKING[Math.floor(elapsed / 4) % STILL_WORKING.length];
 
   return (
     <div className="god-root min-h-screen flex flex-col items-center justify-center px-6 text-center">
@@ -49,6 +62,17 @@ export default function GeneratingScreen({ done }: { done: boolean }) {
         {done ? 'Plan ready — preparing reveal…' : 'Architecting your plan…'}
       </h1>
       <p className="text-white/40 text-sm mt-2">Running on NASM standards + your local food supply</p>
+
+      {/* rotating live status — prevents the frozen look during AI upgrade */}
+      <AnimatePresence mode="wait">
+        {atLastPhase && !done && (
+          <motion.p key={statusLine}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="text-[#00e5ff]/70 text-xs mt-3 tracking-wide">
+            {statusLine}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       {/* phase list */}
       <div className="mt-9 w-full max-w-md space-y-2.5 text-left">

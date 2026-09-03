@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://fdc.nal.usda.gov/api-guide",
+    "name": "FoodData Central API Guide",
+    "snippet": "The USDA FoodData Central API provides assistance to application developers wishing to incorporate nutrient data into their applications or websites.",
+    "host_name": "fdc.nal.usda.gov",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://spikeapi.com/blog/top-nutrition-apis-for-developers-2026",
+    "name": "Top Nutrition APIs for App Developers in 2026",
+    "snippet": "Dec 9, 2025 — USDA FoodData Central provides unlimited access to government nutrition data at no cost. Open Food Facts offers a free, open-source database. Read more",
+    "host_name": "spikeapi.com",
+    "rank": 1,
+    "date": "Dec 9, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.edamam.com",
+    "name": "Edamam - Food Database API, Nutrition API and Recipe API",
+    "snippet": "Food database and nutrition data provider to wellness and health applications. Try our Food Database API, Nutrition Analysis API and Recipe Search API.",
+    "host_name": "www.edamam.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://about.greenchoicenow.com/nutrition-data-api-comparison",
+    "name": "Best Nutrition Databases and Nutrition APIs",
+    "snippet": "Jan 22, 2026 — Edamam offers a nutrition analysis API starting at $299/month, maintaining a database of 615,000+ UPCs and 10,000 generic foods .",
+    "host_name": "about.greenchoicenow.com",
+    "rank": 3,
+    "date": "Jan 22, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://blog.suggestic.com/food-api-ultimate-list",
+    "name": "Food API: 17 Most Popular Food APIs [2026 Update]",
+    "snippet": "Jun 25, 2022 — The major providers ( USDA , Edamam , Spoonacular, Nutritionix , USDA FoodData Central is the largest public dataset, full nutrient profiles.  ...",
+    "host_name": "blog.suggestic.com",
+    "rank": 4,
+    "date": "Jun 25, 2022",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.eatfresh.tech/blog/top-8-nutrition-apis-for-meal-planning-2024",
+    "name": "Top 8 Nutrition APIs for Meal Planning 2024",
+    "snippet": "Nov 16, 2024 — Here's a quick rundown of the top 8 options: Edamam Nutrition Analysis API ; USDA FoodData Central API; Nutritionix API; Spoonacular API; API ... Read more",
+    "host_name": "www.eatfresh.tech",
+    "rank": 5,
+    "date": "Nov 16, 2024",
+    "favicon": ""
+  },
+  {
+    "url": "https://fdc.nal.usda.gov/faq",
+    "name": "FoodData Central FAQ",
+    "snippet": "The API on the USDA Food Composition Databases website was discontinued on March 31, 2020. Users are encouraged to use the new API system on FoodData Central .",
+    "host_name": "fdc.nal.usda.gov",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://calorieapi.com/blog/best-food-nutrition-apis-2025",
+    "name": "Best Nutrition API: Developer Comparison - Calorie API",
+    "snippet": "Jun 1, 2026 — Compare the best food nutrition APIs: Calorie API, Edamam, Nutritionix , Spoonacular, and Open Food Facts on price, accuracy, and limits.",
+    "host_name": "calorieapi.com",
+    "rank": 7,
+    "date": "Jun 1, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://ymove.app/nutrition-api/top-nutrition-apis",
+    "name": "Top 8 Nutrition APIs in 2026 (Compared)",
+    "snippet": "The 8 best nutrition APIs in 2026, compared : YMove, Edamam , USDA FoodData Central , fatsecret, Nutritionix , Open Food Facts, Spoonacular, and API Ninjas.",
+    "host_name": "ymove.app",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

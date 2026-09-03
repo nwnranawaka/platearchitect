@@ -1,0 +1,65 @@
+[
+  {
+    "url": "https://www.nasm.org/resources/calorie-calculator?srsltid=AfmBOornJHu0t4eoCIYacM14xTym9qpLVniliNYSUoc3jFrBZ_zsSYlY",
+    "name": "NASM Calorie Calculator | Free Daily Calorie Needs Tool",
+    "snippet": "You can calculate it using the Mifflin-St Jeor equation: Men: (10 × weight in kg) + (6.25 × height in cm) - (5 × age in years) + 5 ; Women: (10 × weight in kg) ... Read more",
+    "host_name": "www.nasm.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://reference.medscape.com/calculator/846/mifflin-st-jeor-equation-calculator",
+    "name": "Mifflin-St Jeor Equation Calculator",
+    "snippet": "Clinical calculator using the Mifflin-St Jeor equation to predict resting energy expenditure and daily caloric needs in healthy adult populations.",
+    "host_name": "reference.medscape.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.promealplan.com/en/blog/mifflin-st-jeor-equation-coaches-guide",
+    "name": "Mifflin-St Jeor Calculator — Free BMR Tool for Coaches",
+    "snippet": "Apr 9, 2026 — The formula is BMR = (10 x weight in kg) + (6.25 x height in cm) - (5 x age in years), then add 5 for men or subtract 161 for women.",
+    "host_name": "www.promealplan.com",
+    "rank": 2,
+    "date": "Apr 9, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://tdeecalculator.org/mifflin-st-jeor-equation",
+    "name": "Mifflin–St Jeor Equation | The Most Accurate BMR Formula",
+    "snippet": "May 24, 2026 — For men: BMR = (10 x weight) + (6.25 x height) - (5 x age) + 5. For women: BMR = (10 x weight) + (6.25 x height) - (5 x age) - 161.",
+    "host_name": "tdeecalculator.org",
+    "rank": 3,
+    "date": "May 24, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://nutriadmin.com/tools/bmr/mifflin-st-jeor-calculator",
+    "name": "Mifflin-St Jeor Calculator | NutriAdmin Free Tools",
+    "snippet": "Use the Mifflin-St Jeor equation — the gold standard for BMR — to calculate metabolic rate and inform macro targets. BMR (kcal/day) = 10 × weight (kg) + 6.25 × ...",
+    "host_name": "nutriadmin.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.nasm.org/resource-center/blog/nutrition/resting-metabolic-rate-how-to-calculate-and-understand-yours?srsltid=AfmBOopuBtgwN6i55FaWrf4TRLXBg_PUbTINaQq9wf7cDaJGsXWNh8Wm",
+    "name": "Resting Metabolic Rate: How to Calculate and Understand",
+    "snippet": "Common prediction models include the Harris-Benedict, Mifflin - St Jeor , Katch-McArdle, and Cunningham equations . Personal trainers should remind clients that ... Read more",
+    "host_name": "www.nasm.org",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.healthline.com/health/how-to-calculate-your-basal-metabolic-rate",
+    "name": "How to Calculate Your Basal Metabolic Rate",
+    "snippet": "To calculate your BMR /RMR using the Mifflin - St . Jeor equation Trusted Source , you'll need to use one of two equations : Males: 10 × weight (in kilograms) + ... Read more",
+    "host_name": "www.healthline.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  }
+]

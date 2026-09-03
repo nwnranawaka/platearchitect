@@ -1,0 +1,533 @@
+    45→   454→
+    46→   455→/* ✅ OK: wrapper with inset:0 gives it known height */
+    47→   456→.content-left { position: absolute; inset: 0; width: 55%; }
+    48→   457→.title { position: absolute; top: 26%; }  /* 26% of 1123px ✓ */
+    49→   458→
+    50→   459→/* ❌ BANNED: wrapper without height, percentage is undefined */
+    51→   460→.content-left { position: absolute; left: 12%; top: 0; width: 55%; }
+    52→   461→.title { position: absolute; top: 26%; }  /* 26% of WHAT? → overlap */
+    53→   462→```
+    54→   463→
+    55→   464→---
+    56→   465→
+    57→   466→# PART 4: COVER COLOR RULES
+    58→   467→
+    59→   468→> Cover colors must be consistent with the body color system - they cannot exist independently.
+    60→   469→> **The cascade palette CSS output includes `--c-*` aliases** that map directly to cover template variables. Paste the CSS output into cover HTML's `:root` block — template 01 works without any manual color translation.
+    61→   470→
+    62→   471→```
+    63→   472→Cover primary    = Body theme color
+    64→   473→Cover secondary  = Primary lightness variant (±20% lightness)
+    65→   474→Cover background = Pure white / very light gray / primary at 5-8% opacity
+    66→   475→```
+    67→   476→
+    68→   477→### Absolutely Forbidden
+    69→   478→
+    70→   479→- ❌ Dark large-area solid backgrounds (dark blue, dark green, black filling the page)
+    71→   480→- ❌ Gradient backgrounds (any `linear-gradient` / `radial-gradient` as large-area fill)
+    72→   481→- ❌ High-saturation color schemes
+    73→   482→- ❌ Rainbow / multi-color gradients
+    74→   483→- ❌ Dense textures or patterns
+    75→   484→- ❌ Piling on decorative elements - restraint > clutter
+    76→   485→- ❌ More than 2 typefaces on a cover
+    77→   486→- ❌ Centered text + gradient/solid background (PowerPoint aesthetic)
+    78→   487→
+    79→   488→### Safe Cover Color Schemes (Reference Only)
+    80→   489→
+    81→   490→> ⚠️ These are **examples for reference**. In normal workflow, run `palette.cascade --title "<title>" --mode minimal --format css` to generate the actual cover colors. Do NOT copy these hex values directly.
+    82→   491→
+    83→   492→> ✅ **Cascade CSS output includes `--c-*` aliases.** The `--format css` output automatically appends cover-compatible aliases (`--c-bg`, `--c-accent`, `--c-text`, `--c-muted`, `--c-mid`, `--c-surface`) mapped from cascade roles. Template 01 can consume the CSS output directly — no manual variable translation needed.
+    84→   493→>
+    85→   494→> | Cover alias | Cascade source | Tier | Purpose |
+    86→   495→> |------------|---------------|------|---------|
+    87→   496→> | `--c-bg` | `--page-bg` | XL | Cover background |
+    88→   497→> | `--c-accent` | `--accent` | XS | Decorative lines, labels |
+    89→   498→> | `--c-text` | `--text-primary` | text | Title text |
+    90→   499→> | `--c-muted` | `--text-muted` | text | Subtitle, footer |
+    91→   500→> | `--c-mid` | `--header-fill` | M | Structural fills |
+    92→   501→> | `--c-surface` | `--card-bg` | L | Card/container bg |
+    93→   502→
+    94→   503→| Name | Primary | Secondary | Background | Use Case |
+    95→   504→|------|---------|-----------|------------|----------|
+    96→   505→| Ink Stone | `#1a1a2e` | `#4a4a5e` | `#fafafa` | Business, formal |
+    97→   506→| Indigo | `#1e3a5f` | `#2d5f8a` | `#f5f8fb` | Technology, reports |
+    98→   507→| Warm Chestnut | `#5c3d2e` | `#8a6b5a` | `#faf6f3` | Culture, branding |
+    99→   508→| Moss Green | `#2d4a3e` | `#4a7a6a` | `#f5f8f6` | Nature, health |
+   100→   509→| Deep Crimson | `#6b2d3e` | `#9a4a5e` | `#faf5f6` | Traditional, elegant |
+   101→   510→
+   102→   511→---
+   103→   512→
+   104→   513→# PART 4.5: ACADEMIC COVER TEMPLATES (Templates 03-04)
+   105→   514→
+   106→   515→> **Academic covers are exempt from PART 4 color rules.** Academic papers, theses, and research reports traditionally use dark backgrounds with light text - this is the established scholarly visual language. Templates 03-04 follow LaTeX title page conventions translated to HTML/CSS.
+   107→   516→
+   108→   517→**All 2 templates share these rules:**
+   109→   518→- Page size: `width: 794px; height: 1123px` (A4 at 96dpi)
+   110→   519→- Full-bleed dark background (edge-to-edge, no margins)
+   111→   520→- Serif font for titles (Playfair Display / Noto Serif SC), sans-serif for metadata
+   112→   521→- Generated as HTML → Playwright `page.pdf()` → pypdf merge (same pipeline as Report covers)
+   113→   522→- `<link>` tag for Google Fonts (NOT `@import`)
+   114→   523→
+   115→   524→**Content slots (all templates):**
+   116→   525→| Slot | Required | Example |
+   117→   526→|------|----------|---------|
+   118→   527→| `label` | Optional | `RESEARCH PAPER`, `博士论文` |
+   119→   528→| `title` | **Required** | Paper title (auto-wrap, max 3 lines) |
+   120→   529→| `subtitle` | Optional | Subtitle or abstract excerpt |
+   121→   530→| `authors` | **Required** | Author name(s) |
+   122→   531→| `institution` | Optional | University / lab / affiliation |
+   123→   532→| `keywords` | Optional | Keyword list |
+   124→   533→| `footer_left` | Optional | Journal name, DOI |
+   125→   534→| `footer_right` | Optional | Date, version |
+   126→   535→
+   127→   536→---
+   128→   537→
+   129→   538→## Template 03: Academic Vertical Anchor - Dark bg + Left vertical line + Left-aligned
+   130→   539→
+   131→   540→**Design intent:** Emulates the classic arXiv/preprint cover. A bold vertical accent line anchors the left edge, all text left-aligned with generous vertical rhythm. Serious, no-frills.
+   132→   541→
+   133→   542→```
+   134→   543→┌─────────────────────────────┐
+   135→   544→│ ┃                           │
+   136→   545→│ ┃  LABEL (9pt, accent)      │  ← y = H - 3.5cm
+   137→   546→│ ┃                           │
+   138→   547→│ ┃  Title (32pt Bold)        │  ← y = H - 6cm, line-height 42pt
+   139→   548→│ ┃  Title line 2             │
+   140→   549→│ ┃                           │
+   141→   550→│ ┃  Subtitle (12pt)          │  ← y = H - 14cm
+   142→   551→│ ┃                           │
+   143→   552→│ ┃  Authors (12pt, white)    │  ← y = H - 18cm
+   144→   553→│ ┃  Institution (10pt)       │
+   145→   554→│ ┃                           │
+   146→   555→│ ┃  Footer L       Footer R  │
+   147→   556→└─────────────────────────────┘
+   148→   557→┃ = vertical accent line at x=1.5cm, 2.5pt width
+   149→   558→```
+   150→   559→
+   151→   560→**Best for:** Research papers, technical reports, arXiv preprints
+   152→   561→
+   153→   562→**HTML structure:**
+   154→   563→```html
+   155→   564→<!DOCTYPE html>
+   156→   565→<html lang="en">
+   157→   566→<head>
+   158→   567→  <meta charset="UTF-8">
+   159→   568→  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Noto+Serif+SC:wght@400;700;900&family=Inter:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+   160→   569→  <style>
+   161→   570→    @page { size: 794px 1123px; margin: 0; }
+   162→   571→    :root {
+   163→   572→      --c-bg: #162032;
+   164→   573→      --c-accent: #8B7E5A;
+   165→   574→      --c-text: #FFFFFF;
+   166→   575→      --c-muted: #8898A8;
+   167→   576→      --c-footer: #607080;
+   168→   577→    }
+   169→   578→    html, body { margin: 0; padding: 0; width: 794px; height: 1123px; background: var(--c-bg); color: var(--c-text); font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+   170→   579→    @media screen {
+   171→   580→      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+   172→   581→      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.3); }
+   173→   582→    }
+   174→   583→    .cover { width: 794px; height: 1123px; position: relative; box-sizing: border-box; }
+   175→   584→    .vline { position: absolute; left: 57px; top: 76px; bottom: 76px; width: 2.5px; background: var(--c-accent); }
+   176→   585→    .content { position: absolute; left: 83px; right: 76px; top: 0; bottom: 0; }
+   177→   586→    .label { position: absolute; top: 132px; font-size: 9pt; color: var(--c-accent); letter-spacing: 3px; text-transform: uppercase; font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+   178→   587→    .title { position: absolute; top: 228px; font-size: 32pt; font-weight: 700; line-height: 1.3; font-family: 'Playfair Display', 'Noto Serif SC', serif; color: var(--c-text); max-width: 580px; }
+   179→   588→    .subtitle { position: absolute; top: 530px; font-size: 12pt; line-height: 1.5; color: var(--c-muted); max-width: 500px; }
+   180→   589→    .authors { position: absolute; top: 680px; font-size: 12pt; color: var(--c-text); }
+   181→   590→    .institution { position: absolute; top: 740px; font-size: 10pt; color: var(--c-muted); line-height: 1.4; }
+   182→   591→    .footer { position: absolute; bottom: 76px; left: 0; right: 0; display: flex; justify-content: space-between; font-size: 9pt; color: var(--c-footer); }
+   183→   592→  </style>
+   184→   593→</head>
+   185→   594→<body>
+   186→   595→  <div class="cover">
+   187→   596→    <div class="vline"></div>
+   188→   597→    <div class="content">
+   189→   598→      <div class="label"><!-- LABEL --></div>
+   190→   599→      <div class="title"><!-- TITLE --></div>
+   191→   600→      <div class="subtitle"><!-- SUBTITLE --></div>
+   192→   601→      <div class="authors"><!-- AUTHORS --></div>
+   193→   602→      <div class="institution"><!-- INSTITUTION --></div>
+   194→   603→      <div class="footer">
+   195→   604→        <span><!-- FOOTER_LEFT --></span>
+   196→   605→        <span><!-- FOOTER_RIGHT --></span>
+   197→   606→      </div>
+   198→   607→    </div>
+   199→   608→  </div>
+   200→   609→</body>
+   201→   610→</html>
+   202→   611→```
+   203→   612→
+   204→   613→**Default palette (override via `palette.cascade --intent <intent> --mode dark --format css`):**
+   205→   614→| Name | `--c-bg` | `--c-accent` | `--c-muted` | Use case |
+   206→   615→|------|----------|------------|----------|----------|
+   207→   616→| Deep Sea | `#162032` | `#8B7E5A` | `#8898A8` | General academic |
+   208→   617→| Indigo | `#1e3a5f` | `#2d5f8a` | `#7A90A5` | Technical |
+   209→   618→| Ink Stone | `#1a1a2e` | `#4a4a5e` | `#8080A0` | Formal occasions |
+   210→   619→
+   211→   620→> ⚠️ These are **fallback defaults** when the palette system is unavailable. In normal workflow, run `palette.cascade` to generate mathematically harmonious colors and inject them into the `:root` variables.
+   212→   621→
+   213→   622→---
+   214→   623→
+   215→   624→## Template 04: Academic Symmetric - Dark bg + Top/bottom lines + Centered
+   216→   625→
+   217→   626→**Design intent:** Emulates the classic IEEE/ACM Transactions title page. Perfect bilateral symmetry, thick horizontal rules frame the content zone. Formal and authoritative.
+   218→   627→
+   219→   628→```
+   220→   629→┌─────────────────────────────┐
+   221→   630→│                             │
+   222→   631→│   ══════════════════════    │  ← Top rule y=H-3cm, 2pt
+   223→   632→│                             │
+   224→   633→│        LABEL (centered)     │
+   225→   634→│                             │
+   226→   635→│     Title (28-30pt Bold)    │
+   227→   636→│                             │
+   228→   637→│        Subtitle             │
+   229→   638→│                             │
+   230→   639→│          Authors              │
+   231→   640→│       Institution           │
+   232→   641→│                             │
+   233→   642→│   ══════════════════════    │  ← Bottom rule y=3cm, 2pt
+   234→   643→│      Journal · Date         │
+   235→   644→└─────────────────────────────┘
+   236→   645→```
+   237→   646→
+   238→   647→**Best for:** Top journal submissions, IEEE/ACM papers, theses
+   239→   648→
+   240→   649→**HTML structure:**
+   241→   650→```html
+   242→   651→<!DOCTYPE html>
+   243→   652→<html lang="en">
+   244→   653→<head>
+   245→   654→  <meta charset="UTF-8">
+   246→   655→  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Noto+Serif+SC:wght@400;700;900&family=Inter:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+   247→   656→  <style>
+   248→   657→    @page { size: 794px 1123px; margin: 0; }
+   249→   658→    :root {
+   250→   659→      --c-bg: #162032;
+   251→   660→      --c-accent: #4A90C4;
+   252→   661→      --c-text: #FFFFFF;
+   253→   662→      --c-muted: #90A8C0;
+   254→   663→    }
+   255→   664→    html, body { margin: 0; padding: 0; width: 794px; height: 1123px; background: var(--c-bg); color: var(--c-text); font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+   256→   665→    @media screen {
+   257→   666→      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+   258→   667→      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.3); }
+   259→   668→    }
+   260→   669→    .cover { width: 794px; height: 1123px; position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; }
+   261→   670→    .rule-top, .rule-bottom { position: absolute; left: 114px; right: 114px; height: 2px; background: var(--c-accent); }
+   262→   671→    .rule-top { top: 114px; }
+   263→   672→    .rule-bottom { bottom: 114px; }
+   264→   673→    .center-block { position: absolute; top: 0; bottom: 0; left: 114px; right: 114px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+   265→   674→    .label { font-size: 9pt; color: var(--c-accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px; font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+   266→   675→    .title { font-size: 30pt; font-weight: 700; line-height: 1.3; font-family: 'Playfair Display', 'Noto Serif SC', serif; margin-bottom: 24px; max-width: 500px; }
+   267→   676→    .subtitle { font-size: 14pt; color: var(--c-muted); margin-bottom: 40px; max-width: 450px; line-height: 1.5; }
+   268→   677→    .authors { font-size: 12pt; margin-bottom: 12px; }
+   269→   678→    .institution { font-size: 10pt; color: var(--c-muted); line-height: 1.4; }
+   270→   679→    .footer { position: absolute; bottom: 57px; left: 114px; right: 114px; text-align: center; font-size: 9pt; color: var(--c-muted); }
+   271→   680→  </style>
+   272→   681→</head>
+   273→   682→<body>
+   274→   683→  <div class="cover">
+   275→   684→    <div class="rule-top"></div>
+   276→   685→    <div class="rule-bottom"></div>
+   277→   686→    <div class="center-block">
+   278→   687→      <div class="label"><!-- LABEL --></div>
+   279→   688→      <div class="title"><!-- TITLE --></div>
+   280→   689→      <div class="subtitle"><!-- SUBTITLE --></div>
+   281→   690→      <div class="authors"><!-- AUTHORS --></div>
+   282→   691→      <div class="institution"><!-- INSTITUTION --></div>
+   283→   692→    </div>
+   284→   693→    <div class="footer"><!-- FOOTER --></div>
+   285→   694→  </div>
+   286→   695→</body>
+   287→   696→</html>
+   288→   697→```
+   289→   698→
+   290→   699→**Default palette (override via `palette.cascade --intent <intent> --mode dark --format css`):**
+   291→   700→| Name | `--c-bg` | `--c-accent` | `--c-muted` | Use case |
+   292→   701→|------|----------|------------|----------|----------|
+   293→   702→| Midnight Blue | `#162032` | `#4A90C4` | `#90A8C0` | Math/theoretical |
+   294→   703→| Ink Blue | `#0D1B2A` | `#3D5A80` | `#8898A8` | Formal reports |
+   295→   704→| Deep Navy | `#0a1628` | `#5B8DB8` | `#7A9AB5` | Engineering |
+   296→   705→
+   297→   706→> ⚠️ These are **fallback defaults**. In normal workflow, run `palette.cascade` to generate colors and inject into `:root`.
+   298→   707→
+   299→   708→---
+   300→   709→
+   301→   710→---
+   302→   711→
+   303→   712→## Template 06: Institutional - White bg + Black border frame + Structured field slots
+   304→   713→
+   305→   714→**Design intent:** The universal institutional cover. White background with a thick black border frame, all content centered, structured field slots with underline placeholders. Matches the style required by most universities worldwide for thesis proposals, dissertations, and formal institutional documents. Also suitable for government reports and official submissions. Zero decorative elements - the formality IS the design.
+   306→   715→
+   307→   716→**⚠️ This template is exempt from PART 4 Academic Cover Color Rules (dark backgrounds).** It uses a white/light background by design, aligning with institutional formatting requirements.
+   308→   717→
+   309→   718→```
+   310→   719→┌─────────────────────────────────┐
+   311→   720→│  ┌─────────────────────────────┐  │
+   312→   721→│  │                             │  │
+   313→   722→│  │   INSTITUTION NAME           │  │  ← y = 12%, serif 28-34pt Bold
+   314→   723→│  │   (校名/机构名)                │  │
+   315→   724→│  │                             │  │
+   316→   725→│  │   ━━━━━━━━━━━━━━━━━━━━  │  │  ← thick divider (2pt)
+   317→   726→│  │                             │  │
+   318→   727→│  │   DOCUMENT TYPE              │  │  ← y = 30%, 20-24pt
+   319→   728→│  │   (开题报告/毕业论文/申报书)    │  │
+   320→   729→│  │                             │  │
+   321→   730→│  │   TITLE                     │  │  ← y = 40%, serif 26-30pt Bold
+   322→   731→│  │   (论文题目)                   │  │    max 3 lines, centered
+   323→   732→│  │                             │  │
+   324→   733→│  │   Field: _______________    │  │  ← y = 58-78%, structured fields
+   325→   734→│  │   Field: _______________    │  │    left-label + underline value
+   326→   735→│  │   Field: _______________    │  │    e.g. 姓名、学号、导师、院系、日期
+   327→   736→│  │   Field: _______________    │  │
+   328→   737→│  │   Field: _______________    │  │
+   329→   738→│  │                             │  │
+   330→   739→│  │   DATE                      │  │  ← y = 88%, centered, 14pt
+   331→   740→│  │                             │  │
+   332→   741→│  └─────────────────────────────┘  │
+   333→   742→└─────────────────────────────────┘
+   334→   743→││ = 2.5pt black border, inset 5% from page edge
+   335→   744→```
+   336→   745→
+   337→   746→**Best for:** Thesis proposals (开题报告), dissertations, institutional reports, government documents, any formal submission with structured metadata fields
+   338→   747→
+   339→   748→**Content slots:**
+   340→   749→| Slot | Required | Example |
+   341→   750→|------|----------|---------|
+   342→   751→| `institution` | **Required** | "北京大学", "Massachusetts Institute of Technology" |
+   343→   752→| `doc_type` | Optional | "开题报告", "Thesis Proposal", "毕业设计" |
+   344→   753→| `title` | **Required** | Paper/document title (auto-wrap, max 3 lines) |
+   345→   754→| `fields` | Optional | Array of `{label, value}` pairs. Common: 姓名/Name, 学号/ID, 导师/Advisor, 院系/Department, 专业/Major |
+   346→   755→| `date` | Optional | "2026年4月", "April 2026" |
+   347→   756→
+   348→   757→**HTML structure:**
+   349→   758→```html
+   350→   759→<!DOCTYPE html>
+   351→   760→<html lang="zh">
+   352→   761→<head>
+   353→   762→  <meta charset="UTF-8">
+   354→   763→  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+   355→   764→  <style>
+   356→   765→    @page { size: 794px 1123px; margin: 0; }
+   357→   766→    :root {
+   358→   767→      --c-bg: #ffffff;
+   359→   768→      --c-text: #1a1a1a;
+   360→   769→      --c-accent: #1a1a1a;
+   361→   770→      --c-muted: #4a4a4a;
+   362→   771→      --c-line: #333333;
+   363→   772→    }
+   364→   773→    html, body { margin: 0; padding: 0; width: 794px; height: 1123px; background: var(--c-bg); color: var(--c-text); font-family: 'Noto Sans SC', 'Inter', sans-serif; }
+   365→   774→    @media screen {
+   366→   775→      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: #e8e8e8; }
+   367→   776→      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.15); }
+   368→   777→    }
+   369→   778→    .cover {
+   370→   779→      width: 794px; height: 1123px; position: relative; box-sizing: border-box;
+   371→   780→    }
+   372→   781→    /* Black border frame - inset 5% from page edge */
+   373→   782→    .border-frame {
+   374→   783→      position: absolute;
+   375→   784→      top: 56px; left: 40px; right: 40px; bottom: 56px;
+   376→   785→      border: 2.5px solid var(--c-accent);
+   377→   786→      pointer-events: none;
+   378→   787→    }
+   379→   788→    /* Content area inside frame */
+   380→   789→    .content {
+   381→   790→      position: absolute;
+   382→   791→      top: 56px; left: 40px; right: 40px; bottom: 56px;
+   383→   792→      display: flex; flex-direction: column; align-items: center;
+   384→   793→      padding: 60px 50px;
+   385→   794→      box-sizing: border-box;
+   386→   795→    }
+   387→   796→    .institution {
+   388→   797→      font-size: 30pt; font-weight: 700; letter-spacing: 6px;
+   389→   798→      font-family: 'Noto Serif SC', 'Playfair Display', serif;
+   390→   799→      text-align: center; margin-bottom: 30px;
+   391→   800→      max-width: 580px;
+   392→   801→    }
+   393→   802→    .thick-divider {
+   394→   803→      width: 70%; height: 2px; background: var(--c-accent);
+   395→   804→      margin-bottom: 40px;
+   396→   805→    }
+   397→   806→    .doc-type {
+   398→   807→      font-size: 22pt; font-weight: 400; letter-spacing: 4px;
+   399→   808→      text-align: center; margin-bottom: 50px;
+   400→   809→      color: var(--c-text);
+   401→   810→    }
+   402→   811→    .title {
+   403→   812→      font-size: 26pt; font-weight: 700; line-height: 1.4;
+   404→   813→      font-family: 'Noto Serif SC', 'Playfair Display', serif;
+   405→   814→      text-align: center; margin-bottom: 60px;
+   406→   815→      max-width: 520px;
+   407→   816→    }
+   408→   817→    .fields-block {
+   409→   818→      width: 400px; margin-bottom: auto;
+   410→   819→    }
+   411→   820→    .field-row {
+   412→   821→      display: flex; align-items: baseline;
+   413→   822→      margin-bottom: 28px; font-size: 14pt;
+   414→   823→    }
+   415→   824→    .field-label {
+   416→   825→      white-space: nowrap; margin-right: 12px;
+   417→   826→      color: var(--c-text); font-weight: 400;
+   418→   827→      letter-spacing: 2px;
+   419→   828→    }
+   420→   829→    .field-value {
+   421→   830→      flex: 1; text-align: center;
+   422→   831→      border-bottom: 1px solid var(--c-line);
+   423→   832→      padding-bottom: 4px; min-height: 24px;
+   424→   833→      font-family: 'Noto Sans SC', 'Inter', sans-serif;
+   425→   834→    }
+   426→   835→    .date-block {
+   427→   836→      font-size: 14pt; color: var(--c-muted);
+   428→   837→      text-align: center; letter-spacing: 2px;
+   429→   838→      margin-top: auto; padding-top: 30px;
+   430→   839→    }
+   431→   840→  </style>
+   432→   841→</head>
+   433→   842→<body>
+   434→   843→  <div class="cover">
+   435→   844→    <div class="border-frame"></div>
+   436→   845→    <div class="content">
+   437→   846→      <div class="institution"><!-- INSTITUTION --></div>
+   438→   847→      <div class="thick-divider"></div>
+   439→   848→      <div class="doc-type"><!-- DOC_TYPE --></div>
+   440→   849→      <div class="title"><!-- TITLE --></div>
+   441→   850→      <div class="fields-block">
+   442→   851→        <div class="field-row">
+   443→   852→          <span class="field-label"><!-- LABEL_1 --></span>
+   444→   853→          <span class="field-value"><!-- VALUE_1 --></span>
+   445→   854→        </div>
+   446→   855→        <div class="field-row">
+   447→   856→          <span class="field-label"><!-- LABEL_2 --></span>
+   448→   857→          <span class="field-value"><!-- VALUE_2 --></span>
+   449→   858→        </div>
+   450→   859→        <div class="field-row">
+   451→   860→          <span class="field-label"><!-- LABEL_3 --></span>
+   452→   861→          <span class="field-value"><!-- VALUE_3 --></span>
+   453→   862→        </div>
+   454→   863→        <div class="field-row">
+   455→   864→          <span class="field-label"><!-- LABEL_4 --></span>
+   456→   865→          <span class="field-value"><!-- VALUE_4 --></span>
+   457→   866→        </div>
+   458→   867→        <div class="field-row">
+   459→   868→          <span class="field-label"><!-- LABEL_5 --></span>
+   460→   869→          <span class="field-value"><!-- VALUE_5 --></span>
+   461→   870→        </div>
+   462→   871→      </div>
+   463→   872→      <div class="date-block"><!-- DATE --></div>
+   464→   873→    </div>
+   465→   874→  </div>
+   466→   875→</body>
+   467→   876→</html>
+   468→   877→```
+   469→   878→
+   470→   879→**Layout rules:**
+   471→   880→1. **Border frame**: 2.5pt solid black, inset ~5% from all page edges (40px left/right, 56px top/bottom on A4 at 96dpi). This is the defining visual element.
+   472→   881→2. **Institution name**: Centered, serif, 28-34pt Bold, letter-spacing 4-6px. For CJK names, use wider letter-spacing (6px). For Latin names, use standard (3px).
+   473→   882→3. **Thick divider**: 2pt solid line, 70% width, separates institution from content below.
+   474→   883→4. **Document type**: 20-24pt, lighter weight than institution name, letter-spacing 3-4px. This slot differentiates document categories (e.g. "开题报告" / "Thesis Proposal" / "毕业论文" / "Graduation Design").
+   475→   884→5. **Title**: Serif, 26-30pt Bold, max 3 lines, centered. Auto-wrap at 520px width.
+   476→   885→6. **Structured fields**: Left-aligned label + centered underline value. Label width fixed by longest label in the set. 3-7 field rows supported. Common fields: Name/姓名, Student ID/学号, Advisor/导师, Department/院系, Major/专业.
+   477→   886→7. **Date**: Centered at bottom, 14pt, letter-spacing 2px.
+   478→   887→
+   479→   888→**Field auto-detection:**
+   480→   889→When the user provides structured metadata (name, student ID, advisor, etc.), auto-populate the fields block. When no fields are provided, omit the fields-block entirely and let the title expand vertically into the freed space.
+   481→   890→
+   482→   891→**Variant 06B - Double border:**
+   483→   892→For extra formality (government documents, official submissions), replace the single border with a double border (outer 2.5pt + inner 1pt, 6px gap):
+   484→   893→```css
+   485→   894→.border-frame {
+   486→   895→  border: 2.5px solid var(--c-accent);
+   487→   896→  outline: 1px solid var(--c-accent);
+   488→   897→  outline-offset: 6px;
+   489→   898→}
+   490→   899→```
+   491→   900→
+   492→   901→**This template has NO background decoration layer, NO watermarks, NO gradients.** The black frame + white space IS the design.
+   493→   902→
+   494→   903→---
+   495→   904→
+   496→   905→## Template 07: Crystal Blue - Deep Blue Night Sky with Luminous Accents
+   497→   906→
+   498→   907→**Design intent:** Crystalline, translucent deep blue with glowing accents. Dark cover transitions to light-blue body. The entire document lives in one blue hue family (~215°). Subtle radial glow hints create glass-like depth without being flashy.
+   499→   908→
+   500→   909→### Color System
+   501→   910→
+   502→   911→**Cover (dark):**
+   503→   912→| Role | Hex | Description |
+   504→   913→|------|-----|-------------|
+   505→   914→| Background | `#0a1628` | Deep blue night sky |
+   506→   915→| Accent line/label | `#4da8da` | Luminous bright blue |
+   507→   916→| Title text | `#e8f0f8` | Cool white with blue tint |
+   508→   917→| Muted text | `#7a9bb8` | Blue-gray |
+   509→   918→| Glow/sidebar | `#2d7ab3` | Mid-blue (gradient source) |
+   510→   919→
+   511→   920→**Body (light) — same hue family:**
+   512→   921→| Role | Cascade Tier | Hex | Usage |
+   513→   922→|------|-------------|-----|-------|
+   514→   923→| Page background | XL | `#f5f8fc` | Ultra-light blue-white |
+   515→   924→| Section background | XL | `#edf2f9` | Light blue-gray |
+   516→   925→| Card background | L | `#e4ecf5` | Soft blue card |
+   517→   926→| Table stripe | L | `#eef3fa` | Subtle blue row |
+   518→   927→| Table header | M | `#1a4a7a` | Deep blue (bridges to cover) |
+   519→   928→| Border | S | `#c0d0e2` | Blue-gray lines |
+   520→   929→| Accent | XS | `#2d7ab3` | = cover glow color |
+   521→   930→| Text primary | text | `#142840` | Deep blue-black (not pure black) |
+   522→   931→| Text muted | text | `#5a7a96` | Blue-gray secondary |
+   523→   932→
+   524→   933→### Layer 2 - Structure
+   525→   934→- **Rectangular frame:** A single continuous rectangular border, inset 60px from all edges (top/bottom = 80px). Stroke = **2px**, color = `#4da8da` (accent). This forms a clean luminous blue frame around the entire cover content area.
+   526→   935→  - Top edge: `Y = 80px`, from `X = 60px` to `X = W - 60px`
+   527→   936→  - Bottom edge: `Y = H - 80px`, from `X = 60px` to `X = W - 60px`
+   528→   937→  - Left edge: `X = 60px`, from `Y = 80px` to `Y = H - 80px`
+   529→   938→  - Right edge: `X = W - 60px`, from `Y = 80px` to `Y = H - 80px`
+   530→   939→- **Background glow (optional):** Two subtle `radial-gradient` circles (6-8% opacity) positioned at upper-left and lower-right. Creates depth without visible shapes.
+   531→   940→
+   532→   941→### Layer 3 - Content
+   533→   942→
+   534→   943→| Element | Position | Constraints |
+   535→   944→|---------|----------|-------------|
+   536→   945→| Kicker | `X = 90px`, `Y = 0.12*H` | 11pt, accent color (#4da8da), letter-spacing 5px, uppercase, font-weight 300 |
+   537→   946→| Hero Title | `X = 90px`, `Y = 0.21*H` | 50pt (CJK 55pt), weight 900, Noto Serif SC, cool white (#e8f0f8), subtle text-shadow with blue glow |
+   538→   947→| Summary | `X = 90px`, `Y = 0.45*H` | 15pt, line-height 1.7, muted (#7a9bb8), max-width 520px |
+   539→   948→| Organization | `X = 90px`, `Y = 0.64*H` | 18pt, cool white |
+   540→   949→| Date | `X = 90px`, `Y = H - 80px` | 10pt, muted, letter-spacing 3px |
+   541→   950→
+   542→   951→### Recommended Palette Generation
+   543→   952→
+   544→   953→```bash
+   545→   954→# For documents using this template, the palette is fixed (not auto-generated).
+   546→   955→# Copy the body palette values directly from the table above.
+   547→   956→# Cover colors are hardcoded in the template HTML.
+   548→   957→```
+   549→   958→
+   550→   959→### Best For
+   551→   960→Technology reports, data analysis, AI/ML research, fintech, SaaS product reports, anything that benefits from a modern, polished, slightly premium blue aesthetic.
+   552→   961→
+   553→   962→---
+   554→   963→
+   555→   964→### Academic Template Selection Guide
+   556→   965→
+   557→   966→| Scenario | Template | Rationale |
+   558→   967→|----------|----------|-----------|
+   559→   968→| arXiv preprint, technical report | **03** (Vertical Anchor) | Left-aligned, data-dense feel |
+   560→   969→| IEEE/ACM paper, English thesis | **04** (Symmetric) | Classic bilateral symmetry |
+   561→   970→| Chinese thesis, journal with keywords | **04** (Symmetric) | Classic symmetry + keyword support via subtitle/summary slots |
+   562→   971→| **Thesis proposal, institutional cover, government doc** | **06** (Institutional) | **White bg, black border frame, structured field slots** |
+   563→   972→| Light/formal academic (white bg) | **01** (HUD) | Use standard cover system |
+   564→   973→
+   565→   974→
+   566→   975→Covers support a **background decoration layer** rendered behind all foreground content (Layer 1). This layer adds subtle depth through supergraphics, typographic watermarks, and blueprint hairlines.
+   567→   976→
+   568→   977→See → `typesetting/cover-backgrounds.md` - complete specification with modules, recipes, and constraint matrix.
+   569→   978→
+   570→   979→**Quick reference:**
+   571→   980→- **Recipe A (Minimalist Modern)**: Deep-space arc only - safest, max whitespace
+   572→   981→- **Recipe B (Engineering Academic)**: Coordinate cross + vertical spine text - precision, engineering feel
+   573→   982→- **Recipe C (Stable & Authoritative)**: Angle slash + bottom bleed text - heavy, authoritative
+   574→   983→
+   575→   984→**Background layer is OPTIONAL.** Not every cover needs one. Template 01 already defines its own Layer 1 background - use the recipes only when a template's built-in background is insufficient.
+   576→   985→
+   577→   986→

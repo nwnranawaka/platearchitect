@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "asian noodle stir fry bowl",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dd6359889038.jpg",
+      "caption": "",
+      "source": "For the Love of Cooking",
+      "original_width": "1333px",
+      "original_height": "2000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/65b9d0c468e9.jpg",
+      "caption": "",
+      "source": "Pickled Plum",
+      "original_width": "1200px",
+      "original_height": "1800px"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "curry rice bowl indian food",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d815fc383e8b.jpg",
+      "caption": "",
+      "source": "Culinary Ginger",
+      "original_width": "737px",
+      "original_height": "1104px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8618b24b8b7f.png",
+      "caption": "",
+      "source": "FreshJax",
+      "original_width": "1200px",
+      "original_height": "1200px"
+    }
+  ]
+}

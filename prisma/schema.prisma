@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// AI DIET ARCHITECT — DATA LAYER
+// Mirrors the Supabase schema in supabase/schema.sql
+// ─────────────────────────────────────────────────────────────
+
+model Profile {
+  id             String    @id @default(cuid())
+  // ── The 15 onboarding answers ──
+  goal           String // fat_loss | muscle_gain | maintenance
+  country        String
+  city           String
+  diet           String // vegan | vegetarian | omnivore | halal | keto | pescatarian
+  allergies      String    @default("[]") // JSON string[]
+  age            Int
+  gender         String // male | female
+  weightKg       Float
+  heightCm       Float
+  workoutFreq    String // sedentary | 1_2 | 3_4 | 5_6 | athlete
+  workoutType    String? // strength | cardio | hiit | mixed
+  sleepHours     Float
+  stressLevel    String // low | moderate | high
+  cyclePhase     String? // menstrual | follicular | ovulatory | luteal (female only)
+  macroPref      String // balanced | high_protein | low_carb | keto
+  cookingTime    Int // minutes per day
+  // ── Computed NASM targets ──
+  bmr            Float     @default(0)
+  tdee           Float     @default(0)
+  targetCalories Float     @default(0)
+  proteinTarget  Float     @default(0)
+  carbTarget     Float     @default(0)
+  fatTarget      Float     @default(0)
+  waterTarget    Float     @default(0)
+  // ── Environment snapshot ──
+  weather        String? // JSON WeatherSnapshot
+  // ── Billing ──
+  isPaid         Boolean   @default(false)
+  plan           MealPlan?
+  payment        Payment?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model MealPlan {
+  id          String   @id @default(cuid())
+  profileId   String   @unique
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  engine      String   @default("database") // "ai" | "database"
+  weatherNote String?
+  planJson    String // full 7-day plan (JSON)
+  createdAt   DateTime @default(now())
+}
+
+// Global recipe database (Asian, Western, African, Latin American, ...)
+model Recipe {
+  id           String @id @default(cuid())
+  name         String
+  localName    String? // dish name in local style
+  country      String
+  cuisine      String // asian | western | african | latin_american | middle_eastern | indian | mediterranean
+  mealType     String // breakfast | lunch | dinner | snack
+  diet         String // vegan | vegetarian | pescatarian | omnivore | halal | keto
+  calories     Int
+  protein      Float
+  carbs        Float
+  fat          Float
+  fiber        Float   @default(0)
+  prepMinutes  Int     @default(20)
+  ingredients  String  @default("[]") // JSON {item, amount}[]
+  instructions String  @default("[]") // JSON string[]
+  tags         String  @default("[]") // JSON string[]
+  emoji        String  @default("🍽️")
+  tempFit      String  @default("any") // cooling | warming | any — weather alignment
+  createdAt    DateTime @default(now())
+}
+
+// Scarcity engine — single row, server-authoritative counter
+model ScarcityState {
+  id         String   @id @default("singleton")
+  totalSpots Int      @default(500)
+  claimed    Int      @default(376)
+  campaignStart DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  profileId  String   @unique
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  provider   String   @default("stripe") // stripe | demo
+  amountCents Int     @default(500)
+  currency   String   @default("usd")
+  status     String   @default("pending") // pending | paid | failed
+  sessionRef String?
+  createdAt  DateTime @default(now())
+}

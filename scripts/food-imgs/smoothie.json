@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "protein smoothie bowl with berries",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/69285427d2e8.jpg",
+      "caption": "",
+      "source": "Minimalist Baker",
+      "original_width": "1456px",
+      "original_height": "2184px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b41b6cd43718.jpg",
+      "caption": "",
+      "source": "Know Your Produce",
+      "original_width": "1200px",
+      "original_height": "1800px"
+    }
+  ]
+}

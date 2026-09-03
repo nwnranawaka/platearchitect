@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "grilled chicken and rice healthy fitness meal plate",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fe62d3f4751b.jpg",
+      "caption": "",
+      "source": "A Flavor Journal",
+      "original_width": "1024px",
+      "original_height": "1024px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/03fb70e5489a.png",
+      "caption": "",
+      "source": "Ev's Eats",
+      "original_width": "768px",
+      "original_height": "1024px"
+    }
+  ]
+}

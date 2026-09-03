@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "avocado toast eggs healthy breakfast",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/51fa5697ad01.jpg",
+      "caption": "",
+      "source": "Honest Cooking",
+      "original_width": "768px",
+      "original_height": "1376px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8157b4fd58ce.jpg",
+      "caption": "",
+      "source": "Rural Roots",
+      "original_width": "984px",
+      "original_height": "1445px"
+    }
+  ]
+}

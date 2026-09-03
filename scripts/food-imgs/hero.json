@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "query": "dark luxury gym fitness premium black background",
+  "count": 3,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/312912761a97.jpg",
+      "caption": "",
+      "source": "Unsplash",
+      "original_width": "3000px",
+      "original_height": "2000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/599b55122c28.png",
+      "caption": "",
+      "source": "TRUE Fitness",
+      "original_width": "1000px",
+      "original_height": "1000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/91e6cfec6bbc.jpg",
+      "caption": "",
+      "source": "Life Fitness Shop",
+      "original_width": "1000px",
+      "original_height": "1000px"
+    }
+  ]
+}

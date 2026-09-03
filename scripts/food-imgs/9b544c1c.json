@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "grilled chicken breast with rice and vegetables fitness meal",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2f4c22222839.jpg",
+      "caption": "",
+      "source": "Gimme Delicious Food",
+      "original_width": "750px",
+      "original_height": "1125px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dc80eb02eba3.jpg",
+      "caption": "",
+      "source": "Pinch of Yum",
+      "original_width": "1392px",
+      "original_height": "1960px"
+    }
+  ]
+}

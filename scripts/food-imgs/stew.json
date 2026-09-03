@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "hearty beef stew soup bowl comfort food",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1b421cb86075.jpg",
+      "caption": "",
+      "source": "Family Around the Table",
+      "original_width": "1178px",
+      "original_height": "1571px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/117e80360b8d.jpg",
+      "caption": "",
+      "source": "Salad in a Jar",
+      "original_width": "1200px",
+      "original_height": "1200px"
+    }
+  ]
+}

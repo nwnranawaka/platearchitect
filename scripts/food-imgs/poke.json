@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "colorful poke bowl with fish and vegetables",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3860c39f125a.jpg",
+      "caption": "",
+      "source": "Nourish Deliciously",
+      "original_width": "819px",
+      "original_height": "1024px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c30d02aee342.jpg",
+      "caption": "",
+      "source": "Life Currents",
+      "original_width": "1000px",
+      "original_height": "1500px"
+    }
+  ]
+}

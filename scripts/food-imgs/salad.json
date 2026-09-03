@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "fresh green salad bowl healthy lunch",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4a4cb3d5e48c.jpg",
+      "caption": "",
+      "source": "Garlic & Zest",
+      "original_width": "1200px",
+      "original_height": "1500px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b9b3224c3ce6.jpg",
+      "caption": "",
+      "source": "Minimalist Baker",
+      "original_width": "1456px",
+      "original_height": "2184px"
+    }
+  ]
+}

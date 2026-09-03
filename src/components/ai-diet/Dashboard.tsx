@@ -1,0 +1,409 @@
+'use client';
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD — paid experience (God Mode UI)
+// 1) 7-day swipable meal plan  2) macro tracker
+// 3) weather-based suggestions  4) local recipe instructions
+// ═══════════════════════════════════════════════════════════════
+import { useCallback, useMemo, useState } from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
+  BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge,
+} from 'lucide-react';
+import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
+import type { ProfileSummary } from '@/lib/store';
+import { foodImage, HERO_IMAGE } from '@/lib/food-images';
+import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
+import { COUNTRIES } from '@/lib/countries';
+
+interface Props {
+  profile: ProfileSummary;
+  plan: PlanResult;
+  weather: WeatherSnapshot | null;
+  onSignOut: () => void;
+}
+
+const SLOT_META: Record<string, { label: string; icon: string }> = {
+  breakfast: { label: 'Breakfast', icon: '🌅' },
+  lunch: { label: 'Lunch', icon: '☀️' },
+  dinner: { label: 'Dinner', icon: '🌙' },
+  snack: { label: 'Snack', icon: '🥤' },
+};
+
+export default function Dashboard({ profile, plan, weather, onSignOut }: Props) {
+  const [emblaRef, embla] = useEmblaCarousel({ align: 'start', loop: false });
+  const [selectedDay, setSelectedDay] = useState(0);
+  const [recipeMeal, setRecipeMeal] = useState<Meal | null>(null);
+
+  const onSelect = useCallback(() => {
+    if (!embla) return;
+    setSelectedDay(embla.selectedScrollSnap());
+  }, [embla]);
+
+  const country = COUNTRIES.find((c) => c.name === profile.country);
+  const todayPlan = plan.days[selectedDay];
+  const t = {
+    calories: profile.targetCalories, protein: profile.proteinTarget,
+    carbs: profile.carbTarget, fat: profile.fatTarget, water: profile.waterTarget,
+  };
+
+  // weather-matched meals across the whole plan
+  const weatherMeals = useMemo(() => {
+    if (!weather) return [];
+    const all = plan.days.flatMap((d) => d.meals);
+    const wantFit = weather.band === 'hot' || weather.band === 'warm' ? 'cooling' : weather.band === 'cold' || weather.band === 'freezing' ? 'warming' : 'any';
+    const scored = all
+      .filter((m) => m.tempFit === wantFit || (wantFit !== 'any' && m.tags?.includes(wantFit)))
+      .slice(0, 6);
+    return scored.length ? scored : all.filter((m) => m.tempFit !== 'warming' && weather.band === 'hot').slice(0, 6);
+  }, [plan, weather]);
+
+  const pct = (v: number, target: number) => Math.min(120, Math.round((v / Math.max(1, target)) * 100));
+
+  return (
+    <div className="god-root min-h-screen flex flex-col">
+      {/* ── header ── */}
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-black/45 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#f5c84c] to-[#a8842a] flex items-center justify-center font-display font-black text-black shadow-[0_0_25px_rgba(212,175,55,0.35)]">A</div>
+            <div className="min-w-0">
+              <div className="font-display font-bold text-sm leading-tight truncate">AI Diet <span className="god-text-gold">Architect</span></div>
+              <div className="text-[10px] text-white/35 truncate">
+                {GOAL_LABEL[profile.goal] ?? profile.goal} · {DIET_LABEL[profile.diet] ?? profile.diet} · {country?.flag} {profile.city}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            {weather && (
+              <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-[#00e5ff]/25 bg-[#00e5ff]/8 px-3 py-1.5 text-xs text-[#7df3ff]">
+                <CloudSun className="h-3.5 w-3.5" /> {weather.temperature}°C · {weather.description}
+              </div>
+            )}
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#f5c84c]">
+              <Star className="h-3 w-3 fill-[#f5c84c]" /> FOUNDER
+            </span>
+            <Button variant="ghost" size="icon" onClick={onSignOut} aria-label="Start over"
+              className="text-white/40 hover:text-white hover:bg-white/5">
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* ── insight banner ── */}
+        {plan.insight && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            className="god-panel god-panel-gold rounded-2xl p-4 sm:p-5 mb-6 flex gap-3 items-start">
+            <Sparkles className="h-5 w-5 text-[#f5c84c] shrink-0 mt-0.5" />
+            <div>
+              <div className="text-sm font-semibold mb-0.5">Your architect&apos;s note</div>
+              <p className="text-white/55 text-sm leading-relaxed">{plan.insight}</p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── targets strip ── */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <StatTile icon={<Flame className="h-4 w-4" />} label="Daily calories" value={`${Math.round(t.calories)}`} unit="kcal" />
+          <StatTile icon={<Gauge className="h-4 w-4" />} label="Protein" value={`${Math.round(t.protein)}`} unit="g" cyan />
+          <StatTile icon={<Gauge className="h-4 w-4" />} label="Carbs / Fat" value={`${Math.round(t.carbs)} / ${Math.round(t.fat)}`} unit="g" cyan />
+          <StatTile icon={<Droplets className="h-4 w-4" />} label="Water" value={`${t.water}`} unit="L" />
+        </div>
+
+        <Tabs defaultValue="plan" className="w-full">
+          <TabsList className="bg-white/5 border border-white/10 rounded-2xl p-1 h-auto w-full justify-start overflow-x-auto god-scrollbar">
+            {[
+              ['plan', 'Meal Plan', UtensilsCrossed],
+              ['macros', 'Macro Tracker', Gauge],
+              ['weather', "Today's Weather", CloudSun],
+              ['recipes', 'Recipes', BookOpen],
+            ].map(([v, label, Icon]) => (
+              <TabsTrigger key={v as string} value={v as string}
+                className="data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#f5c84c] data-[state=active]:to-[#d4af37] data-[state=active]:text-black rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold gap-1.5 data-[state=active]:shadow-[0_0_20px_rgba(212,175,55,0.3)] whitespace-nowrap">
+                {/* @ts-expect-error dynamic icon component */}
+                <Icon className="h-4 w-4" /> {label as string}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          {/* ═══ MEAL PLAN TAB ═══ */}
+          <TabsContent value="plan" className="mt-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display text-xl font-bold">7-Day Plan · <span className="god-text-gold">swipe</span></h2>
+              <div className="flex gap-2">
+                <Button variant="outline" size="icon" onClick={() => embla?.scrollPrev()} disabled={selectedDay === 0}
+                  className="god-btn-ghost rounded-full h-9 w-9" aria-label="Previous day"><ChevronLeft className="h-4 w-4" /></Button>
+                <Button variant="outline" size="icon" onClick={() => embla?.scrollNext()} disabled={selectedDay === plan.days.length - 1}
+                  className="god-btn-ghost rounded-full h-9 w-9" aria-label="Next day"><ChevronRight className="h-4 w-4" /></Button>
+              </div>
+            </div>
+
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex gap-4">
+                {plan.days.map((d, di) => (
+                  <div key={d.day} className="flex-[0_0_100%] min-w-0">
+                    <div className="flex items-baseline justify-between mb-3">
+                      <h3 className="font-semibold text-lg">{d.label}</h3>
+                      <div className="text-xs text-white/40">
+                        <span className="text-[#f5c84c] font-bold">{d.totals.calories}</span> kcal ·
+                        P {d.totals.protein}g · C {d.totals.carbs}g · F {d.totals.fat}g
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      {d.meals.map((m, mi) => (
+                        <MealCard key={m.id} meal={m} index={mi} onOpen={() => setRecipeMeal(m)} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* day dots */}
+            <div className="flex justify-center gap-1.5 mt-5">
+              {plan.days.map((d, i) => (
+                <button key={i} onClick={() => embla?.scrollTo(i)} aria-label={`Go to day ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${i === selectedDay ? 'w-7 bg-[#f5c84c]' : 'w-1.5 bg-white/20 hover:bg-white/40'}`} />
+              ))}
+            </div>
+          </TabsContent>
+
+          {/* ═══ MACRO TRACKER TAB ═══ */}
+          <TabsContent value="macros" className="mt-6">
+            <div className="grid lg:grid-cols-2 gap-4">
+              <div className="god-panel rounded-3xl p-6">
+                <h3 className="font-semibold mb-1">Today vs Target</h3>
+                <p className="text-xs text-white/35 mb-5">{todayPlan?.label} — follow the plan and you land within ±5% of every target.</p>
+                <div className="space-y-4">
+                  {[
+                    { label: 'Calories', v: todayPlan?.totals.calories ?? 0, target: t.calories, color: 'from-[#a8842a] to-[#f5c84c]', unit: 'kcal' },
+                    { label: 'Protein', v: todayPlan?.totals.protein ?? 0, target: t.protein, color: 'from-[#0891b2] to-[#00e5ff]', unit: 'g' },
+                    { label: 'Carbs', v: todayPlan?.totals.carbs ?? 0, target: t.carbs, color: 'from-[#059669] to-[#34d399]', unit: 'g' },
+                    { label: 'Fat', v: todayPlan?.totals.fat ?? 0, target: t.fat, color: 'from-[#b45309] to-[#fbbf24]', unit: 'g' },
+                  ].map((r) => (
+                    <div key={r.label}>
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span className="text-white/60 font-medium">{r.label}</span>
+                        <span className="text-white/45 tabular-nums">{Math.round(r.v)} / {Math.round(r.target)} {r.unit}</span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-white/8 overflow-hidden">
+                        <motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(100, pct(r.v, r.target))}%` }}
+                          transition={{ duration: 0.8, ease: 'easeOut' }}
+                          className={`h-full rounded-full bg-gradient-to-r ${r.color}`} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center gap-2 text-xs text-[#7df3ff] bg-[#00e5ff]/8 border border-[#00e5ff]/25 rounded-xl px-3.5 py-2.5">
+                  <Droplets className="h-4 w-4 shrink-0" /> Hydration goal: {t.water} L/day — add a glass with every meal.
+                </div>
+              </div>
+
+              <div className="god-panel rounded-3xl p-6">
+                <h3 className="font-semibold mb-1">Weekly energy curve</h3>
+                <p className="text-xs text-white/35 mb-5">Planned intake vs your {Math.round(t.calories)} kcal target</p>
+                <div className="flex items-end gap-2 h-44">
+                  {plan.days.map((d) => {
+                    const ratio = Math.min(1.15, d.totals.calories / Math.max(1, t.calories));
+                    const hPx = Math.max(6, Math.round(ratio * 118));
+                    const over = d.totals.calories > t.calories * 1.05;
+                    const under = d.totals.calories < t.calories * 0.95;
+                    return (
+                      <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5 group min-w-0">
+                        <div className="w-full flex justify-center text-[10px] text-white/40 tabular-nums opacity-0 group-hover:opacity-100 transition-opacity">
+                          {d.totals.calories}
+                        </div>
+                        <motion.div initial={{ height: 0 }} animate={{ height: hPx }} transition={{ duration: 0.7, delay: d.day * 0.05 }}
+                          className={`w-full max-w-[34px] rounded-t-lg bg-gradient-to-t ${over ? 'from-[#7f1d1d] to-[#f87171]' : under ? 'from-[#78350f] to-[#fbbf24]' : 'from-[#a8842a] to-[#f5c84c]'}`} />
+                        <div className="text-[10px] text-white/35">D{d.day}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 flex items-center gap-2 text-xs text-white/40">
+                  <Trophy className="h-4 w-4 text-[#f5c84c]" />
+                  Consistency beats perfection — stay within the gold band 5 of 7 days.
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* ═══ WEATHER TAB ═══ */}
+          <TabsContent value="weather" className="mt-6">
+            {weather ? (
+              <>
+                <div className="god-panel rounded-3xl p-6 sm:p-8 mb-5 relative overflow-hidden">
+                  <img src={HERO_IMAGE} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-10" />
+                  <div className="relative flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div className="text-6xl god-float" aria-hidden>{weather.temperature >= 24 ? '☀️' : weather.temperature >= 15 ? '⛅' : '🌧️'}</div>
+                    <div className="flex-1">
+                      <div className="text-xs uppercase tracking-[0.2em] text-[#00e5ff]/80 font-bold mb-1">{profile.city} · Live</div>
+                      <div className="font-display text-3xl font-black">{weather.temperature}°C <span className="text-lg text-white/50 font-medium">{weather.description}</span></div>
+                      <p className="text-white/50 text-sm mt-1.5 max-w-lg">
+                        {weather.band === 'hot' || weather.band === 'warm'
+                          ? 'Heat strategy: cooling, hydrating meals — raw vegetables, citrus, yogurt, smoothies. Heavy stews are off the menu today.'
+                          : weather.band === 'cold' || weather.band === 'freezing'
+                            ? 'Cold strategy: warming, thermogenic meals — slow-cooked stews, soups and spice-forward dishes that keep digestion happy.'
+                            : 'Mild conditions: balanced seasonal meals with a mix of fresh and cooked preparations.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <h3 className="font-semibold text-lg mb-3">
+                  Today&apos;s <span className="god-text-cyan">{weather.foodStrategy}</span> picks from your plan
+                </h3>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {weatherMeals.map((m) => (
+                    <MealCard key={m.id} meal={m} index={0} compact onOpen={() => setRecipeMeal(m)} />
+                  ))}
+                  {weatherMeals.length === 0 && (
+                    <div className="col-span-full text-center text-white/35 text-sm py-10">No weather-tagged meals — any day from your plan works today.</div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="god-panel rounded-3xl p-10 text-center text-white/40">Weather data unavailable — your plan remains fully usable.</div>
+            )}
+          </TabsContent>
+
+          {/* ═══ RECIPES TAB ═══ */}
+          <TabsContent value="recipes" className="mt-6">
+            <h3 className="font-semibold text-lg mb-1">Local recipe library</h3>
+            <p className="text-xs text-white/35 mb-4">Every dish in your plan with chef steps — tap any meal to open full instructions.</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {plan.days.flatMap((d) => d.meals).map((m, i) => (
+                <button key={`${m.id}-${i}`} onClick={() => setRecipeMeal(m)}
+                  className="god-option rounded-2xl p-4 text-left flex items-center gap-3">
+                  <img src={foodImage(m.name, m.slot as 'breakfast').url} alt="" className="h-12 w-12 rounded-xl object-cover" />
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm truncate">{m.name}</div>
+                    <div className="text-[11px] text-white/40">{m.prepMinutes} min · {m.calories} kcal · {m.protein}g P</div>
+                  </div>
+                  <BookOpen className="ml-auto h-4 w-4 text-white/25 shrink-0" />
+                </button>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* ── recipe dialog ── */}
+      <Dialog open={!!recipeMeal} onOpenChange={(o) => !o && setRecipeMeal(null)}>
+        <DialogContent className="god-panel bg-[#0b0c10] border-white/10 max-w-lg rounded-3xl max-h-[85vh] overflow-y-auto god-scrollbar">
+          {recipeMeal && (
+            <>
+              <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden rounded-t-3xl">
+                <img src={foodImage(recipeMeal.name, recipeMeal.slot as 'breakfast').url} alt={recipeMeal.name}
+                  className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-6 right-6">
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#00e5ff] font-bold">{SLOT_META[recipeMeal.slot]?.label ?? recipeMeal.slot}</div>
+                  <DialogHeader className="mt-0.5">
+                    <DialogTitle className="font-display text-xl text-left">{recipeMeal.name}</DialogTitle>
+                  </DialogHeader>
+                </div>
+              </div>
+              <DialogDescription className="sr-only">Recipe and macro details for {recipeMeal.name}</DialogDescription>
+
+              {recipeMeal.why && (
+                <div className="mb-4 text-sm text-[#f5c84c]/90 bg-[#f5c84c]/8 border border-[#f5c84c]/25 rounded-xl px-3.5 py-2.5">
+                  ✦ {recipeMeal.why}
+                </div>
+              )}
+
+              <div className="grid grid-cols-4 gap-2 mb-5 text-center">
+                {[
+                  [recipeMeal.calories, 'kcal'], [`${recipeMeal.protein}g`, 'protein'],
+                  [`${recipeMeal.carbs}g`, 'carbs'], [`${recipeMeal.fat}g`, 'fat'],
+                ].map(([v, l]) => (
+                  <div key={l as string} className="rounded-xl bg-white/5 border border-white/10 py-2.5">
+                    <div className="font-display font-bold text-[#f5c84c]">{v}</div>
+                    <div className="text-[10px] text-white/40 uppercase tracking-wider">{l}</div>
+                  </div>
+                ))}
+              </div>
+
+              <h4 className="text-sm font-bold mb-2 flex items-center gap-1.5"><UtensilsCrossed className="h-4 w-4 text-[#f5c84c]" /> Ingredients · ~{recipeMeal.prepMinutes} min</h4>
+              <ul className="space-y-1.5 mb-5">
+                {recipeMeal.ingredients.map((ing, i) => (
+                  <li key={i} className="flex justify-between text-sm border-b border-white/5 pb-1.5">
+                    <span className="text-white/70">{ing.item}</span>
+                    <span className="text-white/40 tabular-nums">{ing.amount}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <h4 className="text-sm font-bold mb-2">Instructions</h4>
+              <ol className="space-y-2.5 mb-2">
+                {recipeMeal.instructions.map((s, i) => (
+                  <li key={i} className="flex gap-3 text-sm text-white/65 leading-relaxed">
+                    <span className="h-5.5 w-5.5 h-6 w-6 shrink-0 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/35 text-[#7df3ff] text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function StatTile({ icon, label, value, unit, cyan }: { icon: React.ReactNode; label: string; value: string; unit: string; cyan?: boolean }) {
+  return (
+    <div className="god-panel rounded-2xl p-4">
+      <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold mb-1.5 ${cyan ? 'text-[#7df3ff]' : 'text-[#f5c84c]'}`}>
+        {icon} {label}
+      </div>
+      <div className="font-display text-2xl font-black tabular-nums">{value} <span className="text-xs text-white/35 font-normal">{unit}</span></div>
+    </div>
+  );
+}
+
+function MealCard({ meal: m, index, onOpen, compact }: { meal: Meal; index: number; onOpen: () => void; compact?: boolean }) {
+  const img = foodImage(m.name, m.slot as 'breakfast');
+  return (
+    <motion.button initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.06 }}
+      onClick={onOpen}
+      className={`god-option rounded-3xl overflow-hidden text-left w-full ${compact ? 'p-3' : ''}`}>
+      <div className={compact ? 'flex items-center gap-3' : 'flex items-stretch gap-4 p-3'}>
+        <img src={img.url} alt={m.name} className={compact ? 'h-16 w-16 rounded-2xl object-cover shrink-0' : 'h-20 sm:h-24 w-20 sm:w-24 rounded-2xl object-cover shrink-0'} />
+        <div className="min-w-0 flex-1 py-1">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[#00e5ff]/85 font-bold">{SLOT_META[m.slot]?.icon} {SLOT_META[m.slot]?.label ?? m.slot}</span>
+            {m.localName && <span className="text-[10px] text-white/30 truncate">{m.localName}</span>}
+          </div>
+          <div className="font-semibold text-sm sm:text-base truncate">{m.name}</div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11px] text-white/45">
+            <span className="text-[#f5c84c] font-bold">{m.calories} kcal</span>
+            <span>P {m.protein}g</span><span>C {m.carbs}g</span><span>F {m.fat}g</span>
+            <span className="flex items-center gap-0.5"><Clock10 /> {m.prepMinutes}m</span>
+          </div>
+          {m.why && !compact && <div className="text-[11px] text-white/35 mt-1.5 line-clamp-1">✦ {m.why}</div>}
+        </div>
+        <div className="self-center shrink-0 pr-1 flex items-center gap-2">
+          <span className="hidden sm:flex h-8 items-center rounded-full border border-white/12 px-3 text-[11px] text-white/55 gap-1">
+            <BookOpen className="h-3 w-3" /> Recipe
+          </span>
+          <span className="text-2xl" aria-hidden>{m.emoji}</span>
+        </div>
+      </div>
+    </motion.button>
+  );
+}
+
+function Clock10() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3 w-3 inline">
+      <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+    </svg>
+  );
+}

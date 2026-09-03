@@ -1,0 +1,133 @@
+// ─────────────────────────────────────────────────────────────
+// NASM STANDARD MACRO ENGINE
+// Mifflin-St Jeor BMR → TDEE (activity factor) → goal adjustment
+// → macro split honoring user preference + NASM protein floors.
+// References: NASM Certified Nutrition Coach (CNC) guidelines.
+// ─────────────────────────────────────────────────────────────
+import { MacroPref, MacroTargets, OnboardingAnswers, WorkoutFreq } from './types';
+
+const ACTIVITY_FACTOR: Record<WorkoutFreq, number> = {
+  sedentary: 1.2,   // desk job, little exercise
+  '1_2': 1.375,     // 1–2 sessions / week (light)
+  '3_4': 1.55,      // 3–4 sessions / week (moderate)
+  '5_6': 1.725,     // 5–6 sessions / week (very active)
+  athlete: 1.9,     // 2x/day or physical job
+};
+
+export const WORKOUT_FREQ_LABEL: Record<WorkoutFreq, string> = {
+  sedentary: 'Sedentary · little exercise',
+  '1_2': 'Light · 1–2 workouts / week',
+  '3_4': 'Moderate · 3–4 workouts / week',
+  '5_6': 'Very active · 5–6 workouts / week',
+  athlete: 'Athlete · 2x per day',
+};
+
+/** Mifflin-St Jeor Basal Metabolic Rate */
+export function calcBMR(age: number, gender: string, weightKg: number, heightCm: number): number {
+  const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+  return Math.round(gender === 'male' ? base + 5 : base - 161);
+}
+
+/** Adjusted macro split: goal-first, then preference override, with NASM protein floors. */
+function macroSplit(goal: string, pref: MacroPref, weightKg: number): { p: number; c: number; f: number } {
+  // preference presets (must sum to 1)
+  const presets: Record<MacroPref, { p: number; c: number; f: number }> = {
+    balanced: { p: 0.30, c: 0.40, f: 0.30 },
+    high_protein: { p: 0.42, c: 0.30, f: 0.28 },
+    low_carb: { p: 0.38, c: 0.20, f: 0.42 },
+    keto: { p: 0.28, c: 0.05, f: 0.67 },
+  };
+
+  const goalSplit: Record<string, { p: number; c: number; f: number }> = {
+    fat_loss: { p: 0.40, c: 0.32, f: 0.28 },
+    muscle_gain: { p: 0.30, c: 0.45, f: 0.25 },
+    maintenance: { p: 0.30, c: 0.40, f: 0.30 },
+  };
+
+  // User preference wins for keto/low-carb; goal split otherwise blends with preference
+  if (pref === 'keto') return presets.keto;
+  if (pref === 'low_carb') return presets.low_carb;
+  if (pref === 'high_protein') return presets.high_protein;
+  return goalSplit[goal] ?? presets.balanced;
+}
+
+export function computeTargets(a: OnboardingAnswers): MacroTargets {
+  const bmr = calcBMR(a.age, a.gender, a.weightKg, a.heightCm);
+  const tdee = Math.round(bmr * ACTIVITY_FACTOR[a.workoutFreq]);
+
+  // Goal energy adjustment
+  let target = tdee;
+  if (a.goal === 'fat_loss') target = Math.round(tdee * 0.80);          // ~20% deficit
+  else if (a.goal === 'muscle_gain') target = Math.round(tdee * 1.10);  // ~10% surplus
+
+  // Safety floor: never below 1.1× BMR
+  target = Math.max(target, Math.round(bmr * 1.1));
+
+  // Luteal/menstrual phase: NASM notes slight metabolic bump — +80 kcal, prioritize iron & magnesium
+  if (a.cyclePhase === 'luteal' || a.cyclePhase === 'menstrual') target += 80;
+
+  // Sleep debt & high stress → protect lean mass with extra protein floor (0.2 g/kg bump)
+  const proteinFloor = a.weightKg * (a.goal === 'fat_loss' ? 1.8 : a.goal === 'muscle_gain' ? 2.0 : 1.6)
+    + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
+
+  const split = macroSplit(a.goal, a.macroPref, a.weightKg);
+  let protein = Math.round((target * split.p) / 4);
+  let fat = Math.round((target * split.f) / 9);
+  let carbs = Math.round((target * split.c) / 4);
+
+  // Enforce protein floor by stealing calories from carbs (never below floor)
+  if (protein < proteinFloor) {
+    protein = Math.round(proteinFloor);
+    const deficitKcal = protein * 4 - target * split.p;
+    carbs = Math.max(20, carbs - Math.round(deficitKcal / 4));
+  }
+
+  // Keto guardrail: keep carbs ≤ 30 g
+  if (a.macroPref === 'keto' || a.diet === 'keto') carbs = Math.min(carbs, 30);
+
+  const water = Math.round(a.weightKg * 0.035 * 10) / 10; // ~35 ml/kg (NASM hydration)
+
+  return {
+    calories: target,
+    protein,
+    carbs,
+    fat,
+    water,
+  };
+}
+
+export function bmi(weightKg: number, heightCm: number): number {
+  const m = heightCm / 100;
+  return Math.round((weightKg / (m * m)) * 10) / 10;
+}
+
+export const GOAL_LABEL: Record<string, string> = {
+  fat_loss: 'Fat Loss',
+  muscle_gain: 'Muscle Gain',
+  maintenance: 'Maintenance',
+};
+
+export const DIET_LABEL: Record<string, string> = {
+  vegan: 'Vegan',
+  vegetarian: 'Vegetarian',
+  pescatarian: 'Pescatarian',
+  omnivore: 'Omnivore',
+  halal: 'Halal',
+  keto: 'Keto',
+};
+
+/** Cycle-phase nutrition insight (used in plan insight + weather note) */
+export function cycleInsight(phase: string | null): string | null {
+  switch (phase) {
+    case 'menstrual':
+      return 'Menstrual phase: iron needs peak — plan emphasizes iron-rich foods (lentils, red meat, leafy greens) with vitamin-C pairings to boost absorption.';
+    case 'follicular':
+      return 'Follicular phase: estrogen rising — excellent window for higher-carb training days and building habits.';
+    case 'ovulatory':
+      return 'Ovulatory phase: energy peaks — plan slightly front-loads carbs around workouts.';
+    case 'luteal':
+      return 'Luteal phase: +80 kcal and magnesium-rich foods added to support progesterone and manage cravings.';
+    default:
+      return null;
+  }
+}

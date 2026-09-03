@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "query": "grilled salmon fillet with lemon gourmet dish",
+  "count": 2,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1d4e6ba69b61.jpg",
+      "caption": "",
+      "source": "Tara Teaspoon",
+      "original_width": "2048px",
+      "original_height": "2560px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/85b453b6ad06.jpg",
+      "caption": "",
+      "source": "Downshiftology",
+      "original_width": "1200px",
+      "original_height": "1800px"
+    }
+  ]
+}

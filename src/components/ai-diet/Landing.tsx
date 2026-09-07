@@ -12,10 +12,11 @@ import { Button } from '@/components/ui/button';
 import { HERO_IMAGE } from '@/lib/food-images';
 import LandingPricing from './LandingPricing';
 import type { ScarcityInfo } from '@/lib/types';
-import { LIFETIME, formatUsd } from '@/lib/pricing';
+import { LIFETIME, MONTHLY, formatUsd } from '@/lib/pricing';
 import {
   ArrowRight, Brain, Check, ChevronRight, CloudSun, Crown, Dumbbell, FileCheck2,
   Globe2, LineChart, ScanSearch, ShieldCheck, Sparkles, Star, X, RefreshCcw, HeartPulse,
+  Timer, TrendingUp, Zap, CalendarCheck2, Activity,
 } from 'lucide-react';
 
 interface Props {
@@ -33,22 +34,22 @@ const PAINS = [
 
 const PILLARS = [
   { icon: Brain, t: 'The Architect', d: 'A NASM-certified AI nutrition coach that computes your BMR → TDEE → goal macros, then designs every day from foods actually sold in your city.' },
-  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial clinical dietitian — checks every day against 21 safety and accuracy gates before the plan is released.' },
-  { icon: RefreshCcw, t: 'The Adapter', d: 'Live weather sync, sleep & stress awareness, cycle-phase nutrition — and your plan is engineered to evolve as your body does.' },
+  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial clinical dietitian — checks every day against 27 safety and accuracy gates before the plan is released.' },
+  { icon: RefreshCcw, t: 'The Adapter', d: 'Live weather sync, sleep & stress awareness, cycle-phase nutrition, Deep-Scan signal fusion — and your plan is engineered to evolve as your body does.' },
 ];
 
 const STEPS = [
-  { n: '01', t: 'The 15-question assessment', d: 'Goal, country, diet, allergies, body stats, training, sleep, stress, cycle, macros, cooking time. 3 minutes that replace a $200 consult.' },
-  { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
-  { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 21 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
-  { n: '04', t: 'Execute from your dashboard', d: 'Swipable daily meal cards, macro tracker, weather-matched picks, full local recipes. Cook, eat, progress — repeat.' },
+  { n: '01', t: 'The 24-signal assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, toxin load, conditions, recovery & immunity, cravings. 4 minutes that replace a $200 consult.' },
+  { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets, fuses your 8 signals with live weather into one nutrition strategy, and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
+  { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 27 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
+  { n: '04', t: 'Execute from your dashboard', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, weather-matched picks, full local recipes. Cook, eat, progress — repeat.' },
 ];
 
 const FEATURES = [
   { icon: Globe2, title: 'Strictly local foods', desc: 'Dishes, produce and market staples actually available in your country. Japanese clients get donburi, Sri Lankan clients get kola kenda — not quinoa bowls.' },
-  { icon: CloudSun, title: 'Live weather sync', desc: 'Real forecast for your city, fetched daily. 34°C days deliver cooling ceviche and smoothies; 4°C days deliver tagines and stews — same macros.' },
+  { icon: Activity, title: 'Deep Health Scan', desc: 'Energy dips, mood, thermal constitution, digestion, toxin load, conditions, recovery windows, cravings — 8 signals most nutritionists never ask, fused into your plan.' },
   { icon: Dumbbell, title: 'NASM-grade math', desc: 'Mifflin-St Jeor BMR, evidence-based activity scaling, protein floors and safe-deficit ceilings — the standards personal trainers charge $80/hour for.' },
-  { icon: HeartPulse, title: 'Hormone & sleep aware', desc: 'Cycle-phase syncing, iron and magnesium periodization, sleep-debt protein protection. No generic template can do this.' },
+  { icon: HeartPulse, title: 'Condition-aware nutrition', desc: 'PCOS goes low-GI. Cholesterol goes soluble-fiber. Recovery weeks hold maintenance calories — a deficit is the last thing a healing body needs.' },
   { icon: FileCheck2, title: 'Verified, not vibed', desc: 'Every plan ships with its audit report: checks passed, score, and every correction applied. Radical transparency, on by default.' },
   { icon: LineChart, title: 'Built to adapt', desc: 'As your stats and tracked records evolve, your plan is re-architected — monthly check-ins keep targets honest and progress compounding.' },
 ];
@@ -64,10 +65,11 @@ const COMPARISON: [string, string, string, string][] = [
 ];
 
 const FAQS: [string, string][] = [
-  ['Why is it paid-only?', 'Free plans are generic because generic is free to make. Our engine runs live weather APIs, a global local-food database, NASM-standard math and a second AI auditor on every single plan. Charging for it keeps the product ad-free, private and laser-focused on your results — you are the client, not the inventory.'],
-  ['How is this different from asking ChatGPT for a diet plan?', 'A chatbot gives you plausible text with nobody checking it. We run a pipeline: exact NASM math, structured generation against your 15 answers, then 21 automated safety and accuracy gates plus an independent AI clinical review — and every failure is corrected before delivery. You get the audit report, not vibes.'],
+  ['Why is it paid-only?', 'Free plans are generic because generic is free to make. Our engine runs live weather APIs, a global local-food database, NASM-standard math, a signal-fusion engine and a second AI auditor on every single plan. Charging for it keeps the product ad-free, private and laser-focused on your results — you are the client, not the inventory.'],
+  ['How is this different from asking ChatGPT for a diet plan?', 'A chatbot gives you plausible text with nobody checking it. We run a pipeline: exact NASM math, structured generation against your 24 answers, then 27 automated safety and accuracy gates plus an independent AI clinical review — and every failure is corrected before delivery. You get the audit report, not vibes.'],
   ['Will it use foods I actually know and can buy?', 'Yes — that is the core promise. The engine is instructed to use dishes, produce and market staples from your country and city, with local names included. If it cannot be found in your market, it does not belong in your plan.'],
-  ['What exactly does the audit check?', 'Energy bands (±8% of your target), safe calorie floors, protein safety windows, macro consistency, allergen scans with hidden-source synonyms, diet compliance (vegan, halal, keto...), cooking-time feasibility, variety, fiber and plant diversity — plus an AI clinical review of medical logic and feasibility. Every plan ships with its report.'],
+  ['What is the Deep Health Scan?', 'Eight signals basic apps never collect: when your energy dips (blood-sugar kinetics), how you have been feeling (gut–brain axis), whether you run hot or cold (fused with live weather), digestion, toxin load (alcohol, smoking, late screens, pollution), diagnosed conditions, recovery & immunity status — including vaccination weeks — and cravings. Each one rewires nutrient priorities, meal timing and protocols in your plan. It is optional, private, and skip-anywhere.'],
+  ['What exactly does the audit check?', 'Energy bands (±8% of your target), safe calorie floors, protein safety windows, macro consistency, allergen scans with hidden-source synonyms, diet compliance (vegan, halal, keto...), cooking-time feasibility, variety, fiber and plant diversity — plus signal-aware gates (omega-3 for mood protocols, iron for fatigue, dinner load for reflux, maintenance-calorie guard for long-haul recovery) and an AI clinical review. Every plan ships with its report.'],
   ['Is this medical advice?', 'No. AI Diet Architect provides general nutrition and wellness information generated by AI. It is not medical advice, diagnosis or treatment, and it does not replace your doctor or registered dietitian — especially if you are pregnant, managing a medical condition or taking medication. Always consult a qualified healthcare professional before changing your diet.'],
   ['Can I cancel anytime?', 'Absolutely — one tap, no retention flows. Monthly founders keep access until the end of the billing period, and both offers carry a 7-day money-back guarantee.'],
 ];
@@ -79,6 +81,54 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.55, delay },
 });
 
+/** Honest urgency: a real deadline from the server (campaign start + 14 days). */
+function useCountdown(endsAt?: string): { d: string; h: string; m: string; s: string; live: boolean } {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    if (!endsAt) return;
+    const t0 = setTimeout(() => setNow(Date.now()), 0);
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => { clearTimeout(t0); clearInterval(t); };
+  }, [endsAt]);
+  if (!endsAt || now === null) return { d: '–', h: '––', m: '––', s: '––', live: false };
+  const diff = Math.max(0, new Date(endsAt).getTime() - now);
+  const dd = Math.floor(diff / 86_400_000);
+  const hh = Math.floor((diff % 86_400_000) / 3_600_000);
+  const mm = Math.floor((diff % 3_600_000) / 60_000);
+  const ss = Math.floor((diff % 60_000) / 1000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return { d: String(dd), h: pad(hh), m: pad(mm), s: pad(ss), live: diff > 0 };
+}
+
+function CountdownBar({ scarcity }: { scarcity: ScarcityInfo | null }) {
+  const c = useCountdown(scarcity?.campaignEndsAt);
+  if (!scarcity?.campaignEndsAt) return null;
+  return (
+    <div className="border-b border-[#f5c84c]/15 bg-gradient-to-r from-[#f5c84c]/[0.07] via-[#f5c84c]/[0.12] to-[#00e5ff]/[0.07]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+        <span className="flex items-center gap-1.5 text-[#f5c84c] font-semibold">
+          <Timer className="h-3.5 w-3.5" /> Founder window closes in
+        </span>
+        <span className="flex items-center gap-1 font-display font-bold tabular-nums text-white" suppressHydrationWarning>
+          <TimeCell v={c.d} l="d" /><TimeCell v={c.h} l="h" /><TimeCell v={c.m} l="m" /><TimeCell v={c.s} l="s" />
+        </span>
+        <span className="text-white/45">
+          {scarcity.claimed}/{scarcity.totalSpots} monthly seats taken · {scarcity.lifetimeSpotsLeft} lifetime left
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function TimeCell({ v, l }: { v: string; l: string }) {
+  return (
+    <span className="inline-flex items-baseline gap-0.5">
+      <span className="rounded-md bg-black/50 border border-white/10 px-1.5 py-0.5 min-w-[26px] text-center text-[13px]">{v}</span>
+      <span className="text-[9px] text-white/40">{l}</span>
+    </span>
+  );
+}
+
 export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
   const [scarcity, setScarcity] = useState<ScarcityInfo | null>(null);
 
@@ -88,6 +138,9 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
 
   return (
     <div className="god-root min-h-screen">
+      {/* ── ANNOUNCEMENT — honest countdown from the server deadline ── */}
+      <CountdownBar scarcity={scarcity} />
+
       {/* ── NAV ── */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-black/40 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -133,10 +186,10 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
 
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
             className="mt-6 text-white/55 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Answer <span className="text-white font-semibold">15 questions</span> and our AI board — Architect, Auditor, Adapter —
+            Answer <span className="text-white font-semibold">24 questions</span> — including our 8-signal Deep Health Scan — and our AI board
             builds a <span className="god-text-cyan font-semibold">7-day plan</span> from foods actually sold in your country,
-            synced to live weather, training load, sleep and cycle. Then a second AI verifies every number
-            against <span className="text-white font-semibold">21 safety gates</span> before it reaches you.
+            synced to live weather, your energy dips, mood, body heat and recovery status. Then a second AI verifies every number
+            against <span className="text-white font-semibold">27 safety gates</span> before it reaches you.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
@@ -144,7 +197,10 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
             <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold">
               Architect My Plan — Free Assessment <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
-            <div className="text-xs text-white/40">Takes ~3 minutes · your plan is generated in about a minute</div>
+            <div className="text-xs text-white/40">
+              Takes ~4 minutes · full plan in about a minute ·
+              <span className="text-[#f5c84c] font-semibold"> {MONTHLY.perDay}/day</span> after — less than your bus fare
+            </div>
           </motion.div>
 
           {scarcity && (
@@ -281,7 +337,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
             </div>
             <div className="space-y-3">
               {[
-                { t: 'Deterministic audit', d: '21 checks in pure code — instant, unbiased, impossible to charm.', c: '#f5c84c' },
+                { t: 'Deterministic audit', d: '27 checks in pure code — instant, unbiased, impossible to charm.', c: '#f5c84c' },
                 { t: 'Adversarial AI review', d: 'A second AI with a clinical checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#00e5ff' },
                 { t: 'Auto-repair & rebuild', d: 'Off-target days are rescaled to your exact macros; violating days are regenerated or replaced from the verified recipe DB.', c: '#f5c84c' },
                 { t: 'Transparent report', d: 'Checks passed, score, corrections applied — visible on your plan, not buried in fine print.', c: '#00e5ff' },
@@ -327,6 +383,29 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         </p>
       </section>
 
+      {/* ── FUTURE PACING — make the outcome vivid before the price ── */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+        <div className="text-center mb-10">
+          <div className="text-[11px] uppercase tracking-[0.25em] text-[#f5c84c]/80 font-bold mb-3">Picture day 30</div>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">This is what <span className="god-text-gold">architected</span> feels like</h2>
+        </div>
+        <div className="grid md:grid-cols-3 gap-4">
+          {[
+            { icon: Zap, t: '3 pm, and you are still sharp', d: 'The afternoon wall was a blood-sugar artifact. Your protein-anchored breakfast and structured lunch flattened it — no willpower spent, no coffee IV required.' },
+            { icon: TrendingUp, t: 'Your plan moved when you did', d: 'Your targets re-architect around your tracked progress — every change is computed, audited and explained. You are never stuck with a plan that stopped being yours.' },
+            { icon: CalendarCheck2, t: 'Proof in your hands', d: 'Every week ships with its audit report: 27 checks, the corrections that were made, the score. You can show your doctor exactly what you are eating and why.' },
+          ].map((f, i) => (
+            <motion.div key={f.t} {...fadeUp(i * 0.08)} className="god-panel rounded-3xl p-6 sm:p-7 text-left">
+              <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#f5c84c]/20 to-transparent border border-[#f5c84c]/25 flex items-center justify-center mb-4">
+                <f.icon className="h-5 w-5 text-[#f5c84c]" />
+              </div>
+              <h3 className="font-semibold text-lg mb-1.5">{f.t}</h3>
+              <p className="text-white/45 text-sm leading-relaxed">{f.d}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
       {/* ── PRICING (two-tier founder offer) ── */}
       <LandingPricing scarcity={scarcity} onStart={onStart} />
 
@@ -353,7 +432,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
           </h2>
           <p className="mt-5 text-white/50 text-sm sm:text-base max-w-xl mx-auto">
             3 minutes of questions. About a minute of architecture. A week of meals from your own city —
-            verified by 21 gates and an AI auditor before you ever see them.
+            verified by 27 gates and an AI auditor before you ever see them.
           </p>
           <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold mt-8">
             Build My Audited Plan <ArrowRight className="ml-2 h-5 w-5" />
@@ -363,6 +442,10 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
               {scarcity.spotsLeft} monthly founding seats · {scarcity.lifetimeSpotsLeft} lifetime seats remaining
             </div>
           )}
+          <p className="mt-3 text-[11px] text-white/30 max-w-md mx-auto">
+            When the founder window closes, the {MONTHLY.discountPct}% discount goes first and the price returns to {formatUsd(MONTHLY.list)}/mo.
+            Your assessment stays free either way — but your price will have changed.
+          </p>
         </motion.div>
       </section>
 

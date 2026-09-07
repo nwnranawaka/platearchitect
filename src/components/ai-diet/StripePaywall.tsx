@@ -109,7 +109,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit }: Pro
             Your 7-Day AI Diet Plan<br /><span className="god-text-gold">is Ready.</span>
           </h1>
           <p className="mt-4 text-white/50 text-sm sm:text-base max-w-xl mx-auto">
-            {preview?.insight ?? 'Your personalized plan has been architected from your 15 answers.'}
+            {preview?.insight ?? 'Your personalized plan has been architected from your answers and Deep Scan signals.'}
           </p>
           {preview?.weatherNote && (
             <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#7df3ff]">
@@ -266,7 +266,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit }: Pro
         {/* value stack */}
         <div className="grid sm:grid-cols-3 gap-3 mt-6">
           {[
-            { icon: BadgeCheck, t: 'Audited before delivery', d: '21 checks + AI clinical review' },
+            { icon: BadgeCheck, t: 'Audited before delivery', d: '27 checks + AI clinical review' },
             { icon: CloudSun, t: 'Daily weather picks', d: 'Cooling vs warming, auto-updated' },
             { icon: Star, t: 'Full recipe unlock', d: 'Local dishes, ingredients in your units' },
           ].map((v) => (

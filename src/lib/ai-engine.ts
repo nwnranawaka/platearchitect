@@ -7,8 +7,9 @@
 // backend only. Falls back to the database plan builder on error.
 // ─────────────────────────────────────────────────────────────
 import ZAI from 'z-ai-web-dev-sdk';
-import { MacroTargets, MealType, OnboardingAnswers, PlanResult, WeatherSnapshot, DayPlan, Meal } from './types';
+import { MacroTargets, MealType, NutritionStrategy, OnboardingAnswers, PlanResult, WeatherSnapshot, DayPlan, Meal } from './types';
 import { GOAL_LABEL, DIET_LABEL, WORKOUT_FREQ_LABEL, cycleInsight } from './nasm';
+import { strategyPromptBlock } from './vital-signals';
 import { findCountry } from './countries';
 
 // ── 1. SYSTEM PROMPT — the "NASM nutritionist" contract ──────────
@@ -36,10 +37,11 @@ export function buildUserPrompt(
   a: OnboardingAnswers,
   t: MacroTargets,
   weather: WeatherSnapshot | null,
+  strategy?: NutritionStrategy | null,
 ): string {
   const c = findCountry(a.country);
   const lines: string[] = [
-    'CLIENT PROFILE (from 15-question NASM assessment):',
+    'CLIENT PROFILE (from assessment):',
     `1. Primary goal: ${GOAL_LABEL[a.goal] ?? a.goal}`,
     `2. Country: ${a.country} (city: ${a.city}) — use dishes, produce, brands and market staples common in ${a.city}.`,
     c ? `   Cuisine cluster: ${c.cuisine}, climate: ${c.climate}.` : '',
@@ -56,6 +58,8 @@ export function buildUserPrompt(
     a.gender === 'female' && a.cyclePhase ? `13. Menstrual cycle phase: ${a.cyclePhase} — sync nutrition accordingly.` : '13. Menstrual cycle: n/a',
     `14. Macro preference: ${a.macroPref.replace('_', '-')}`,
     `15. Cooking time available: ~${a.cookingTime} min per meal session.`,
+    '',
+    ...strategyPromptBlock(strategy ?? null),
     '',
     'DAILY TARGETS (hit within ±5%):',
     `- Calories: ${t.calories} kcal`,
@@ -173,7 +177,8 @@ NON-NEGOTIABLE RULES:
 6. LIFESTYLE SYNC: meals must fit the available cooking time. Sync to sleep/stress (magnesium-rich evening meals if poor sleep). Honor menstrual cycle phase when provided: menstrual → iron-rich; luteal → magnesium + slight carb comfort; follicular → lean protein + complex carbs; ovulatory → energy-dense around training.
 7. TRAINING SYNC: strength/athlete users get 30-40g protein per meal near training. Cardio/HIIT users get strategic carbs.
 8. PORTIONS: realistic gram amounts in ingredients for the stated calories.
-9. COMPACT OUTPUT (provider caps output tokens): max 3 ingredients, max 2 SHORT instruction steps (≤7 words each), "why" ≤ 8 words. Keep the whole JSON under 1400 characters — brevity beats completeness.
+9. VITAL SIGNALS: when a "VITAL SIGNALS ANALYSIS" block is present, treat it as binding — prioritize its listed nutrients/foods via natural local dishes, respect its timing and thermal rules, and follow its protocols. Never mention the scan or diagnosis in output text.
+10. COMPACT OUTPUT (provider caps output tokens): max 3 ingredients, max 2 SHORT instruction steps (≤7 words each), "why" ≤ 8 words. Keep the whole JSON under 1400 characters — brevity beats completeness.
 
 OUTPUT — return ONLY valid minified JSON, exactly this shape for ONE day:
 {"meals":[{"slot":"breakfast|lunch|dinner|snack","name":"dish name","localName":"local script name or null","emoji":"single food emoji","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"prepMinutes":0,"ingredients":[{"item":"...","amount":"100g"}],"instructions":["step 1","step 2"],"tempFit":"cooling|warming|any","why":"one short sentence why this meal fits"}],"insight":"one sentence tying this day to the goal, weather and lifestyle"}
@@ -185,10 +190,11 @@ export function buildDayUserPrompt(
   weather: WeatherSnapshot | null,
   dayNumber: number,
   corrections?: string[],
+  strategy?: NutritionStrategy | null,
 ): string {
   const c = findCountry(a.country);
   const lines: string[] = [
-    `CLIENT PROFILE (NASM assessment) — design DAY ${dayNumber} of 7.`,
+    `CLIENT PROFILE (assessment) — design DAY ${dayNumber} of 7.`,
     `Day ${dayNumber} theme: ${DAY_THEMES[(dayNumber - 1) % DAY_THEMES.length]}. Keep it distinct from other days.`,
     `1. Primary goal: ${GOAL_LABEL[a.goal] ?? a.goal}`,
     `2. Country: ${a.country} (city: ${a.city}) — use dishes, produce, brands and market staples common in ${a.city}.`,
@@ -204,6 +210,8 @@ export function buildDayUserPrompt(
     a.gender === 'female' && a.cyclePhase ? `13. Menstrual cycle phase: ${a.cyclePhase} — sync nutrition accordingly.` : '13. Menstrual cycle: n/a',
     `14. Macro preference: ${a.macroPref.replace('_', '-')}`,
     `15. Cooking time available: ~${a.cookingTime} min per meal session.`,
+    '',
+    ...strategyPromptBlock(strategy ?? null),
     '',
     'DAILY TARGETS (hit within ±5%):',
     `- Calories: ${t.calories} kcal`,
@@ -233,7 +241,7 @@ export async function generateDayWithAI(
   targets: MacroTargets,
   weather: WeatherSnapshot | null,
   dayNumber: number,
-  opts?: { attemptTimeoutMs?: number; deadline?: number; corrections?: string[] },
+  opts?: { attemptTimeoutMs?: number; deadline?: number; corrections?: string[]; strategy?: NutritionStrategy | null },
 ): Promise<{ meals: RawMeal[]; insight?: string } | null> {
   const attemptTimeoutMs = opts?.attemptTimeoutMs ?? 30_000;
   const deadline = opts?.deadline ?? Date.now() + 60_000;
@@ -246,7 +254,7 @@ export async function generateDayWithAI(
       const completionPromise = zai.chat.completions.create({
         messages: [
           { role: 'system', content: DAY_SYSTEM_PROMPT },
-          { role: 'user', content: buildDayUserPrompt(answers, targets, weather, dayNumber, opts?.corrections) },
+          { role: 'user', content: buildDayUserPrompt(answers, targets, weather, dayNumber, opts?.corrections, opts?.strategy) },
         ],
         thinking: { type: 'disabled' },
         temperature: 0.8,
@@ -284,10 +292,10 @@ export async function generatePlanWithAIParallel(
   answers: OnboardingAnswers,
   targets: MacroTargets,
   weather: WeatherSnapshot | null,
-  opts?: { concurrency?: number; globalDeadlineMs?: number; attemptTimeoutMs?: number },
+  opts?: { concurrency?: number; globalDeadlineMs?: number; attemptTimeoutMs?: number; strategy?: NutritionStrategy | null },
 ): Promise<{ dayMeals: (RawMeal[] | null)[]; insights: string[]; aiDayCount: number }> {
   const concurrency = Math.max(1, Math.min(opts?.concurrency ?? 2, 2));
-  const deadline = Date.now() + (opts?.globalDeadlineMs ?? 55_000);
+  const deadline = Date.now() + (opts?.globalDeadlineMs ?? 75_000);
 
   const results: ({ meals: RawMeal[]; insight?: string } | null)[] = new Array(7).fill(null);
   let cursor = 0;
@@ -297,6 +305,7 @@ export async function generatePlanWithAIParallel(
       results[n - 1] = await generateDayWithAI(answers, targets, weather, n, {
         attemptTimeoutMs: opts?.attemptTimeoutMs ?? 20_000,
         deadline,
+        strategy: opts?.strategy,
       });
     }
   }

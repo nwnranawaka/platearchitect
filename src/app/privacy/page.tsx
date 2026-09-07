@@ -22,7 +22,8 @@ export default function PrivacyPage() {
           heading: 'What we collect',
           bullets: [
             'Assessment answers you provide: goal, country and city, dietary preference, allergies, age, sex, weight, height, workout frequency and style, sleep, stress level, menstrual cycle phase (optional), macro preference and available cooking time.',
-            'Computed nutrition data: your BMR, TDEE, calorie and macro targets, generated meal plans and their AI audit reports.',
+            'Deep Health Scan answers (all optional): energy patterns, mood and feelings, thermal preference (running hot or cold), digestion notes, lifestyle exposures (alcohol, smoking, late screens, processed foods, sun exposure, pollution), diagnosed conditions you choose to share, recovery and vaccination status, and cravings.',
+            'Computed nutrition data: your BMR, TDEE, calorie and macro targets, generated meal plans, your signal-derived nutrition strategy, and their AI audit reports.',
             'Account and billing metadata: a randomly generated profile identifier and payment status. Card details are processed by Stripe; we never see or store your full card number.',
             'Technical data: weather for your city (fetched server-side), approximate device/browser type, and local storage entries needed to keep you signed in.',
           ],
@@ -30,13 +31,13 @@ export default function PrivacyPage() {
         {
           heading: 'Health data — special category',
           paragraphs: [
-            'Some assessment answers (weight, allergies, menstrual cycle phase, sleep and stress) can constitute health-related data. Under GDPR Article 9 this is treated as a special category of personal data. We process it only because you explicitly enter it to make your meal plan personal, and only for that purpose. You can decline optional questions (such as cycle phase) and still use the product.',
+            'Some assessment and Deep Health Scan answers (weight, allergies, menstrual cycle phase, sleep, stress, mood, digestive notes, diagnosed conditions, recovery or vaccination status) can constitute health-related data. Under GDPR Article 9 this is treated as a special category of personal data. We process it only because you explicitly enter it to make your meal plan personal, and only for that purpose. Every scan question is optional — you can skip any question (or the entire scan) and still use the product. We never sell this data, never use it for advertising, and never share it with third parties beyond the AI providers that process your plan generation and audit.',
           ],
         },
         {
           heading: 'AI processing — full disclosure',
           paragraphs: [
-            'This product is built around artificial intelligence, and we say so plainly. Your assessment answers are sent to our AI engine, which generates your meal plan, and to an independent AI auditor that verifies the plan before delivery. AI systems are statistical by nature: although we run automated verification (21 accuracy and safety checks plus an AI clinical review), we cannot guarantee that any generated plan is free of errors. Treat every output as general nutrition information, verify it against your own judgment, and consult a healthcare professional for medical decisions.',
+            'This product is built around artificial intelligence, and we say so plainly. Your assessment and Deep Health Scan answers are sent to our AI engine, which generates your meal plan, and to an independent AI auditor that verifies the plan before delivery. AI systems are statistical by nature: although we run automated verification (27 accuracy, safety and signal-alignment checks plus an AI clinical review), we cannot guarantee that any generated plan is free of errors. Treat every output as general nutrition information, verify it against your own judgment, and consult a healthcare professional for medical decisions.',
           ],
         },
         {

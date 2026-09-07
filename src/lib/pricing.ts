@@ -69,7 +69,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
     subline: 'First 500 members — the price never rises on you',
     perks: [
       'Full 7-day AI-architected meal plan',
-      '21-point accuracy audit on every plan',
+      '27-point accuracy & signal audit on every plan',
       'Live weather-synced daily food picks',
       'NASM/WHO-standard macro engine',
       'Cancel anytime · 7-day money-back',

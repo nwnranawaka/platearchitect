@@ -5,9 +5,10 @@
 // ─────────────────────────────────────────────────────────────
 import { Prisma, Recipe } from '@prisma/client';
 import { db } from '@/lib/db';
-import { Diet, MacroTargets, MealType, OnboardingAnswers, PlanResult, WeatherSnapshot } from './types';
+import { Diet, MacroTargets, MealType, NutritionStrategy, OnboardingAnswers, PlanResult, WeatherSnapshot } from './types';
 import { findCountry } from './countries';
 import { cycleInsight } from './nasm';
+import { strategyTagBoosts } from './vital-signals';
 
 const DIET_RANK: Record<string, string[]> = {
   vegan: ['vegan'],
@@ -56,7 +57,12 @@ function passesFilters(r: R, a: OnboardingAnswers): boolean {
   return true;
 }
 
-function scoreRecipe(r: R, a: OnboardingAnswers, weather: WeatherSnapshot | null): number {
+function scoreRecipe(
+  r: R,
+  a: OnboardingAnswers,
+  weather: WeatherSnapshot | null,
+  strategy: NutritionStrategy | null,
+): number {
   let s = 0;
   const c = findCountry(a.country);
   const affinity = CUISINE_AFFINITY[c?.cuisine ?? 'western'] ?? ['western'];
@@ -69,6 +75,11 @@ function scoreRecipe(r: R, a: OnboardingAnswers, weather: WeatherSnapshot | null
   if (a.goal === 'muscle_gain' && r.tagsParsed.includes('high_protein')) s += 2;
   if ((a.cyclePhase === 'menstrual' || a.stressLevel === 'high') && r.tagsParsed.includes('iron_rich')) s += 2;
   if (a.stressLevel === 'high' && r.tagsParsed.includes('probiotic')) s += 1;
+  // Deep Health Scan — signal-driven tag boosts (thermal fusion, nutrient priorities, protocols)
+  if (strategy) {
+    const boosts = strategyTagBoosts(strategy, weather);
+    for (const tag of r.tagsParsed) s += boosts[tag] ?? 0;
+  }
   // protein density (g per 100 kcal) — keeps plans inside the audited protein band
   s += Math.min(5, (r.protein / Math.max(80, r.calories)) * 10) * (a.goal === 'fat_loss' || a.goal === 'muscle_gain' ? 1.4 : 1);
   return s;
@@ -81,6 +92,7 @@ export async function buildPlanFromDatabase(
   answers: OnboardingAnswers,
   targets: MacroTargets,
   weather: WeatherSnapshot | null,
+  strategy?: NutritionStrategy | null,
 ): Promise<PlanResult> {
   const all = await db.recipe.findMany();
   const recipes = all.map(hydrate).filter((r) => passesFilters(r, answers));
@@ -138,7 +150,7 @@ export async function buildPlanFromDatabase(
       const pool = bySlot[slot];
       if (pool.length === 0) return null;
       const scored = pool
-        .map((r) => ({ r, s: scoreRecipe(r, answers, weather) }))
+        .map((r) => ({ r, s: scoreRecipe(r, answers, weather, strategy ?? null) }))
         .sort((x, y) => y.s - x.s);
       const topN = Math.min(scored.length, 8);
       return scored[(i * 3 + si * 2) % topN].r;
@@ -199,11 +211,15 @@ export async function buildPlanFromDatabase(
 
   const c = findCountry(answers.country);
   const ci = cycleInsight(answers.gender === 'female' ? answers.cyclePhase : null);
+  const signalNote = strategy?.signalsDetected.length
+    ? ` Deep Scan fused ${strategy.signalsDetected.length} living signal${strategy.signalsDetected.length > 1 ? 's' : ''} into the recipe scoring (${strategy.thermalNote.toLowerCase()}).`
+    : '';
   return {
     engine: 'database',
     days,
     targets,
     weatherNote: weather ? `${weather.temperature}°C · ${weather.description} → ${weather.foodStrategy} foods prioritized` : null,
-    insight: `Built from ${recipes.length} verified ${c?.name ?? answers.country}-region recipes using your NASM macro targets (${targets.calories} kcal · ${targets.protein}g protein).${ci ? ' ' + ci : ''}`,
+    insight: `Built from ${recipes.length} verified ${c?.name ?? answers.country}-region recipes using your NASM macro targets (${targets.calories} kcal · ${targets.protein}g protein).${ci ? ' ' + ci : ''}${signalNote}`,
+    strategy: strategy ?? null,
   };
 }

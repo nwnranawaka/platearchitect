@@ -3,19 +3,21 @@ import { db } from '@/lib/db';
 import { computeTargets, bmi } from '@/lib/nasm';
 import { fetchWeather } from '@/lib/weather';
 import { findCountry } from '@/lib/countries';
+import { EMPTY_DEEP_SCAN } from '@/lib/types';
 import type { OnboardingAnswers } from '@/lib/types';
 
 export const runtime = 'nodejs';
 
 /**
- * POST /api/profile — persists the 15-question NASM assessment,
+ * POST /api/profile — persists the assessment (16-question NASM core + optional
+ * 8-signal Deep Health Scan),
  * computes BMR/TDEE/macro targets and snapshots current weather.
  */
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as Partial<OnboardingAnswers>;
 
-    // ── validation (15 answers, server-side) ──
+    // ── validation (core answers, server-side — scan is optional) ──
     const required: (keyof OnboardingAnswers)[] = [
       'goal', 'country', 'city', 'diet', 'age', 'gender', 'weightKg',
       'heightCm', 'workoutFreq', 'sleepHours', 'stressLevel', 'macroPref', 'cookingTime',
@@ -43,6 +45,15 @@ export async function POST(req: NextRequest) {
       cyclePhase: body.gender === 'female' ? (body.cyclePhase ?? null) : null,
       macroPref: body.macroPref!,
       cookingTime: Number(body.cookingTime),
+      // Deep Health Scan — normalize every signal defensively (all optional)
+      deepScan: body.deepScan && typeof body.deepScan === 'object' ? {
+        ...EMPTY_DEEP_SCAN,
+        ...body.deepScan,
+        mood: Array.isArray(body.deepScan.mood) ? body.deepScan.mood : [],
+        digestion: Array.isArray(body.deepScan.digestion) ? body.deepScan.digestion : [],
+        exposome: Array.isArray(body.deepScan.exposome) ? body.deepScan.exposome : [],
+        conditions: Array.isArray(body.deepScan.conditions) ? body.deepScan.conditions : [],
+      } : EMPTY_DEEP_SCAN,
     };
 
     // sanity clamps
@@ -74,6 +85,7 @@ export async function POST(req: NextRequest) {
         cyclePhase: answers.cyclePhase,
         macroPref: answers.macroPref,
         cookingTime: answers.cookingTime,
+        deepScan: JSON.stringify(answers.deepScan),
         bmr: Math.round(targets.calories / (answers.goal === 'fat_loss' ? 0.8 : answers.goal === 'muscle_gain' ? 1.1 : 1)),
         tdee: Math.round(targets.calories / (answers.goal === 'fat_loss' ? 0.8 : answers.goal === 'muscle_gain' ? 1.1 : 1)),
         targetCalories: targets.calories,

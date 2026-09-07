@@ -5,6 +5,7 @@
 // References: NASM Certified Nutrition Coach (CNC) guidelines.
 // ─────────────────────────────────────────────────────────────
 import { MacroPref, MacroTargets, OnboardingAnswers, WorkoutFreq } from './types';
+import { signalTargetPlan, applyWaterAdjustment } from './vital-signals';
 
 const ACTIVITY_FACTOR: Record<WorkoutFreq, number> = {
   sedentary: 1.2,   // desk job, little exercise
@@ -60,6 +61,12 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   if (a.goal === 'fat_loss') target = Math.round(tdee * 0.80);          // ~20% deficit
   else if (a.goal === 'muscle_gain') target = Math.round(tdee * 1.10);  // ~10% surplus
 
+  // Deep Scan signal: long-haul recovery overrides any deficit/surplus.
+  // Post-viral fatigue + calorie deficits reliably deepen fatigue — energy
+  // is held at maintenance until the client stabilizes (BDA long-COVID guidance).
+  const signalPlan = signalTargetPlan(a.deepScan);
+  if (signalPlan.some((s) => s.kind === 'maintenance_override')) target = tdee;
+
   // Safety floor: never below 1.1× BMR
   target = Math.max(target, Math.round(bmr * 1.1));
 
@@ -97,7 +104,20 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   // Keto guardrail: keep carbs ≤ 30 g
   if (a.macroPref === 'keto' || a.diet === 'keto') carbs = Math.min(carbs, 30);
 
-  const water = Math.round(a.weightKg * 0.035 * 10) / 10; // ~35 ml/kg (NASM hydration)
+  // Deep Scan carb trims (PCOS / blood-sugar management) — calories kept
+  // by nudging the remainder to fat (low-GI patterns lean on satiating fat).
+  for (const s of signalPlan) {
+    if (s.kind === 'carb_trim_pct') {
+      const trim = Math.round(carbs * (s.pct / 100));
+      carbs = Math.max(40, carbs - trim);
+      fat += Math.round((trim * 4) / 9);
+    }
+  }
+
+  const water = applyWaterAdjustment(
+    Math.round(a.weightKg * 0.035 * 10) / 10, // ~35 ml/kg (NASM hydration)
+    a.deepScan,
+  );
 
   return {
     calories: target,
@@ -106,6 +126,11 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
     fat,
     water,
   };
+}
+
+/** Human-readable notes about signal-driven target changes (report-facing). */
+export function targetAdjustNotes(a: OnboardingAnswers): { calories: number; note: string }[] {
+  return signalTargetPlan(a.deepScan).map((s) => ({ calories: 0, note: s.reason }));
 }
 
 export function bmi(weightKg: number, heightCm: number): number {

@@ -209,10 +209,38 @@ export default function Home() {
     else { setPreview(j); setView('paywall'); }
   };
 
+  // ── 4. dashboard live-upgrade — if the AI plan lands after the client
+  //      entered the dashboard (baseline shown first), silently swap it in.
+  const watchedDashboardUpgrade = useRef(false);
+  useEffect(() => {
+    if (view !== 'dashboard' || watchedDashboardUpgrade.current) return;
+    if (plan?.engine === 'ai') return;
+    const pid = profile?.id ?? window.localStorage.getItem('ai-diet-architect-profile');
+    if (!pid) return;
+    watchedDashboardUpgrade.current = true;
+
+    let cancelled = false;
+    const t0 = Date.now();
+    (async () => {
+      while (!cancelled && Date.now() - t0 < 150_000) {
+        await new Promise((r) => setTimeout(r, 5_000));
+        try {
+          const r = await fetch(`/api/plan?profileId=${pid}`);
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (cancelled) return;
+          if (j.plan?.engine === 'ai') { setPlan(j.plan satisfies PlanResult); return; }
+        } catch { /* keep watching */ }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [view, profile, plan?.engine, setPlan]);
+
   const handleSignOut = () => {
     window.localStorage.removeItem('ai-diet-architect-profile');
     startedGeneration.current = false;
     watchedUpgrade.current = false;
+    watchedDashboardUpgrade.current = false;
     reset();
     setPreview(null);
   };

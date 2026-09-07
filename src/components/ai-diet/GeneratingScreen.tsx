@@ -9,14 +9,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Check } from 'lucide-react';
 
 const PHASES = [
-  'Parsing your 15 answers…',
+  'Fusing your answers with your Deep Scan signals…',
   'Computing BMR → TDEE → goal calories (NASM)…',
   'Fetching live weather for your city…',
   'Scanning local foods & market staples…',
   'Balancing macros within ±5% precision…',
   'Syncing meals to sleep, stress & cycle phase…',
   'Writing your 7-day chef instructions…',
-  'Running the 21-point accuracy audit…',
+  'Running the 27-point accuracy audit…',
   'AI clinical review — WHO / NASM / ACSM gates…',
   'Correcting findings & certifying your plan…',
 ];

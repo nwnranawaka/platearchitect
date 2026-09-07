@@ -11,6 +11,32 @@ export type StressLevel = 'low' | 'moderate' | 'high';
 export type CyclePhase = 'menstrual' | 'follicular' | 'ovulatory' | 'luteal';
 export type MacroPref = 'balanced' | 'high_protein' | 'low_carb' | 'keto';
 
+// ── Deep Health Scan — 8 vital signals beyond the standard 15 ──
+export type EnergyPattern = 'steady' | 'morning_crash' | 'afternoon_slump' | 'evening_fatigue' | 'all_day_fatigue';
+export type MoodSign = 'stressed' | 'anxious' | 'low_flat' | 'irritable_hungry' | 'mood_swings' | 'wired_nights' | 'positive_stable';
+export type BodyHeat = 'runs_hot' | 'runs_cold' | 'balanced' | 'fluctuates';
+export type DigestSign = 'bloating' | 'irregular' | 'sensitive_stomach' | 'heartburn' | 'none';
+export type ExposureSign = 'alcohol_weekly' | 'smoker_vape' | 'late_screens' | 'processed_heavy' | 'low_sun' | 'city_pollution' | 'none_minimal';
+export type ConditionSign = 'pcos' | 'diabetes' | 'high_cholesterol' | 'high_bp' | 'thyroid' | 'anemia' | 'ibs_gerd' | 'migraines' | 'fatty_liver' | 'none' | 'prefer_not_say';
+export type RecoveryStatus = 'healthy' | 'post_vaccine_week' | 'covid_recovering' | 'long_haul' | 'prefer_not_say';
+export type CravingPattern = 'sweets' | 'salty' | 'both' | 'minimal';
+
+export interface DeepScanAnswers {
+  energyPattern: EnergyPattern | null;
+  mood: MoodSign[];
+  bodyHeat: BodyHeat | null;
+  digestion: DigestSign[];
+  exposome: ExposureSign[];
+  conditions: ConditionSign[];
+  recovery: RecoveryStatus | null;
+  cravings: CravingPattern | null;
+}
+
+export const EMPTY_DEEP_SCAN: DeepScanAnswers = {
+  energyPattern: null, mood: [], bodyHeat: null, digestion: [],
+  exposome: [], conditions: [], recovery: null, cravings: null,
+};
+
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
 export interface Ingredient {
@@ -65,7 +91,7 @@ export interface WeatherSnapshot {
 }
 
 export interface OnboardingAnswers {
-  // 15 answers, NASM standard order
+  // 15 core answers, NASM standard order
   goal: Goal;
   country: string;
   city: string;
@@ -82,6 +108,29 @@ export interface OnboardingAnswers {
   cyclePhase: CyclePhase | null;
   macroPref: MacroPref;
   cookingTime: number;
+  // Deep Health Scan — 8 vital signals (all optional, null-safe)
+  deepScan?: DeepScanAnswers;
+}
+
+/** A nutrient/food priority derived from the Signal Interpretation Engine. */
+export interface SignalPriority {
+  nutrient: string;   // e.g. 'Omega-3 (EPA/DHA)'
+  why: string;        // one-line evidence-flavored reason
+  foods: string[];    // example local-food anchors
+}
+
+/** Deterministic output of the Signal Interpretation Engine (vital-signals.ts). */
+export interface NutritionStrategy {
+  signalsDetected: string[];                  // human-readable signal labels
+  emphasize: SignalPriority[];                // top nutrient priorities
+  reduce: SignalPriority[];                   // things to cut/limit + why
+  mealTiming: string[];                       // evidence-flavored timing rules
+  thermalScore: number;                       // -3 (strongly warming) .. +3 (strongly cooling)
+  thermalNote: string;                        // body-heat × weather fusion explanation
+  protocols: { mood: string[]; gut: string[]; detox: string[]; recovery: string[] };
+  targetAdjust: { calories: number; note: string }[]; // applied deltas + reasons
+  redFlags: string[];                         // 'consult your doctor' style notes
+  coachSummary: string;                       // shown in the report
 }
 
 export interface PlanResult {
@@ -91,6 +140,7 @@ export interface PlanResult {
   weatherNote?: string | null;
   insight?: string | null;
   audit?: AuditReport | null;
+  strategy?: NutritionStrategy | null;
 }
 
 export interface ScarcityInfo {
@@ -104,6 +154,8 @@ export interface ScarcityInfo {
   lifetimeClaimed: number;
   lifetimeSpotsLeft: number;
   lifetimePrice: number;
+  /** ISO timestamp — the honest founder-window deadline (campaign start + 14 days) */
+  campaignEndsAt?: string;
 }
 
 /** AI Audit Engine report — attached to every plan before the client sees it. */

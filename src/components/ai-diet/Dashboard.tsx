@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import {
   ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
   BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck,
+  Activity, AlertTriangle, ArrowUpRight, MinusCircle, Clock3, ShieldAlert,
 } from 'lucide-react';
 import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
 import type { ProfileSummary } from '@/lib/store';
@@ -144,6 +145,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
           <TabsList className="bg-white/5 border border-white/10 rounded-2xl p-1 h-auto w-full justify-start overflow-x-auto god-scrollbar">
             {[
               ['plan', 'Meal Plan', UtensilsCrossed],
+              ['signals', 'Vital Signals', Activity],
               ['macros', 'Macro Tracker', Gauge],
               ['weather', "Today's Weather", CloudSun],
               ['recipes', 'Recipes', BookOpen],
@@ -195,6 +197,165 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                   className={`h-1.5 rounded-full transition-all ${i === selectedDay ? 'w-7 bg-[#f5c84c]' : 'w-1.5 bg-white/20 hover:bg-white/40'}`} />
               ))}
             </div>
+          </TabsContent>
+
+          {/* ═══ VITAL SIGNALS REPORT TAB ═══ */}
+          <TabsContent value="signals" className="mt-6">
+            {plan.strategy && plan.strategy.signalsDetected.length > 0 ? (
+              <div className="space-y-4">
+                {/* coach summary */}
+                <div className="god-panel god-panel-gold rounded-3xl p-6 sm:p-7 relative overflow-hidden">
+                  <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
+                  <div className="flex items-center gap-2 mb-2">
+                    <Activity className="h-5 w-5 text-[#f5c84c]" />
+                    <h3 className="font-display text-lg font-bold">Vital Signals Report</h3>
+                    <span className="ml-auto rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#f5c84c]">
+                      {plan.strategy.signalsDetected.length} SIGNAL{plan.strategy.signalsDetected.length > 1 ? 'S' : ''} FUSED
+                    </span>
+                  </div>
+                  <p className="text-white/60 text-sm leading-relaxed">{plan.strategy.coachSummary}</p>
+                  <div className="flex flex-wrap gap-1.5 mt-4">
+                    {plan.strategy.signalsDetected.map((s) => (
+                      <span key={s} className="rounded-full border border-[#00e5ff]/25 bg-[#00e5ff]/8 px-3 py-1 text-[11px] text-[#7df3ff]">{s}</span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* thermal fusion */}
+                {plan.strategy.thermalScore !== 0 && (
+                  <div className="god-panel rounded-3xl p-5 sm:p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-semibold flex items-center gap-2"><CloudSun className="h-4 w-4 text-[#00e5ff]" /> Thermal architecture</h4>
+                      <div className="flex items-center gap-1">
+                        {[-3, -2, -1, 0, 1, 2, 3].map((n) => (
+                          <span key={n} className={`h-2.5 w-6 rounded-sm ${plan.strategy!.thermalScore === n ? (n > 0 ? 'bg-[#00e5ff]' : n < 0 ? 'bg-[#f5c84c]' : 'bg-white/40') : 'bg-white/10'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-white/50 text-sm">{plan.strategy.thermalNote}</p>
+                    <div className="mt-2 text-[11px] text-white/35">Gold = warming direction · Cyan = cooling direction · fused from your body-heat signal + live weather</div>
+                  </div>
+                )}
+
+                <div className="grid lg:grid-cols-2 gap-4">
+                  {/* nutrient priorities */}
+                  <div className="god-panel rounded-3xl p-5 sm:p-6">
+                    <h4 className="font-semibold mb-1 flex items-center gap-2"><ArrowUpRight className="h-4 w-4 text-[#f5c84c]" /> Nutrient priorities</h4>
+                    <p className="text-xs text-white/35 mb-4">Food-first, built from your local markets — never pills first.</p>
+                    <div className="space-y-3">
+                      {plan.strategy.emphasize.map((e) => (
+                        <div key={e.nutrient} className="rounded-2xl border border-[#f5c84c]/15 bg-[#f5c84c]/[0.04] p-4">
+                          <div className="font-semibold text-sm text-[#f5c84c]">{e.nutrient}</div>
+                          <p className="text-white/55 text-xs leading-relaxed mt-1">{e.why}</p>
+                          {e.foods.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {e.foods.map((f) => (
+                                <span key={f} className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-white/55">{f}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      {plan.strategy.emphasize.length === 0 && <p className="text-white/35 text-sm">No special priorities — your baseline is already strong.</p>}
+                    </div>
+                  </div>
+
+                  {/* timing + reduce */}
+                  <div className="space-y-4">
+                    <div className="god-panel rounded-3xl p-5 sm:p-6">
+                      <h4 className="font-semibold mb-3 flex items-center gap-2"><Clock3 className="h-4 w-4 text-[#00e5ff]" /> Timing architecture</h4>
+                      <ul className="space-y-2">
+                        {plan.strategy.mealTiming.map((t) => (
+                          <li key={t} className="flex gap-2.5 text-sm text-white/55 leading-relaxed">
+                            <Check className="h-4 w-4 text-[#00e5ff] shrink-0 mt-0.5" /> {t}
+                          </li>
+                        ))}
+                        {plan.strategy.mealTiming.length === 0 && <li className="text-white/35 text-sm">Your existing rhythm works — no special timing rules.</li>}
+                      </ul>
+                    </div>
+                    {plan.strategy.reduce.length > 0 && (
+                      <div className="god-panel rounded-3xl p-5 sm:p-6">
+                        <h4 className="font-semibold mb-3 flex items-center gap-2"><MinusCircle className="h-4 w-4 text-red-400/80" /> Smart limits</h4>
+                        <ul className="space-y-2.5">
+                          {plan.strategy.reduce.map((r) => (
+                            <li key={r.nutrient} className="text-sm leading-relaxed">
+                              <span className="text-white/75 font-medium">{r.nutrient}</span>
+                              <span className="text-white/45"> — {r.why}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* protocols */}
+                {(['mood', 'gut', 'detox', 'recovery'] as const).map((k) =>
+                  plan.strategy!.protocols[k].length > 0 ? (
+                    <div key={k} className="god-panel rounded-3xl p-5 sm:p-6">
+                      <h4 className="font-semibold mb-3 capitalize flex items-center gap-2">
+                        {k === 'mood' ? <Sparkles className="h-4 w-4 text-[#00e5ff]" /> :
+                         k === 'gut' ? <UtensilsCrossed className="h-4 w-4 text-[#00e5ff]" /> :
+                         k === 'detox' ? <ShieldAlert className="h-4 w-4 text-[#00e5ff]" /> :
+                         <BadgeCheck className="h-4 w-4 text-[#00e5ff]" />}
+                        {k === 'detox' ? 'Biotransformation support' : k === 'gut' ? 'Gut protocol' : k === 'mood' ? 'Mood & mind protocol' : 'Recovery protocol'}
+                      </h4>
+                      <ul className="space-y-2">
+                        {plan.strategy!.protocols[k].map((p) => (
+                          <li key={p} className="flex gap-2.5 text-sm text-white/55 leading-relaxed">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#f5c84c] shrink-0 mt-2" /> {p}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null,
+                )}
+
+                {/* target adjustments */}
+                {plan.strategy.targetAdjust.length > 0 && (
+                  <div className="god-panel rounded-3xl p-5 sm:p-6">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2"><Gauge className="h-4 w-4 text-[#f5c84c]" /> Target adjustments applied</h4>
+                    <ul className="space-y-2">
+                      {plan.strategy.targetAdjust.map((ta, i) => (
+                        <li key={i} className="flex gap-2.5 text-sm text-white/55 leading-relaxed">
+                          <Check className="h-4 w-4 text-[#f5c84c] shrink-0 mt-0.5" /> {ta.note}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* red flags — medical safety */}
+                {plan.strategy.redFlags.length > 0 && (
+                  <div className="rounded-3xl border border-amber-400/25 bg-amber-400/[0.05] p-5 sm:p-6">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2 text-amber-300">
+                      <AlertTriangle className="h-4 w-4" /> Partner with your doctor
+                    </h4>
+                    <ul className="space-y-2">
+                      {plan.strategy.redFlags.map((r) => (
+                        <li key={r} className="flex gap-2.5 text-sm text-amber-100/70 leading-relaxed">
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-300 shrink-0 mt-2" /> {r}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <p className="text-center text-[10px] text-white/25 leading-relaxed max-w-xl mx-auto">
+                  Vital Signals are wellness indicators interpreted by AI from your self-reported answers. They inform
+                  general nutrition guidance — they are not diagnoses and never replace lab work or a clinician.
+                </p>
+              </div>
+            ) : (
+              <div className="god-panel rounded-3xl p-10 text-center">
+                <Activity className="h-8 w-8 text-white/20 mx-auto mb-3" />
+                <div className="font-semibold mb-1.5">No Deep Scan signals on file</div>
+                <p className="text-white/40 text-sm max-w-md mx-auto">
+                  This profile was created before the Deep Health Scan. Your next monthly check-in will map your
+                  energy, mood, thermal and recovery signals — and re-architect the plan around them.
+                </p>
+              </div>
+            )}
           </TabsContent>
 
           {/* ═══ MACRO TRACKER TAB ═══ */}

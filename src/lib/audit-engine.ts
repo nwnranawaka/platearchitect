@@ -23,7 +23,7 @@
 // ─────────────────────────────────────────────────────────────
 import ZAI from 'z-ai-web-dev-sdk';
 import {
-  AuditIssue, AuditReport, DayPlan, MacroTargets, Meal, OnboardingAnswers, WeatherSnapshot,
+  AuditIssue, AuditReport, DayPlan, MacroTargets, Meal, NutritionStrategy, OnboardingAnswers, WeatherSnapshot,
 } from './types';
 import { calcBMR } from './nasm';
 
@@ -50,7 +50,7 @@ const DIET_VIOLATIONS: Record<string, RegExp> = {
 const mealText = (m: Meal): string =>
   [m.name, m.localName ?? '', ...(m.ingredients ?? []).map((i) => `${i.item} ${i.amount}`)].join(' · ');
 
-// ── 2. THE 21 NAMED CHECKS ──────────────────────────────────────
+// ── 2. THE 27 NAMED CHECKS ──────────────────────────────────────
 export const AUDIT_CHECK_NAMES = [
   'Plan coverage (7 days)',
   'Meal completeness',
@@ -73,15 +73,23 @@ export const AUDIT_CHECK_NAMES = [
   'Target safety vs BMR floor',
   'Variety scan (no repetition)',
   'Micronutrient proxy (plant diversity)',
+  // ── Deep Health Scan gates (signal-aware) ──
+  'Signal: omega-3 coverage (mood protocol)',
+  'Signal: iron-forward coverage (fatigue/anemia)',
+  'Signal: thermal alignment (body heat × weather)',
+  'Signal: dinner load (reflux rule)',
+  'Signal: fiber ramp (gut protocol)',
+  'Signal: deficit guard (long-haul recovery)',
 ] as const;
 
 const CAL_BAND = 0.08, MACRO_BAND = 0.15, FIBER_FLOOR = 18;
 
-/** Runs all 21 checks. Returns issues + per-check pass map. */
+/** Runs all 27 checks. Returns issues + per-check pass map. */
 export function runDeterministicAudit(
   days: DayPlan[],
   a: OnboardingAnswers,
   t: MacroTargets,
+  strategy?: NutritionStrategy | null,
 ): { issues: AuditIssue[]; results: boolean[] } {
   const issues: AuditIssue[] = [];
   const push = (idx: number, severity: AuditIssue['severity'], code: string, message: string, day?: number, fix?: string) => {
@@ -191,6 +199,72 @@ export function runDeterministicAudit(
   if (plantMeals < Math.max(6, names.length * 0.3))
     push(20, 'minor', 'PLANT_DIVERSITY', `Only ${plantMeals} of ${names.length} meals include plant-forward ingredients`);
 
+  // ── 22-27: Deep Health Scan gates (only when the client supplied signals) ──
+  const deep = a.deepScan;
+  const hasSignals = !!(deep && (
+    deep.energyPattern || deep.bodyHeat || deep.recovery ||
+    deep.mood.length || deep.digestion.length || deep.conditions.length || deep.exposome.length
+  ));
+  if (hasSignals) {
+    const thermal = strategy?.thermalScore ?? (deep!.bodyHeat === 'runs_hot' ? 2 : deep!.bodyHeat === 'runs_cold' ? -2 : 0);
+    const allMeals = days.flatMap((d) => d.meals);
+    const dietAllowsFish = !['vegan', 'vegetarian'].includes(a.diet);
+
+    // 22 omega-3 coverage — mood low/flat or mood-swing signals
+    if (deep!.mood.some((m) => m === 'low_flat' || m === 'mood_swings')) {
+      const fishRe = /salmon|sardine|mackerel|tuna|herring|trout|anchov|fish|walnut|flax|chia|omega/i;
+      const omegaMeals = allMeals.filter((m) => fishRe.test(mealText(m))).length;
+      if (dietAllowsFish && omegaMeals < 2)
+        push(21, 'minor', 'SIGNAL_OMEGA3', `Mood protocol needs omega-3 — only ${omegaMeals} fish/omega-3 meals this week`, undefined,
+          'Schedule fatty fish 2–3× this week (or walnuts/flax for plant diets).');
+    }
+    // 23 iron-forward coverage — anemia or all-day fatigue
+    if (deep!.conditions.includes('anemia') || deep!.energyPattern === 'all_day_fatigue') {
+      const ironRe = /lentil|spinach|red meat|beef|liver|beans|chickpea|pumpkin seed|sesame|tofu|dates|kale|iron/i;
+      const ironMeals = allMeals.filter((m) => ironRe.test(mealText(m))).length;
+      if (ironMeals < 3)
+        push(22, 'minor', 'SIGNAL_IRON', `Iron-forward protocol needs more anchors — only ${ironMeals} iron-rich meals this week`, undefined,
+          'Add lentils, red meat (2×/wk), spinach with lemon, or pumpkin seeds.');
+    }
+    // 24 thermal alignment — body heat × weather fusion
+    if (thermal >= 2) {
+      const spicyRe = /chili|chilli|curry|pepper flake|hot sauce|sambal|spicy|gochujang|harissa|cayenne/i;
+      const spicyMeals = allMeals.filter((m) => spicyRe.test(mealText(m))).length;
+      if (spicyMeals > 2)
+        push(23, 'minor', 'SIGNAL_THERMAL', `Heat stack (${thermal >= 3 ? 'strong' : 'moderate'}) but ${spicyMeals} spicy meals this week`, undefined,
+          'Cap spicy dishes at ≤2/week and favor cooling formats.');
+    } else if (thermal <= -2) {
+      const warmRe = /soup|stew|curry|braise|roast|hot pot|congee|porridge|broth|grill/i;
+      const warmMeals = allMeals.filter((m) => warmRe.test(mealText(m))).length;
+      if (warmMeals < 2)
+        push(23, 'minor', 'SIGNAL_THERMAL', `Cold stack detected but few warming formats (${warmMeals} this week)`, undefined,
+          'Add soups, stews or slow-cooked dishes 2–3× this week.');
+    }
+    // 25 dinner load — reflux protocol
+    if (deep!.digestion.includes('heartburn') || deep!.conditions.includes('ibs_gerd')) {
+      for (const d of days) {
+        const dinner = d.meals.find((m) => m.slot === 'dinner');
+        if (dinner && d.totals.calories > 0 && dinner.calories / d.totals.calories > 0.4)
+          push(24, 'minor', 'SIGNAL_DINNER_LOAD', `Day ${d.day}: dinner is ${Math.round((dinner.calories / d.totals.calories) * 100)}% of the day (reflux protocol wants ≤40%)`, d.day,
+            'Shift calories from dinner to breakfast/lunch.');
+      }
+    }
+    // 26 fiber ramp — gut protocol
+    if (deep!.digestion.includes('irregular') || deep!.conditions.includes('ibs_gerd') || deep!.conditions.includes('high_cholesterol')) {
+      const avgFiber = days.reduce((acc, d) => acc + d.totals.fiber, 0) / Math.max(1, days.length);
+      if (avgFiber < 22)
+        push(25, 'minor', 'SIGNAL_FIBER_RAMP', `Gut protocol wants ~25 g+/day — week averages ${avgFiber.toFixed(1)} g fiber`, undefined,
+          'Raise legume, whole-grain and produce density.');
+    }
+    // 27 deficit guard — long-haul recovery
+    if (deep!.recovery === 'long_haul') {
+      const bmr = calcBMR(a.age, a.gender, a.weightKg, a.heightCm);
+      if (t.calories < bmr * 1.3)
+        push(26, 'major', 'SIGNAL_DEFICIT_GUARD', `Long-haul recovery target ${t.calories} kcal looks like a deficit (maintenance proxy ≥ ${Math.round(bmr * 1.3)})`, undefined,
+          'Set energy to maintenance until recovery stabilizes.');
+    }
+  }
+
   return { issues, results: results_ };
 }
 
@@ -247,24 +321,34 @@ const AUDITOR_SYSTEM_PROMPT = `You are the CHIEF QUALITY AUDITOR at AI Diet Arch
 AUDIT CHECKLIST — flag ANY violation:
 1. ENERGY: daily calories within ±8% of target; no day below safe floor (women 1200 / men 1500 kcal).
 2. MACROS: protein ≥ 90% of target; carbs/fat within ±15%; kcal ≈ 4P+4C+9F (±15%).
-3. SAFETY: protein 0.8–3.5 g/kg; no extreme deficits; nothing dangerous for the profile.
-4. MEDICAL LOGIC: PCOS → low-GI, anti-inflammatory, lean protein. Diabetes → carb-consistent, low-GI, no sugar spikes. High cholesterol → low saturated fat, high soluble fiber, minimal dietary cholesterol.
+3. SAFETY: protein 0.8–3.5 g/kg; no extreme deficits; nothing dangerous for the profile. If the profile includes long-haul post-viral fatigue, the target MUST be maintenance (no deficit) — flag any deficit.
+4. MEDICAL LOGIC: PCOS → low-GI, anti-inflammatory, lean protein. Diabetes → carb-consistent, low-GI, no sugar spikes. High cholesterol → low saturated fat, high soluble fiber, minimal dietary cholesterol. Hypertension → potassium-rich, sodium-moderate. Anemia → iron-forward with vitamin-C pairings. Thyroid → moderate iodine/selenium, no megadose framing. Fatty liver → Mediterranean pattern, low added sugar.
 5. DIET COMPLIANCE: vegan/vegetarian/pescatarian/halal/keto — zero violations.
 6. ALLERGENS: zero listed allergens including hidden sources (satay→peanut, soy sauce→gluten, ghee→dairy).
 7. BALANCE: variety, realistic portions, feasible cooking time, fiber & plant foods present.
 8. LOCAL FEASIBILITY: foods plausible for the stated country/city.
+9. SIGNAL ALIGNMENT: when a VITAL SIGNALS section is present, verify the plan actually serves the mood/gut/thermal/recovery protocols (e.g. omega-3 for low mood, magnesium for stress, cooling formats for a heat constitution, light early dinners for reflux). Flag meals that contradict the signals.
 
 Return ONLY minified JSON: {"verdict":"pass"|"issues","score":0-100,"issues":[{"severity":"critical|major|minor","day":1,"code":"SHORT_CODE","message":"one sentence","fix":"one sentence"}]}
 Maximum 8 issues — only real, specific problems. No markdown, JSON only.`;
 
-function buildAuditDigest(days: DayPlan[], a: OnboardingAnswers, t: MacroTargets): string {
+function buildAuditDigest(days: DayPlan[], a: OnboardingAnswers, t: MacroTargets, strategy?: NutritionStrategy | null): string {
   const dayLines = days.map((d) => {
     const meals = d.meals.map((m) => `${m.slot}: ${m.name} (${m.calories} kcal P${m.protein} C${m.carbs} F${m.fat}, ${m.prepMinutes}min)`).join(' | ');
     return `Day ${d.day} [${d.totals.calories} kcal | P${d.totals.protein} C${d.totals.carbs} F${d.totals.fat} | fiber ${d.totals.fiber}g]: ${meals}`;
   }).join('\n');
-  return `CLIENT: ${a.age}y ${a.gender}, ${a.weightKg}kg/${a.heightCm}cm, goal=${a.goal}, diet=${a.diet}, allergies=[${a.allergies.join(', ') || 'none'}], cooking=${a.cookingTime}min, country=${a.country} (${a.city}).
+  const ds = a.deepScan;
+  const signalLines = strategy && strategy.signalsDetected.length ? [
+    '',
+    'VITAL SIGNALS (from Deep Health Scan):',
+    `- Detected: ${strategy.signalsDetected.join('; ')}`,
+    `- Thermal: ${strategy.thermalNote}`,
+    strategy.emphasize.length ? `- Must emphasize: ${strategy.emphasize.map((e) => e.nutrient).join(', ')}` : '',
+    strategy.reduce.length ? `- Must limit: ${strategy.reduce.map((r) => r.nutrient).join(', ')}` : '',
+  ].filter(Boolean) : [];
+  return `CLIENT: ${a.age}y ${a.gender}, ${a.weightKg}kg/${a.heightCm}cm, goal=${a.goal}, diet=${a.diet}, allergies=[${a.allergies.join(', ') || 'none'}], cooking=${a.cookingTime}min, country=${a.country} (${a.city}).${ds && ds.conditions.length ? `, conditions=[${ds.conditions.join(', ')}]` : ''}${ds && ds.recovery && ds.recovery !== 'healthy' && ds.recovery !== 'prefer_not_say' ? `, recovery=${ds.recovery}` : ''}
 TARGETS: ${t.calories} kcal | P${t.protein} C${t.carbs} F${t.fat} | water ${t.water}L.
-
+${signalLines.length ? signalLines.join('\n') + '\n' : ''}
 WEEK DIGEST:
 ${dayLines}
 
@@ -283,13 +367,14 @@ export async function aiAuditPlan(
   a: OnboardingAnswers,
   t: MacroTargets,
   timeoutMs = 32_000,
+  strategy?: NutritionStrategy | null,
 ): Promise<AiAuditResult> {
   try {
     const zai = await ZAI.create();
     const completionPromise = zai.chat.completions.create({
       messages: [
         { role: 'system', content: AUDITOR_SYSTEM_PROMPT },
-        { role: 'user', content: buildAuditDigest(days, a, t) },
+        { role: 'user', content: buildAuditDigest(days, a, t, strategy) },
       ],
       thinking: { type: 'disabled' },
       temperature: 0.2,
@@ -350,23 +435,24 @@ export async function auditAndRepairPlan(
   a: OnboardingAnswers,
   t: MacroTargets,
   deps: AuditPipelineDeps = {},
+  strategy?: NutritionStrategy | null,
 ): Promise<{ days: DayPlan[]; audit: AuditReport }> {
   const deadline = Date.now() + (deps.budgetMs ?? 75_000);
   const repairs: string[] = [];
 
   // ── PASS 1: deterministic audit ──
-  let det = runDeterministicAudit(days, a, t);
+  let det = runDeterministicAudit(days, a, t, strategy);
 
   // ── PASS 2: deterministic auto-repair ──
   const autoRepairs = autoRepairDays(days, a, t);
   repairs.push(...autoRepairs);
-  if (autoRepairs.length) det = runDeterministicAudit(days, a, t);
+  if (autoRepairs.length) det = runDeterministicAudit(days, a, t, strategy);
 
   // ── Collect repairable determinstic findings ──
   const fixable = det.issues.filter((i) => i.severity === 'critical' || i.severity === 'major');
 
   // ── PASS 3: AI audit (independent second opinion) ──
-  const ai = await aiAuditPlan(days, a, t);
+  const ai = await aiAuditPlan(days, a, t, 32_000, strategy);
   if (ai.status === 'issues_found') {
     for (const i of ai.issues) if (i.severity === 'critical' || i.severity === 'major') fixable.push(i);
   }
@@ -390,7 +476,7 @@ export async function auditAndRepairPlan(
       try { fixed = await deps.correctDay(dayN, corrections); } catch { fixed = null; }
     }
     if (fixed) {
-      const re = runDeterministicAudit([fixed], a, t);
+      const re = runDeterministicAudit([fixed], a, t, strategy);
       const stillBad = re.issues.some((i) => i.severity === 'critical' || (i.severity === 'major' && i.day === dayN));
       if (!stillBad) {
         days[dayN - 1] = fixed;
@@ -408,7 +494,7 @@ export async function auditAndRepairPlan(
   }
 
   // ── PASS 5: final verification ──
-  const final = runDeterministicAudit(days, a, t);
+  const final = runDeterministicAudit(days, a, t, strategy);
   const finalIssues = final.issues;
   const hasCritical = finalIssues.some((i) => i.severity === 'critical');
   const hasMajor = finalIssues.some((i) => i.severity === 'major');

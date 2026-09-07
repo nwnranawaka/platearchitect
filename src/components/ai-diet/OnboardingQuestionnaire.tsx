@@ -1,7 +1,9 @@
 'use client';
 
 // ═══════════════════════════════════════════════════════════════
-// ONBOARDING QUESTIONNAIRE — 15-question NASM assessment
+// ONBOARDING QUESTIONNAIRE — 16-question NASM assessment + 8-signal
+// Deep Health Scan (energy · mood · body heat · digestion · exposome
+// · conditions · recovery/immunity · cravings).
 // God Mode UI · Black / Gold / Cyan
 // Endowment-engine: every answer deepens investment in the plan.
 // ═══════════════════════════════════════════════════════════════
@@ -13,9 +15,11 @@ import { Slider } from '@/components/ui/slider';
 import {
   ChevronLeft, Target, Globe2, Leaf, ShieldAlert, Cake,
   User, Scale, Dumbbell, Zap, Moon, Brain, Flower2, PieChart, Timer, Check,
+  BatteryCharging, Smile, ThermometerSun, Soup, Wind, Stethoscope, ShieldPlus, Cookie, ScanSearch,
 } from 'lucide-react';
 import { COUNTRIES, ALLERGENS } from '@/lib/countries';
 import { WORKOUT_FREQ_LABEL } from '@/lib/nasm';
+import { EMPTY_DEEP_SCAN, } from '@/lib/types';
 import type { OnboardingAnswers } from '@/lib/types';
 
 interface Props {
@@ -42,6 +46,7 @@ const DEFAULTS: OnboardingAnswers = {
   cyclePhase: null,
   macroPref: 'balanced',
   cookingTime: 30,
+  deepScan: EMPTY_DEEP_SCAN,
 };
 
 // ── option builders ──────────────────────────────────────────────
@@ -94,6 +99,78 @@ const COOK_OPTS = [
   { v: 60, label: '60+ min', desc: 'I love cooking' },
 ] as const;
 
+// ── Deep Health Scan option sets ───────────────────────────────
+const ENERGY_OPTS = [
+  { v: 'steady', label: 'Steady all day', desc: 'Energy holds from wake-up to bed', icon: '🌊' },
+  { v: 'morning_crash', label: 'Morning crash', desc: 'Foggy or drained before noon', icon: '🌅' },
+  { v: 'afternoon_slump', label: 'Afternoon slump', desc: 'The 2–4 pm wall hits hard', icon: '🕑' },
+  { v: 'evening_fatigue', label: 'Evening fatigue', desc: 'Empty by early evening', icon: '🌆' },
+  { v: 'all_day_fatigue', label: 'All-day fatigue', desc: 'Running low from morning to night', icon: '🪫' },
+] as const;
+
+const MOOD_OPTS = [
+  { v: 'stressed', label: 'Stressed', icon: '😣' },
+  { v: 'anxious', label: 'Anxious', icon: '😰' },
+  { v: 'low_flat', label: 'Low / flat', icon: '🌧️' },
+  { v: 'irritable_hungry', label: 'Irritable when hungry', icon: '😡' },
+  { v: 'mood_swings', label: 'Mood swings', icon: '🎢' },
+  { v: 'wired_nights', label: 'Tired but wired at night', icon: '🌐' },
+  { v: 'positive_stable', label: 'Stable & positive', icon: '😊' },
+] as const;
+
+const BODYHEAT_OPTS = [
+  { v: 'runs_hot', label: 'I run hot', desc: 'Warm hands, sweat easily, thirst often', icon: '🔥' },
+  { v: 'runs_cold', label: 'I run cold', desc: 'Cold hands & feet, dislike A/C', icon: '❄️' },
+  { v: 'balanced', label: 'Balanced', desc: 'Comfortable in most temperatures', icon: '⚖️' },
+  { v: 'fluctuates', label: 'It fluctuates', desc: 'Sometimes hot, sometimes cold', icon: '🌗' },
+] as const;
+
+const DIGEST_OPTS = [
+  { v: 'bloating', label: 'Bloating', icon: '🎈' },
+  { v: 'irregular', label: 'Irregular', icon: '⏳' },
+  { v: 'sensitive_stomach', label: 'Sensitive stomach', icon: '🌸' },
+  { v: 'heartburn', label: 'Heartburn / reflux', icon: '🔥' },
+  { v: 'none', label: 'No issues', icon: '✅' },
+] as const;
+
+const EXPOSURE_OPTS = [
+  { v: 'alcohol_weekly', label: 'Alcohol weekly', icon: '🍷' },
+  { v: 'smoker_vape', label: 'Smoker / vaper', icon: '🚬' },
+  { v: 'late_screens', label: 'Late-night screens', icon: '📱' },
+  { v: 'processed_heavy', label: 'Processed foods often', icon: '🍟' },
+  { v: 'low_sun', label: 'Low sun exposure', icon: '🏢' },
+  { v: 'city_pollution', label: 'Heavy city pollution', icon: '🌫️' },
+  { v: 'none_minimal', label: 'None of these', icon: '🌿' },
+] as const;
+
+const CONDITION_OPTS = [
+  { v: 'pcos', label: 'PCOS', icon: '🌸' },
+  { v: 'diabetes', label: 'Diabetes / pre-diabetes', icon: '🩸' },
+  { v: 'high_cholesterol', label: 'High cholesterol', icon: '🫀' },
+  { v: 'high_bp', label: 'High blood pressure', icon: '💯' },
+  { v: 'thyroid', label: 'Thyroid condition', icon: '🦋' },
+  { v: 'anemia', label: 'Iron deficiency / anemia', icon: '🩹' },
+  { v: 'ibs_gerd', label: 'IBS / GERD', icon: '🌿' },
+  { v: 'migraines', label: 'Migraines', icon: '⚡' },
+  { v: 'fatty_liver', label: 'Fatty liver', icon: '🫁' },
+  { v: 'none', label: 'None diagnosed', icon: '✅' },
+] as const;
+
+const RECOVERY_OPTS = [
+  { v: 'healthy', label: 'Fully healthy', desc: 'No recent illness or vaccination', icon: '💪' },
+  { v: 'post_vaccine_week', label: 'Vaccinated this week', desc: 'COVID/flu shot within 7 days — we ease recovery meals in', icon: '💉' },
+  { v: 'covid_recovering', label: 'Recovering from COVID / flu', desc: 'Appetite-aware, protein & zinc protected', icon: '🤒' },
+  { v: 'long_haul', label: 'Long-haul fatigue', desc: 'Post-viral fatigue — plan holds maintenance calories, zero deficit', icon: '🛌' },
+  { v: 'prefer_not_say', label: 'Prefer not to say', desc: 'Skip this signal — your plan stays fully capable', icon: '🔒' },
+] as const;
+
+const CRAVING_OPTS = [
+  { v: 'sweets', label: 'Sweets', desc: 'Chocolate, dessert, sugar', icon: '🍫' },
+  { v: 'salty', label: 'Salty', desc: 'Chips, fried, savory snacks', icon: '🧂' },
+  { v: 'both', label: 'Both, afternoon-heavy', desc: 'Peaks between lunch and dinner', icon: '⚖️' },
+  { v: 'minimal', label: 'Minimal cravings', desc: 'Appetite runs steady', icon: '🧘' },
+] as const;
+
 const STEP_META = [
   { icon: Target, title: 'What is your primary goal?', sub: 'NASM principle: every plan begins with a measurable outcome.' },
   { icon: Globe2, title: 'Where do you live?', sub: 'Your plan uses strictly local foods from markets near you.' },
@@ -111,6 +188,16 @@ const STEP_META = [
   { icon: Flower2, title: 'Menstrual cycle phase (optional)', sub: 'Hormone-synced nutrition — iron, magnesium & carb timing.' },
   { icon: PieChart, title: 'Macro split preference', sub: 'NASM-compliant ranges — pick your style.' },
   { icon: Timer, title: 'Cooking time per meal', sub: 'Your plan fits your real life.' },
+  // ── Deep Health Scan ──
+  { icon: ScanSearch, title: 'Deep Health Scan — unlocked', sub: '8 living signals most nutritionists never ask. 90 seconds. Every answer rewires your plan.' },
+  { icon: BatteryCharging, title: 'When does your energy dip?', sub: 'Blood-sugar kinetics decide your crash — we architect meals around your dip pattern.' },
+  { icon: Smile, title: 'How have you been feeling?', sub: 'The gut–brain axis is real science (SMILES trial) — mood signals shape your food architecture.', optional: true },
+  { icon: ThermometerSun, title: 'How does your body run — hot or cold?', sub: 'Your thermal constitution is fused with live weather to steer cooling vs warming meals.' },
+  { icon: Soup, title: 'How is your digestion?', sub: 'Bloating, reflux, regularity — the gut protocol shapes fiber pacing and cooking methods.', optional: true },
+  { icon: Wind, title: 'What does your body process daily?', sub: 'Alcohol, smoke, late screens, processed foods, pollution — your detox-support load, honestly measured.', optional: true },
+  { icon: Stethoscope, title: 'Any diagnosed conditions?', sub: 'Each condition rewires the plan — PCOS goes low-GI, cholesterol goes soluble-fiber, BP goes DASH. Stored privately, never shared.', optional: true },
+  { icon: ShieldPlus, title: 'Recovery & immunity status?', sub: 'Vaccinated this week, recovering from illness, or long-haul fatigue — recovery nutrition changes everything. Always optional.', optional: true },
+  { icon: Cookie, title: 'What do you crave?', sub: 'Cravings are chemistry, not weakness — we blunt them with structure, not willpower.', optional: true },
 ];
 
 function CloudSunIcon(props: { className?: string }) {
@@ -123,7 +210,16 @@ function CloudSunIcon(props: { className?: string }) {
 }
 
 // step indices that auto-advance after selection
-const AUTO_ADVANCE = new Set([0, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15]);
+const AUTO_ADVANCE = new Set([0, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 19, 23, 24]);
+// multi-select steps that offer a skip shortcut
+const SKIPPABLE = new Set([18, 20, 21, 22]);
+const TOTAL_Q = 24; // 16 core + 8 scan (intro screen not counted)
+
+function questionIndex(step: number): number {
+  if (step <= 15) return step + 1;      // 1..16
+  if (step === 16) return 16;           // intro holds at 16
+  return step - 1;                       // 17..24
+}
 
 export default function OnboardingQuestionnaire({ onComplete, onExit, submitting, error }: Props) {
   const [step, setStep] = useState(0);
@@ -145,7 +241,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
           .catch(() => {});
       }
     }
-    if (step < 15) setStep(step + 1);
+    if (step < 24) setStep(step + 1);
   }, [step, a.country]);
 
   const back = () => setStep(Math.max(0, step - 1));
@@ -170,7 +266,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
       case 13: return true; // optional
       case 14: return !!a.macroPref;
       case 15: return !!a.cookingTime;
-      default: return false;
+      default: return true; // Deep Scan: intro + 8 optional signals
     }
   }, [step, a]);
 
@@ -189,13 +285,13 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
           </Button>
           <div className="flex-1">
             <div className="flex justify-between text-[11px] tracking-[0.18em] uppercase text-white/40 mb-1.5">
-              <span className="god-text-gold font-semibold">NASM Assessment</span>
-              <span>{step < 15 ? `${step + 1} / 15` : 'Ready'}</span>
+              <span className="god-text-gold font-semibold">{step >= 16 ? 'Deep Health Scan' : 'NASM Assessment'}</span>
+              <span>{step >= 24 ? 'Ready' : `${questionIndex(step)} / ${TOTAL_Q}`}</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden" role="progressbar"
-              aria-valuenow={Math.round(((step + 1) / 15) * 100)} aria-valuemin={0} aria-valuemax={100}>
+              aria-valuenow={Math.round((questionIndex(step) / TOTAL_Q) * 100)} aria-valuemin={0} aria-valuemax={100}>
               <motion.div className="h-full rounded-full bg-gradient-to-r from-[#a8842a] via-[#f5c84c] to-[#00e5ff]"
-                animate={{ width: `${((step + 1) / 15) * 100}%` }}
+                animate={{ width: `${(questionIndex(step) / TOTAL_Q) * 100}%` }}
                 transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
             </div>
           </div>
@@ -216,7 +312,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 <Icon className="h-5 w-5 text-[#f5c84c]" />
               </div>
               <div className="text-[11px] uppercase tracking-[0.22em] text-white/35 font-semibold">
-                {step >= 15 ? 'Final Question' : `Question ${step + 1}`}
+                {step >= 24 ? 'Final Question' : step === 16 ? 'Deep Health Scan' : `Question ${questionIndex(step)}`}
               </div>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mb-1.5">
@@ -413,6 +509,133 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 ))}
               </OptionGrid>
             )}
+
+            {/* ── DEEP HEALTH SCAN — 8 living signals ── */}
+            {step === 16 && (
+              <div className="god-panel rounded-3xl p-8 relative overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#00e5ff]/20 to-transparent border border-[#00e5ff]/30 flex items-center justify-center">
+                    <ScanSearch className="h-6 w-6 text-[#00e5ff]" />
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-lg">Deep Health Scan</div>
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-[#7df3ff]">Architect tier · unlocked for you</div>
+                  </div>
+                </div>
+                <p className="text-white/55 text-sm leading-relaxed">
+                  Basic apps stop at height and weight. We map <b className="text-white">8 living signals</b> — energy dips, mood,
+                  thermal constitution, digestion, toxin load, conditions, recovery &amp; immunity (including vaccination windows)
+                  and cravings — then fuse them with live weather into one nutrition strategy.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mt-5">
+                  {['Blood-sugar timing', 'Mood & gut–brain', 'Cooling vs warming', 'Gut protocol', 'Detox support load', 'Condition-aware rules', 'Recovery nutrition', 'Craving blunting'].map((s) => (
+                    <div key={s} className="flex items-center gap-2 text-xs text-white/50 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                      <Check className="h-3.5 w-3.5 text-[#f5c84c] shrink-0" /> {s}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] text-white/30 mt-4">
+                  ~90 seconds · every question optional · answers stay private (see our <a href="/privacy" className="underline hover:text-white/50">privacy policy</a>).
+                </p>
+              </div>
+            )}
+
+            {step === 17 && (
+              <OptionGrid cols={1}>
+                {ENERGY_OPTS.map((o) => (
+                  <Option key={o.v} selected={a.deepScan?.energyPattern === o.v}
+                    onClick={pick(() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), energyPattern: o.v }))}
+                    emoji={o.icon} label={o.label} desc={o.desc} big />
+                ))}
+              </OptionGrid>
+            )}
+
+            {step === 18 && (
+              <MultiGrid
+                options={MOOD_OPTS}
+                selected={a.deepScan?.mood ?? []}
+                onToggle={(v) => {
+                  const cur = a.deepScan?.mood ?? [];
+                  const nextArr = cur.includes(v as typeof MOOD_OPTS[number]['v']) ? cur.filter((x) => x !== v) : [...cur, v];
+                  set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), mood: nextArr as typeof cur });
+                }}
+                onSkip={() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), mood: [] })}
+                skipLabel="Skip — mood is fine"
+              />
+            )}
+
+            {step === 19 && (
+              <OptionGrid cols={2}>
+                {BODYHEAT_OPTS.map((o) => (
+                  <Option key={o.v} selected={a.deepScan?.bodyHeat === o.v}
+                    onClick={pick(() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), bodyHeat: o.v }))}
+                    emoji={o.icon} label={o.label} desc={o.desc} />
+                ))}
+              </OptionGrid>
+            )}
+
+            {step === 20 && (
+              <MultiGrid
+                options={DIGEST_OPTS}
+                selected={a.deepScan?.digestion ?? []}
+                onToggle={(v) => {
+                  const cur = a.deepScan?.digestion ?? [];
+                  const nextArr = cur.includes(v as typeof DIGEST_OPTS[number]['v']) ? cur.filter((x) => x !== v) : [...cur, v];
+                  set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), digestion: nextArr as typeof cur });
+                }}
+                onSkip={() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), digestion: [] })}
+                skipLabel="Skip — digestion is fine"
+              />
+            )}
+
+            {step === 21 && (
+              <MultiGrid
+                options={EXPOSURE_OPTS}
+                selected={a.deepScan?.exposome ?? []}
+                onToggle={(v) => {
+                  const cur = a.deepScan?.exposome ?? [];
+                  const nextArr = cur.includes(v as typeof EXPOSURE_OPTS[number]['v']) ? cur.filter((x) => x !== v) : [...cur, v];
+                  set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), exposome: nextArr as typeof cur });
+                }}
+                onSkip={() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), exposome: [] })}
+                skipLabel="Skip — minimal exposure"
+              />
+            )}
+
+            {step === 22 && (
+              <MultiGrid
+                options={CONDITION_OPTS}
+                selected={a.deepScan?.conditions ?? []}
+                onToggle={(v) => {
+                  const cur = a.deepScan?.conditions ?? [];
+                  const nextArr = cur.includes(v as typeof CONDITION_OPTS[number]['v']) ? cur.filter((x) => x !== v) : [...cur, v];
+                  set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), conditions: nextArr as typeof cur });
+                }}
+                onSkip={() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), conditions: [] })}
+                skipLabel="Skip — prefer not to share"
+              />
+            )}
+
+            {step === 23 && (
+              <OptionGrid cols={1}>
+                {RECOVERY_OPTS.map((o) => (
+                  <Option key={o.v} selected={a.deepScan?.recovery === o.v}
+                    onClick={pick(() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), recovery: o.v }))}
+                    emoji={o.icon} label={o.label} desc={o.desc} big />
+                ))}
+              </OptionGrid>
+            )}
+
+            {step === 24 && (
+              <OptionGrid cols={2}>
+                {CRAVING_OPTS.map((o) => (
+                  <Option key={o.v} selected={a.deepScan?.cravings === o.v}
+                    onClick={pick(() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), cravings: o.v }))}
+                    emoji={o.icon} label={o.label} desc={o.desc} />
+                ))}
+              </OptionGrid>
+            )}
           </motion.section>
         </AnimatePresence>
       </main>
@@ -421,10 +644,14 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
       <footer className="sticky bottom-0 border-t border-white/5 bg-black/40 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
           <div className="flex-1 text-xs text-white/35">
-            {step >= 14 ? 'Final step — your plan is one tap away' : `${Math.max(0, 15 - step - 1)} questions left · ~${Math.max(1, (15 - step - 1) * 12)}s`}
+            {step >= 24
+              ? 'Final step — your plan is one tap away'
+              : step === 16
+                ? '8 signals · ~90 seconds · all optional'
+                : `${Math.max(0, TOTAL_Q - questionIndex(step))} questions left · ~${Math.max(1, (TOTAL_Q - questionIndex(step)) * 10)}s`}
           </div>
           {error && <div className="text-red-400 text-xs mr-2">{error}</div>}
-          {step === 15 ? (
+          {step === 24 ? (
             <Button onClick={finish} disabled={!canContinue || submitting}
               className="god-btn-gold font-semibold rounded-xl h-12 px-8 disabled:opacity-40">
               {submitting ? 'Building…' : 'Generate My Plan'} {!submitting && <Check className="ml-1 h-4 w-4" />}
@@ -432,7 +659,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
           ) : (
             <Button onClick={next} disabled={!canContinue}
               className="god-btn-gold font-semibold rounded-xl h-12 px-8 disabled:opacity-40">
-              Continue
+              {step === 15 ? 'Unlock Deep Scan' : 'Continue'}
             </Button>
           )}
         </div>
@@ -445,6 +672,30 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
 function OptionGrid({ cols, children }: { cols: 1 | 2 | 3 | 4; children: React.ReactNode }) {
   const c = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[cols];
   return <div className={`grid ${c} gap-3`}>{children}</div>;
+}
+
+/** Multi-select grid with a skip shortcut — used by the Deep Health Scan. */
+function MultiGrid({ options, selected, onToggle, onSkip, skipLabel }: {
+  options: readonly { v: string; label: string; icon?: string; desc?: string }[];
+  selected: readonly string[];
+  onToggle: (v: string) => void;
+  onSkip: () => void;
+  skipLabel: string;
+}) {
+  return (
+    <>
+      <OptionGrid cols={2}>
+        {options.map((o) => (
+          <Option key={o.v} selected={selected.includes(o.v)} onClick={() => onToggle(o.v)}
+            emoji={o.icon} label={o.label} desc={o.desc} multi />
+        ))}
+      </OptionGrid>
+      <button onClick={onSkip}
+        className="mt-4 text-sm text-white/40 hover:text-[#f5c84c] transition-colors underline underline-offset-4">
+        {skipLabel}
+      </button>
+    </>
+  );
 }
 
 function Option({ selected, onClick, emoji, label, desc, big, multi }: {

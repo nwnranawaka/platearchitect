@@ -3,7 +3,9 @@ import { db } from '@/lib/db';
 import { generatePlanWithAIParallel, generateDayWithAI, normalizeDay } from '@/lib/ai-engine';
 import { buildPlanFromDatabase } from '@/lib/plan-builder';
 import { runDeterministicAudit, autoRepairDays, auditAndRepairPlan, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
-import type { AuditReport, OnboardingAnswers, PlanResult, WeatherSnapshot, DayPlan } from '@/lib/types';
+import { buildNutritionStrategy } from '@/lib/vital-signals';
+import { targetAdjustNotes } from '@/lib/nasm';
+import { EMPTY_DEEP_SCAN, type AuditReport, type NutritionStrategy, type OnboardingAnswers, type PlanResult, type WeatherSnapshot, type DayPlan, type DeepScanAnswers } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -32,7 +34,12 @@ function rehydrateAnswers(p: {
   age: number; gender: string; weightKg: number; heightCm: number;
   workoutFreq: string; workoutType: string | null; sleepHours: number;
   stressLevel: string; cyclePhase: string | null; macroPref: string; cookingTime: number;
+  deepScan?: string | null;
 }): OnboardingAnswers {
+  let deepScan: DeepScanAnswers = EMPTY_DEEP_SCAN;
+  try {
+    if (p.deepScan) deepScan = { ...EMPTY_DEEP_SCAN, ...(JSON.parse(p.deepScan) as DeepScanAnswers) };
+  } catch { /* corrupt JSON — treat as empty scan */ }
   return {
     goal: p.goal as OnboardingAnswers['goal'],
     country: p.country,
@@ -50,13 +57,14 @@ function rehydrateAnswers(p: {
     cyclePhase: (p.cyclePhase ?? null) as OnboardingAnswers['cyclePhase'],
     macroPref: p.macroPref as OnboardingAnswers['macroPref'],
     cookingTime: p.cookingTime,
+    deepScan,
   };
 }
 
 /** Deterministic-only audit for the instant DB baseline (no AI, <10ms). */
-function auditBaseline(plan: PlanResult, answers: OnboardingAnswers, targets: { calories: number; protein: number; carbs: number; fat: number; water: number }): AuditReport {
+function auditBaseline(plan: PlanResult, answers: OnboardingAnswers, targets: { calories: number; protein: number; carbs: number; fat: number; water: number }, strategy?: NutritionStrategy | null): AuditReport {
   const repairs = autoRepairDays(plan.days, answers, targets);
-  const det = runDeterministicAudit(plan.days, answers, targets);
+  const det = runDeterministicAudit(plan.days, answers, targets, strategy);
   const checksPassed = AUDIT_CHECK_NAMES.length - det.results.filter((r) => !r).length;
   const crit = det.issues.filter((i) => i.severity === 'critical').length;
   const major = det.issues.filter((i) => i.severity === 'major').length;
@@ -82,9 +90,11 @@ async function upgradeWithAI(
   baseline: PlanResult,
 ): Promise<void> {
   if (inflight.has(profileId)) return;
+  const strategy = buildNutritionStrategy(answers.deepScan, answers, weather);
+  strategy.targetAdjust = targetAdjustNotes(answers);
   const job = (async () => {
     try {
-      const res = await generatePlanWithAIParallel(answers, targets, weather);
+      const res = await generatePlanWithAIParallel(answers, targets, weather, { strategy });
       console.log(`[generate-plan] AI parallel done for ${profileId}: ${res.aiDayCount}/7 days`);
 
       if (res.aiDayCount >= 4) {
@@ -100,12 +110,13 @@ async function upgradeWithAI(
               corrections,
               attemptTimeoutMs: 20_000,
               deadline: Date.now() + 45_000,
+              strategy,
             });
             return r ? normalizeDay(r.meals, dayN, baseline.days[dayN - 1]?.label) : null;
           },
           fallbackDay: (dayN) => baseline.days[dayN - 1] ?? null,
           budgetMs: 80_000,
-        });
+        }, strategy);
         console.log(`[generate-plan] audit done for ${profileId}: score ${audit.score}, ${audit.checksPassed}/${audit.checksTotal} checks, repairs=${audit.repairs.length}`);
 
         const aiPlan: PlanResult = {
@@ -115,6 +126,7 @@ async function upgradeWithAI(
           weatherNote: baseline.weatherNote,
           insight: res.insights[0] ?? baseline.insight,
           audit,
+          strategy,
         };
         await db.mealPlan.upsert({
           where: { profileId },
@@ -162,8 +174,10 @@ export async function POST(req: NextRequest) {
 
     // 2) Fast deterministic baseline (usually < 2s) — the user sees a full
     //    plan even if the AI never finishes. Baseline is audited too.
-    const baseline = await buildPlanFromDatabase(answers, targets, weather);
-    baseline.audit = auditBaseline(baseline, answers, targets);
+    const strategy = buildNutritionStrategy(answers.deepScan, answers, weather);
+    strategy.targetAdjust = targetAdjustNotes(answers);
+    const baseline = await buildPlanFromDatabase(answers, targets, weather, strategy);
+    baseline.audit = auditBaseline(baseline, answers, targets, strategy);
     await db.mealPlan.upsert({
       where: { profileId },
       update: { planJson: JSON.stringify(baseline), engine: 'database', auditJson: JSON.stringify(baseline.audit) },

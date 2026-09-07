@@ -31,6 +31,7 @@ model Profile {
   cyclePhase     String? // menstrual | follicular | ovulatory | luteal (female only)
   macroPref      String // balanced | high_protein | low_carb | keto
   cookingTime    Int // minutes per day
+  deepScan       String? // JSON DeepScanAnswers — 8 vital signals from the Deep Health Scan
   // ── Computed NASM targets ──
   bmr            Float     @default(0)
   tdee           Float     @default(0)

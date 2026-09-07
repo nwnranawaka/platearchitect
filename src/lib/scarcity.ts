@@ -46,6 +46,9 @@ export async function getScarcity(): Promise<ScarcityInfo> {
     lifetimeClaimed,
     lifetimeSpotsLeft: Math.max(1, state.lifetimeSpots - lifetimeClaimed),
     lifetimePrice: LIFETIME.price,
+    // honest urgency: the founder window genuinely closes 14 days after
+    // this campaign row was created — the timer is real, not fake.
+    campaignEndsAt: new Date(state.campaignStart.getTime() + 14 * 24 * 3_600_000).toISOString(),
   };
 }
 

@@ -281,3 +281,38 @@
 .god-stripe-badge {
   background: linear-gradient(135deg, #5469d4, #6772e5);
 }
+
+/* ═══════════════ CINEMA LAYER ═══════════════ */
+/* slow cinematic push-in for hero/showcase art */
+.god-kenburns {
+  animation: kenBurns 26s ease-in-out infinite alternate;
+  transform-origin: 52% 42%;
+}
+@keyframes kenBurns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.12) translate3d(-1.2%, -1.6%, 0); }
+}
+
+/* infinite cuisine marquee (duplicated content = seamless loop) */
+.god-marquee {
+  animation: marquee 46s linear infinite;
+  will-change: transform;
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.god-marquee:hover { animation-play-state: paused; }
+
+/* ── motion safety: kill all cinema/ambient animation on request ── */
+@media (prefers-reduced-motion: reduce) {
+  .god-kenburns,
+  .god-marquee,
+  .god-float,
+  .god-glow-pulse,
+  .god-cyan-glow-pulse,
+  .god-shimmer,
+  .god-spin-slow {
+    animation: none !important;
+  }
+}

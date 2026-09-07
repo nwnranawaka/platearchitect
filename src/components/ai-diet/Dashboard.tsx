@@ -5,7 +5,7 @@
 // 1) 7-day swipable meal plan  2) macro tracker
 // 3) weather-based suggestions  4) local recipe instructions
 // ═══════════════════════════════════════════════════════════════
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import type { ProfileSummary } from '@/lib/store';
 import { foodImage, HERO_IMAGE } from '@/lib/food-images';
 import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
 import { COUNTRIES } from '@/lib/countries';
+import CoachTab from './CoachTab';
 
 interface Props {
   profile: ProfileSummary;
@@ -135,17 +136,18 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
 
         {/* ── targets strip ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          <StatTile icon={<Flame className="h-4 w-4" />} label="Daily calories" value={`${Math.round(t.calories)}`} unit="kcal" />
-          <StatTile icon={<Gauge className="h-4 w-4" />} label="Protein" value={`${Math.round(t.protein)}`} unit="g" cyan />
+          <StatTile icon={<Flame className="h-4 w-4" />} label="Daily calories" value={Math.round(t.calories)} unit="kcal" />
+          <StatTile icon={<Gauge className="h-4 w-4" />} label="Protein" value={Math.round(t.protein)} unit="g" cyan />
           <StatTile icon={<Gauge className="h-4 w-4" />} label="Carbs / Fat" value={`${Math.round(t.carbs)} / ${Math.round(t.fat)}`} unit="g" cyan />
-          <StatTile icon={<Droplets className="h-4 w-4" />} label="Water" value={`${t.water}`} unit="L" />
+          <StatTile icon={<Droplets className="h-4 w-4" />} label="Water" value={t.water} unit="L" />
         </div>
 
-        <Tabs defaultValue="plan" className="w-full">
+        <Tabs defaultValue="coach" className="w-full">
           <TabsList className="bg-white/5 border border-white/10 rounded-2xl p-1 h-auto w-full justify-start overflow-x-auto god-scrollbar">
             {[
+              ['coach', 'Daily Coach', Activity],
               ['plan', 'Meal Plan', UtensilsCrossed],
-              ['signals', 'Vital Signals', Activity],
+              ['signals', 'Vital Signals', Sparkles],
               ['macros', 'Macro Tracker', Gauge],
               ['weather', "Today's Weather", CloudSun],
               ['recipes', 'Recipes', BookOpen],
@@ -156,6 +158,11 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
               </TabsTrigger>
             ))}
           </TabsList>
+
+          {/* ═══ DAILY COACH TAB ═══ */}
+          <TabsContent value="coach" className="mt-6">
+            <CoachTab profile={profile} plan={plan} weather={weather} />
+          </TabsContent>
 
           {/* ═══ MEAL PLAN TAB ═══ */}
           <TabsContent value="plan" className="mt-6">
@@ -548,15 +555,47 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
   );
 }
 
-function StatTile({ icon, label, value, unit, cyan }: { icon: React.ReactNode; label: string; value: string; unit: string; cyan?: boolean }) {
+function StatTile({ icon, label, value, unit, cyan }: { icon: React.ReactNode; label: string; value: string | number; unit: string; cyan?: boolean }) {
   return (
-    <div className="god-panel rounded-2xl p-4">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+      className="god-panel rounded-2xl p-4">
       <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold mb-1.5 ${cyan ? 'text-[#7df3ff]' : 'text-[#f5c84c]'}`}>
         {icon} {label}
       </div>
-      <div className="font-display text-2xl font-black tabular-nums">{value} <span className="text-xs text-white/35 font-normal">{unit}</span></div>
-    </div>
+      <div className="font-display text-2xl font-black tabular-nums">
+        <CountUp value={value} /> <span className="text-xs text-white/35 font-normal">{unit}</span>
+      </div>
+    </motion.div>
   );
+}
+
+/** Animated number count-up — pure rAF, no deps. Handles numeric or "a / b" strings. */
+function CountUp({ value, duration = 900 }: { value: string | number; duration?: number }) {
+  const str = String(value);
+  const animatable = /\d/.test(str);
+  const [display, setDisplay] = useState<string>(str);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!animatable) return;
+    if (started.current) {
+      // prop changed after mount — snap to the new value one frame later
+      const rafSnap = requestAnimationFrame(() => setDisplay(str));
+      return () => cancelAnimationFrame(rafSnap);
+    }
+    started.current = true;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const out = str.replace(/\d+(\.\d+)?/g, (m) => String(Math.round(parseFloat(m) * ease)));
+      setDisplay(out);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [str, animatable, duration]);
+  return <>{display}</>;
 }
 
 function MealCard({ meal: m, index, onOpen, compact }: { meal: Meal; index: number; onOpen: () => void; compact?: boolean }) {

@@ -2,7 +2,8 @@
 
 // ═══════════════════════════════════════════════════════════════
 // AI DIET ARCHITECT — app shell / view-state machine
-// landing → onboarding (15Q) → generating → paywall → dashboard
+// landing → onboarding (24 steps incl. Deep Scan) → generating
+// → paywall → dashboard (Daily Coach · Plan · Signals · …)
 // ═══════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from 'react';
 import Landing from '@/components/ai-diet/Landing';

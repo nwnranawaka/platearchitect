@@ -46,8 +46,41 @@ model Profile {
   isPaid         Boolean   @default(false)
   plan           MealPlan?
   payment        Payment?
+  checkIns       CheckIn[]
+  photoLogs      PhotoLog[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+}
+
+// Daily engagement — the Coach loop. One row per profile per local day.
+model CheckIn {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  date      String   // YYYY-MM-DD (user-local)
+  energy    Int      @default(3) // 1..5 self-rating
+  mood      String   @default("okay") // great | good | okay | low
+  weightKg  Float?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([profileId, date])
+}
+
+// Photo Log — snap the plate, the AI vision layer estimates and coaches.
+model PhotoLog {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  image     String   // downscaled JPEG data URL (~600px)
+  aiSummary String?  // what the vision model sees
+  calories  Int?
+  protein   Float?
+  carbs     Float?
+  fat       Float?
+  verdict   String?  // coach verdict line
+  createdAt DateTime @default(now())
 }
 
 model MealPlan {

@@ -44,6 +44,7 @@ export const COUNTRIES: CountryInfo[] = [
   { code: 'ZA', name: 'South Africa', flag: '🇿🇦', city: 'Cape Town', lat: -33.92, lon: 18.42, cuisine: 'african', climate: 'mediterranean' },
   { code: 'GH', name: 'Ghana', flag: '🇬🇭', city: 'Accra', lat: 5.60, lon: -0.19, cuisine: 'african', climate: 'tropical' },
   { code: 'IN', name: 'India', flag: '🇮🇳', city: 'New Delhi', lat: 28.61, lon: 77.21, cuisine: 'indian', climate: 'tropical' },
+  { code: 'LK', name: 'Sri Lanka', flag: '🇱🇰', city: 'Colombo', lat: 6.93, lon: 79.86, cuisine: 'indian', climate: 'tropical' },
   { code: 'PK', name: 'Pakistan', flag: '🇵🇰', city: 'Karachi', lat: 24.86, lon: 67.01, cuisine: 'indian', climate: 'arid' },
   { code: 'BD', name: 'Bangladesh', flag: '🇧🇩', city: 'Dhaka', lat: 23.81, lon: 90.41, cuisine: 'indian', climate: 'tropical' },
   { code: 'CN', name: 'China', flag: '🇨🇳', city: 'Shanghai', lat: 31.23, lon: 121.47, cuisine: 'asian', climate: 'temperate' },

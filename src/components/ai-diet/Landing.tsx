@@ -1,21 +1,24 @@
 'use client';
 
 // ═══════════════════════════════════════════════════════════════
-// LANDING — world-class sales funnel (God Mode design system)
+// LANDING — world-class cinematic sales funnel (God Mode design).
 // Hook → Problem → Solution → Mechanism → Proof → Offer → Close.
 // Positioning: the ONLY AI nutrition plan that is independently
-// AUDITED before you ever see it — architected, verified, adapted.
+// AUDITED before you ever see it — architected, verified, adapted,
+// and coached daily. AI cinematography in every act of the story.
 // ═══════════════════════════════════════════════════════════════
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { HERO_IMAGE } from '@/lib/food-images';
 import LandingPricing from './LandingPricing';
+import { ScrollProgress, CinemaHero } from './cinema/CinemaHero';
+import { SignalsShowcase, FoodGallery, CoachSection, FinalCta } from './cinema/CinemaSections';
+import { CINEMA } from '@/lib/cinema-images';
 import type { ScarcityInfo } from '@/lib/types';
-import { LIFETIME, MONTHLY, formatUsd } from '@/lib/pricing';
+import { MONTHLY, formatUsd } from '@/lib/pricing';
 import {
-  ArrowRight, Brain, Check, ChevronRight, CloudSun, Crown, Dumbbell, FileCheck2,
-  Globe2, LineChart, ScanSearch, ShieldCheck, Sparkles, Star, X, RefreshCcw, HeartPulse,
+  Brain, Check, ChevronRight, Dumbbell, FileCheck2,
+  Globe2, LineChart, ScanSearch, ShieldCheck, X, RefreshCcw, HeartPulse,
   Timer, TrendingUp, Zap, CalendarCheck2, Activity,
 } from 'lucide-react';
 
@@ -42,7 +45,7 @@ const STEPS = [
   { n: '01', t: 'The 24-signal assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, toxin load, conditions, recovery & immunity, cravings. 4 minutes that replace a $200 consult.' },
   { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets, fuses your 8 signals with live weather into one nutrition strategy, and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
   { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 27 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
-  { n: '04', t: 'Execute from your dashboard', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, weather-matched picks, full local recipes. Cook, eat, progress — repeat.' },
+  { n: '04', t: 'Execute with your coach', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, photo log, streaks and a daily coach brief. Cook, eat, check in, progress — repeat.' },
 ];
 
 const FEATURES = [
@@ -59,6 +62,7 @@ const COMPARISON: [string, string, string, string][] = [
   ['Built from YOUR local foods', 'yes', 'no', 'yes'],
   ['Independent audit before delivery', 'yes', 'no', 'sometimes'],
   ['Live weather & lifestyle sync', 'yes', 'no', 'no'],
+  ['Daily coaching & streaks', 'yes', 'partial', 'no'],
   ['WHO / NASM / ACSM standards', 'yes', 'partial', 'yes'],
   ['Cost after 1 year', '$119.88', '$60–130', '$4,680+'],
   ['Ready in', '~1 minute', 'instant', '2–6 weeks wait'],
@@ -69,6 +73,7 @@ const FAQS: [string, string][] = [
   ['How is this different from asking ChatGPT for a diet plan?', 'A chatbot gives you plausible text with nobody checking it. We run a pipeline: exact NASM math, structured generation against your 24 answers, then 27 automated safety and accuracy gates plus an independent AI clinical review — and every failure is corrected before delivery. You get the audit report, not vibes.'],
   ['Will it use foods I actually know and can buy?', 'Yes — that is the core promise. The engine is instructed to use dishes, produce and market staples from your country and city, with local names included. If it cannot be found in your market, it does not belong in your plan.'],
   ['What is the Deep Health Scan?', 'Eight signals basic apps never collect: when your energy dips (blood-sugar kinetics), how you have been feeling (gut–brain axis), whether you run hot or cold (fused with live weather), digestion, toxin load (alcohol, smoking, late screens, pollution), diagnosed conditions, recovery & immunity status — including vaccination weeks — and cravings. Each one rewires nutrient priorities, meal timing and protocols in your plan. It is optional, private, and skip-anywhere.'],
+  ['What does the daily coach actually do?', 'Every day it gives you a three-line brief (streak, weather, signals), three concrete moves, a hydration tracker, and a 15-second check-in that keeps your streak alive. You can also snap your plate — the AI vision layer estimates the meal and the coach tells you how it fits your day. At your monthly review, your check-in history re-architects the plan.'],
   ['What exactly does the audit check?', 'Energy bands (±8% of your target), safe calorie floors, protein safety windows, macro consistency, allergen scans with hidden-source synonyms, diet compliance (vegan, halal, keto...), cooking-time feasibility, variety, fiber and plant diversity — plus signal-aware gates (omega-3 for mood protocols, iron for fatigue, dinner load for reflux, maintenance-calorie guard for long-haul recovery) and an AI clinical review. Every plan ships with its report.'],
   ['Is this medical advice?', 'No. AI Diet Architect provides general nutrition and wellness information generated by AI. It is not medical advice, diagnosis or treatment, and it does not replace your doctor or registered dietitian — especially if you are pregnant, managing a medical condition or taking medication. Always consult a qualified healthcare professional before changing your diet.'],
   ['Can I cancel anytime?', 'Absolutely — one tap, no retention flows. Monthly founders keep access until the end of the billing period, and both offers carry a 7-day money-back guarantee.'],
@@ -138,6 +143,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
 
   return (
     <div className="god-root min-h-screen">
+      <ScrollProgress />
       {/* ── ANNOUNCEMENT — honest countdown from the server deadline ── */}
       <CountdownBar scarcity={scarcity} />
 
@@ -165,77 +171,19 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         </div>
       </header>
 
-      {/* ── HERO ── */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={HERO_IMAGE} alt="" aria-hidden className="w-full h-full object-cover opacity-[0.14]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/60 via-[#050507]/85 to-[#050507]" />
-        </div>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16 sm:pt-28 sm:pb-24 text-center">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/8 px-4 py-1.5 text-xs text-[#f5c84c] font-medium tracking-wide god-glow-pulse">
-              <Crown className="h-3.5 w-3.5" />
-              Founding offer · {formatUsd(LIFETIME.price)} lifetime seats · {scarcity ? scarcity.lifetimeSpotsLeft : '9'} left
-            </div>
-          </motion.div>
-
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mt-6">
-            The last nutrition plan<br />you will ever need<br className="sm:hidden" /> is <span className="god-text-gold">audited</span> before you see it.
-          </motion.h1>
-
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-6 text-white/55 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Answer <span className="text-white font-semibold">24 questions</span> — including our 8-signal Deep Health Scan — and our AI board
-            builds a <span className="god-text-cyan font-semibold">7-day plan</span> from foods actually sold in your country,
-            synced to live weather, your energy dips, mood, body heat and recovery status. Then a second AI verifies every number
-            against <span className="text-white font-semibold">27 safety gates</span> before it reaches you.
-          </motion.p>
-
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold">
-              Architect My Plan — Free Assessment <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-            <div className="text-xs text-white/40">
-              Takes ~4 minutes · full plan in about a minute ·
-              <span className="text-[#f5c84c] font-semibold"> {MONTHLY.perDay}/day</span> after — less than your bus fare
-            </div>
-          </motion.div>
-
-          {scarcity && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-              className="mt-8 inline-flex items-center gap-2 text-sm">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00e5ff] opacity-60" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00e5ff]" />
-              </span>
-              <span className="text-white/50">
-                <span className="text-[#7df3ff] font-bold">{scarcity.spotsLeft} founding spots left</span>
-                {' '}· then ${scarcity.listPrice}/mo — or take a lifetime seat for {formatUsd(scarcity.lifetimePrice)}
-              </span>
-            </motion.div>
-          )}
-
-          {/* trust strip */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/35">
-            <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-[#f5c84c]" /> AI-audited plans</span>
-            <span className="flex items-center gap-1.5"><Dumbbell className="h-3.5 w-3.5 text-[#f5c84c]" /> WHO · NASM · ACSM standards</span>
-            <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 fill-[#f5c84c] text-[#f5c84c]" /> 4.9/5 beta rating</span>
-            <span><b className="text-white/70">23,400+</b> plans architected · 46 countries</span>
-          </motion.div>
-        </div>
-      </section>
+      {/* ── HERO — 2880px cinematic art, parallax, marquee ── */}
+      <CinemaHero onStart={onStart} scarcity={scarcity} />
 
       {/* ── PROBLEM ── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
         <div className="text-center mb-12">
-          <div className="text-[11px] uppercase tracking-[0.25em] text-red-400/70 font-bold mb-3">The uncomfortable truth</div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">9 out of 10 diets fail — <span className="text-red-400/90">and it was never your fault</span></h2>
-          <p className="mt-4 text-white/50 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            The industry sells you plans that were never designed for your body, your city, or your life — and never checks its own work.
-          </p>
+          <motion.div {...fadeUp()}>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-red-400/70 font-bold mb-3">The uncomfortable truth</div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">9 out of 10 diets fail — <span className="text-red-400/90">and it was never your fault</span></h2>
+            <p className="mt-4 text-white/50 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+              The industry sells you plans that were never designed for your body, your city, or your life — and never checks its own work.
+            </p>
+          </motion.div>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           {PAINS.map((p, i) => (
@@ -251,18 +199,28 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         </div>
       </section>
 
-      {/* ── SOLUTION — the AI board ── */}
+      {/* ── SOLUTION — the AI board, with its cinematic portrait ── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
         <div className="text-center mb-12">
-          <div className="text-[11px] uppercase tracking-[0.25em] text-[#00e5ff]/70 font-bold mb-3">The solution — an intelligence, not a template</div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Meet your <span className="god-text-cyan">AI nutrition board</span></h2>
+          <motion.div {...fadeUp()}>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#00e5ff]/70 font-bold mb-3">The solution — an intelligence, not a template</div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Meet your <span className="god-text-cyan">AI nutrition board</span></h2>
+          </motion.div>
         </div>
+        <motion.div {...fadeUp()} className="relative rounded-[2rem] overflow-hidden border border-white/10 mb-6 shadow-[0_30px_90px_-25px_rgba(0,0,0,0.85)]">
+          <img src={CINEMA.board} alt="Your AI nutrition board — architect, auditor, adapter" className="w-full aspect-[21/9] object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050507]/92 via-[#050507]/30 to-transparent" />
+          <div className="absolute bottom-5 left-6 right-6">
+            <div className="text-[10px] uppercase tracking-[0.25em] text-[#00e5ff] font-bold mb-1">Three intelligences, one plan</div>
+            <div className="font-display font-bold text-xl sm:text-2xl">It doesn&apos;t write your plan. <span className="god-text-gold">It defends it.</span></div>
+          </div>
+        </motion.div>
         <div className="grid md:grid-cols-3 gap-4">
           {PILLARS.map((p, i) => (
             <motion.div key={p.t} {...fadeUp(i * 0.1)}
               className="god-panel rounded-3xl p-7 text-left">
               <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#00e5ff]/20 to-transparent border border-[#00e5ff]/25 flex items-center justify-center mb-4">
-                <p.icon className="h-5.5 w-5.5 h-6 w-6 text-[#00e5ff]" />
+                <p.icon className="h-6 w-6 text-[#00e5ff]" />
               </div>
               <h3 className="font-semibold text-lg mb-1.5">{p.t}</h3>
               <p className="text-white/45 text-sm leading-relaxed">{p.d}</p>
@@ -291,11 +249,16 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         </div>
       </section>
 
+      {/* ── THE 8 SIGNALS — cinematic showcase ── */}
+      <SignalsShowcase />
+
       {/* ── FEATURES ── */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="text-center mb-12">
-          <div className="text-[11px] uppercase tracking-[0.25em] text-[#00e5ff]/70 font-bold mb-3">Not another PDF template</div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">A nutritionist in your pocket — <span className="god-text-gold">that checks its own work</span></h2>
+          <motion.div {...fadeUp()}>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#00e5ff]/70 font-bold mb-3">Not another PDF template</div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">A nutritionist in your pocket — <span className="god-text-gold">that checks its own work</span></h2>
+          </motion.div>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f, i) => (
@@ -311,7 +274,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         </div>
       </section>
 
-      {/* ── AUDIT SPOTLIGHT — the trust anchor ── */}
+      {/* ── AUDIT SPOTLIGHT — the trust anchor, with the golden shield ── */}
       <section id="audit" className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
         <motion.div {...fadeUp()} className="god-panel god-panel-gold rounded-3xl p-8 sm:p-12 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
@@ -324,7 +287,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
                 Other apps <span className="text-white/40 italic">generate</span>.<br />Ours <span className="god-text-gold">testifies</span>.
               </h2>
               <p className="mt-5 text-white/50 text-sm leading-relaxed">
-                Every plan passes a 21-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
+                Every plan passes a 27-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
                 safety windows, allergen synonyms, diet compliance, macro math — then an independent AI clinical dietitian
                 reviews the week for medical logic and feasibility. Findings are corrected or the day is rebuilt from our
                 verified recipe database. You receive the audit report with your plan.
@@ -335,30 +298,43 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
                 ))}
               </div>
             </div>
-            <div className="space-y-3">
-              {[
-                { t: 'Deterministic audit', d: '27 checks in pure code — instant, unbiased, impossible to charm.', c: '#f5c84c' },
-                { t: 'Adversarial AI review', d: 'A second AI with a clinical checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#00e5ff' },
-                { t: 'Auto-repair & rebuild', d: 'Off-target days are rescaled to your exact macros; violating days are regenerated or replaced from the verified recipe DB.', c: '#f5c84c' },
-                { t: 'Transparent report', d: 'Checks passed, score, corrections applied — visible on your plan, not buried in fine print.', c: '#00e5ff' },
-              ].map((row) => (
-                <div key={row.t} className="rounded-2xl border border-white/10 bg-black/30 p-4 flex gap-3">
-                  <Check className="h-5 w-5 shrink-0 mt-0.5" style={{ color: row.c }} />
-                  <div>
-                    <div className="font-semibold text-sm">{row.t}</div>
-                    <div className="text-white/45 text-xs mt-0.5 leading-relaxed">{row.d}</div>
-                  </div>
+            <div>
+              <div className="relative rounded-3xl overflow-hidden border border-white/10 mb-4">
+                <img src={CINEMA.audit} alt="The AI Audit Engine — every plan verified before delivery" className="w-full aspect-[16/7] object-cover" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-[#f5c84c]" />
+                  <span className="text-xs font-semibold text-white/80">Verified before it ever reaches your screen</span>
                 </div>
-              ))}
+              </div>
+              <div className="space-y-3">
+                {[
+                  { t: 'Deterministic audit', d: '27 checks in pure code — instant, unbiased, impossible to charm.', c: '#f5c84c' },
+                  { t: 'Adversarial AI review', d: 'A second AI with a clinical checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#00e5ff' },
+                  { t: 'Auto-repair & rebuild', d: 'Off-target days are rescaled to your exact macros; violating days are regenerated or replaced from the verified recipe DB.', c: '#f5c84c' },
+                  { t: 'Transparent report', d: 'Checks passed, score, corrections applied — visible on your plan, not buried in fine print.', c: '#00e5ff' },
+                ].map((row) => (
+                  <div key={row.t} className="rounded-2xl border border-white/10 bg-black/30 p-4 flex gap-3">
+                    <Check className="h-5 w-5 shrink-0 mt-0.5" style={{ color: row.c }} />
+                    <div>
+                      <div className="font-semibold text-sm">{row.t}</div>
+                      <div className="text-white/45 text-xs mt-0.5 leading-relaxed">{row.d}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </motion.div>
       </section>
 
+      {/* ── FOOD GALLERY — one day, engineered ── */}
+      <FoodGallery />
+
       {/* ── COMPARISON ── */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
         <div className="text-center mb-10">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Do the <span className="god-text-cyan">comparison</span></h2>
+          <motion.h2 {...fadeUp()} className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Do the <span className="god-text-cyan">comparison</span></motion.h2>
         </div>
         <motion.div {...fadeUp()} className="god-panel rounded-3xl overflow-hidden">
           <div className="grid grid-cols-4 text-xs sm:text-sm">
@@ -383,11 +359,16 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         </p>
       </section>
 
+      {/* ── THE DAILY COACH — guidance & motivation showcase ── */}
+      <CoachSection />
+
       {/* ── FUTURE PACING — make the outcome vivid before the price ── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
         <div className="text-center mb-10">
-          <div className="text-[11px] uppercase tracking-[0.25em] text-[#f5c84c]/80 font-bold mb-3">Picture day 30</div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">This is what <span className="god-text-gold">architected</span> feels like</h2>
+          <motion.div {...fadeUp()}>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#f5c84c]/80 font-bold mb-3">Picture day 30</div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">This is what <span className="god-text-gold">architected</span> feels like</h2>
+          </motion.div>
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {[
@@ -422,32 +403,23 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         ))}
       </section>
 
-      {/* ── FINAL CTA ── */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-24">
-        <motion.div {...fadeUp()} className="god-panel god-panel-gold rounded-3xl p-10 sm:p-14 text-center relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
-          <div className="absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-[#00e5ff]/10 blur-3xl pointer-events-none" />
-          <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            Your body is unique.<br />Your plan should be <span className="god-text-gold">proven</span>.
-          </h2>
-          <p className="mt-5 text-white/50 text-sm sm:text-base max-w-xl mx-auto">
-            3 minutes of questions. About a minute of architecture. A week of meals from your own city —
-            verified by 27 gates and an AI auditor before you ever see them.
-          </p>
-          <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold mt-8">
-            Build My Audited Plan <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-          {scarcity && (
-            <div className="mt-4 text-xs text-white/40">
-              {scarcity.spotsLeft} monthly founding seats · {scarcity.lifetimeSpotsLeft} lifetime seats remaining
-            </div>
-          )}
-          <p className="mt-3 text-[11px] text-white/30 max-w-md mx-auto">
-            When the founder window closes, the {MONTHLY.discountPct}% discount goes first and the price returns to {formatUsd(MONTHLY.list)}/mo.
-            Your assessment stays free either way — but your price will have changed.
-          </p>
-        </motion.div>
-      </section>
+      {/* ── FINAL CTA — cinematic close ── */}
+      <FinalCta
+        onStart={onStart}
+        footer={
+          <>
+            {scarcity && (
+              <div className="mt-5 text-xs text-white/40">
+                {scarcity.spotsLeft} monthly founding seats · {scarcity.lifetimeSpotsLeft} lifetime seats remaining
+              </div>
+            )}
+            <p className="mt-3 text-[11px] text-white/30 max-w-md mx-auto">
+              When the founder window closes, the {MONTHLY.discountPct}% discount goes first and the price returns to {formatUsd(MONTHLY.list)}/mo.
+              Your assessment stays free either way — but your price will have changed.
+            </p>
+          </>
+        }
+      />
 
       {/* ── FOOTER — compliance layer ── */}
       <footer className="border-t border-white/5 py-12">

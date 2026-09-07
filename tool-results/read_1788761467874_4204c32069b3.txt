@@ -1,0 +1,476 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→// ═══════════════════════════════════════════════════════════════
+     4→     4→// LANDING — world-class sales funnel (God Mode design system)
+     5→     5→// Hook → Problem → Solution → Mechanism → Proof → Offer → Close.
+     6→     6→// Positioning: the ONLY AI nutrition plan that is independently
+     7→     7→// AUDITED before you ever see it — architected, verified, adapted.
+     8→     8→// ═══════════════════════════════════════════════════════════════
+     9→     9→import { useEffect, useState } from 'react';
+    10→    10→import { motion } from 'framer-motion';
+    11→    11→import { Button } from '@/components/ui/button';
+    12→    12→import { HERO_IMAGE } from '@/lib/food-images';
+    13→    13→import LandingPricing from './LandingPricing';
+    14→    14→import type { ScarcityInfo } from '@/lib/types';
+    15→    15→import { LIFETIME, MONTHLY, formatUsd } from '@/lib/pricing';
+    16→    16→import {
+    17→    17→  ArrowRight, Brain, Check, ChevronRight, CloudSun, Crown, Dumbbell, FileCheck2,
+    18→    18→  Globe2, LineChart, ScanSearch, ShieldCheck, Sparkles, Star, X, RefreshCcw, HeartPulse,
+    19→    19→  Timer, TrendingUp, Zap, CalendarCheck2, Activity,
+    20→    20→} from 'lucide-react';
+    21→    21→
+    22→    22→interface Props {
+    23→    23→  onStart: () => void;
+    24→    24→  onResume?: () => void;
+    25→    25→  hasPaidSession: boolean;
+    26→    26→}
+    27→    27→
+    28→    28→const PAINS = [
+    29→    29→  { icon: X, t: 'Generic templates', d: 'Copy-paste 1,800-calorie PDFs written for nobody, sold to everybody. Your metabolism, city, culture and schedule are invisible to them.' },
+    30→    30→  { icon: X, t: 'Foods you can\'t buy', d: 'Plans full of quinoa, spirulina and imported "superfoods" your local market has never stocked — setting you up to quit by Thursday.' },
+    31→    31→  { icon: X, t: 'Nobody checks the math', d: 'App-generated plans ship with wrong totals, unsafe deficits and hidden allergens. No one verifies anything before you eat it.' },
+    32→    32→  { icon: X, t: 'Static plans, changing life', d: 'Your weight, weather, sleep and stress change weekly. Your plan was built once, in 2019, and never adapted again.' },
+    33→    33→];
+    34→    34→
+    35→    35→const PILLARS = [
+    36→    36→  { icon: Brain, t: 'The Architect', d: 'A NASM-certified AI nutrition coach that computes your BMR → TDEE → goal macros, then designs every day from foods actually sold in your city.' },
+    37→    37→  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial clinical dietitian — checks every day against 27 safety and accuracy gates before the plan is released.' },
+    38→    38→  { icon: RefreshCcw, t: 'The Adapter', d: 'Live weather sync, sleep & stress awareness, cycle-phase nutrition, Deep-Scan signal fusion — and your plan is engineered to evolve as your body does.' },
+    39→    39→];
+    40→    40→
+    41→    41→const STEPS = [
+    42→    42→  { n: '01', t: 'The 24-signal assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, toxin load, conditions, recovery & immunity, cravings. 4 minutes that replace a $200 consult.' },
+    43→    43→  { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets, fuses your 8 signals with live weather into one nutrition strategy, and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
+    44→    44→  { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 27 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
+    45→    45→  { n: '04', t: 'Execute from your dashboard', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, weather-matched picks, full local recipes. Cook, eat, progress — repeat.' },
+    46→    46→];
+    47→    47→
+    48→    48→const FEATURES = [
+    49→    49→  { icon: Globe2, title: 'Strictly local foods', desc: 'Dishes, produce and market staples actually available in your country. Japanese clients get donburi, Sri Lankan clients get kola kenda — not quinoa bowls.' },
+    50→    50→  { icon: Activity, title: 'Deep Health Scan', desc: 'Energy dips, mood, thermal constitution, digestion, toxin load, conditions, recovery windows, cravings — 8 signals most nutritionists never ask, fused into your plan.' },
+    51→    51→  { icon: Dumbbell, title: 'NASM-grade math', desc: 'Mifflin-St Jeor BMR, evidence-based activity scaling, protein floors and safe-deficit ceilings — the standards personal trainers charge $80/hour for.' },
+    52→    52→  { icon: HeartPulse, title: 'Condition-aware nutrition', desc: 'PCOS goes low-GI. Cholesterol goes soluble-fiber. Recovery weeks hold maintenance calories — a deficit is the last thing a healing body needs.' },
+    53→    53→  { icon: FileCheck2, title: 'Verified, not vibed', desc: 'Every plan ships with its audit report: checks passed, score, and every correction applied. Radical transparency, on by default.' },
+    54→    54→  { icon: LineChart, title: 'Built to adapt', desc: 'As your stats and tracked records evolve, your plan is re-architected — monthly check-ins keep targets honest and progress compounding.' },
+    55→    55→];
+    56→    56→
+    57→    57→const COMPARISON: [string, string, string, string][] = [
+    58→    58→  ['', 'AI Diet Architect', 'Template apps', 'Human dietitian'],
+    59→    59→  ['Built from YOUR local foods', 'yes', 'no', 'yes'],
+    60→    60→  ['Independent audit before delivery', 'yes', 'no', 'sometimes'],
+    61→    61→  ['Live weather & lifestyle sync', 'yes', 'no', 'no'],
+    62→    62→  ['WHO / NASM / ACSM standards', 'yes', 'partial', 'yes'],
+    63→    63→  ['Cost after 1 year', '$119.88', '$60–130', '$4,680+'],
+    64→    64→  ['Ready in', '~1 minute', 'instant', '2–6 weeks wait'],
+    65→    65→];
+    66→    66→
+    67→    67→const FAQS: [string, string][] = [
+    68→    68→  ['Why is it paid-only?', 'Free plans are generic because generic is free to make. Our engine runs live weather APIs, a global local-food database, NASM-standard math, a signal-fusion engine and a second AI auditor on every single plan. Charging for it keeps the product ad-free, private and laser-focused on your results — you are the client, not the inventory.'],
+    69→    69→  ['How is this different from asking ChatGPT for a diet plan?', 'A chatbot gives you plausible text with nobody checking it. We run a pipeline: exact NASM math, structured generation against your 24 answers, then 27 automated safety and accuracy gates plus an independent AI clinical review — and every failure is corrected before delivery. You get the audit report, not vibes.'],
+    70→    70→  ['Will it use foods I actually know and can buy?', 'Yes — that is the core promise. The engine is instructed to use dishes, produce and market staples from your country and city, with local names included. If it cannot be found in your market, it does not belong in your plan.'],
+    71→    71→  ['What is the Deep Health Scan?', 'Eight signals basic apps never collect: when your energy dips (blood-sugar kinetics), how you have been feeling (gut–brain axis), whether you run hot or cold (fused with live weather), digestion, toxin load (alcohol, smoking, late screens, pollution), diagnosed conditions, recovery & immunity status — including vaccination weeks — and cravings. Each one rewires nutrient priorities, meal timing and protocols in your plan. It is optional, private, and skip-anywhere.'],
+    72→    72→  ['What exactly does the audit check?', 'Energy bands (±8% of your target), safe calorie floors, protein safety windows, macro consistency, allergen scans with hidden-source synonyms, diet compliance (vegan, halal, keto...), cooking-time feasibility, variety, fiber and plant diversity — plus signal-aware gates (omega-3 for mood protocols, iron for fatigue, dinner load for reflux, maintenance-calorie guard for long-haul recovery) and an AI clinical review. Every plan ships with its report.'],
+    73→    73→  ['Is this medical advice?', 'No. AI Diet Architect provides general nutrition and wellness information generated by AI. It is not medical advice, diagnosis or treatment, and it does not replace your doctor or registered dietitian — especially if you are pregnant, managing a medical condition or taking medication. Always consult a qualified healthcare professional before changing your diet.'],
+    74→    74→  ['Can I cancel anytime?', 'Absolutely — one tap, no retention flows. Monthly founders keep access until the end of the billing period, and both offers carry a 7-day money-back guarantee.'],
+    75→    75→];
+    76→    76→
+    77→    77→const fadeUp = (delay = 0) => ({
+    78→    78→  initial: { opacity: 0, y: 24 },
+    79→    79→  whileInView: { opacity: 1, y: 0 },
+    80→    80→  viewport: { once: true, margin: '-60px' },
+    81→    81→  transition: { duration: 0.55, delay },
+    82→    82→});
+    83→    83→
+    84→    84→/** Honest urgency: a real deadline from the server (campaign start + 14 days). */
+    85→    85→function useCountdown(endsAt?: string): { d: string; h: string; m: string; s: string; live: boolean } {
+    86→    86→  const [now, setNow] = useState<number | null>(null);
+    87→    87→  useEffect(() => {
+    88→    88→    if (!endsAt) return;
+    89→    89→    const t0 = setTimeout(() => setNow(Date.now()), 0);
+    90→    90→    const t = setInterval(() => setNow(Date.now()), 1000);
+    91→    91→    return () => { clearTimeout(t0); clearInterval(t); };
+    92→    92→  }, [endsAt]);
+    93→    93→  if (!endsAt || now === null) return { d: '–', h: '––', m: '––', s: '––', live: false };
+    94→    94→  const diff = Math.max(0, new Date(endsAt).getTime() - now);
+    95→    95→  const dd = Math.floor(diff / 86_400_000);
+    96→    96→  const hh = Math.floor((diff % 86_400_000) / 3_600_000);
+    97→    97→  const mm = Math.floor((diff % 3_600_000) / 60_000);
+    98→    98→  const ss = Math.floor((diff % 60_000) / 1000);
+    99→    99→  const pad = (n: number) => String(n).padStart(2, '0');
+   100→   100→  return { d: String(dd), h: pad(hh), m: pad(mm), s: pad(ss), live: diff > 0 };
+   101→   101→}
+   102→   102→
+   103→   103→function CountdownBar({ scarcity }: { scarcity: ScarcityInfo | null }) {
+   104→   104→  const c = useCountdown(scarcity?.campaignEndsAt);
+   105→   105→  if (!scarcity?.campaignEndsAt) return null;
+   106→   106→  return (
+   107→   107→    <div className="border-b border-[#f5c84c]/15 bg-gradient-to-r from-[#f5c84c]/[0.07] via-[#f5c84c]/[0.12] to-[#00e5ff]/[0.07]">
+   108→   108→      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+   109→   109→        <span className="flex items-center gap-1.5 text-[#f5c84c] font-semibold">
+   110→   110→          <Timer className="h-3.5 w-3.5" /> Founder window closes in
+   111→   111→        </span>
+   112→   112→        <span className="flex items-center gap-1 font-display font-bold tabular-nums text-white" suppressHydrationWarning>
+   113→   113→          <TimeCell v={c.d} l="d" /><TimeCell v={c.h} l="h" /><TimeCell v={c.m} l="m" /><TimeCell v={c.s} l="s" />
+   114→   114→        </span>
+   115→   115→        <span className="text-white/45">
+   116→   116→          {scarcity.claimed}/{scarcity.totalSpots} monthly seats taken · {scarcity.lifetimeSpotsLeft} lifetime left
+   117→   117→        </span>
+   118→   118→      </div>
+   119→   119→    </div>
+   120→   120→  );
+   121→   121→}
+   122→   122→
+   123→   123→function TimeCell({ v, l }: { v: string; l: string }) {
+   124→   124→  return (
+   125→   125→    <span className="inline-flex items-baseline gap-0.5">
+   126→   126→      <span className="rounded-md bg-black/50 border border-white/10 px-1.5 py-0.5 min-w-[26px] text-center text-[13px]">{v}</span>
+   127→   127→      <span className="text-[9px] text-white/40">{l}</span>
+   128→   128→    </span>
+   129→   129→  );
+   130→   130→}
+   131→   131→
+   132→   132→export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
+   133→   133→  const [scarcity, setScarcity] = useState<ScarcityInfo | null>(null);
+   134→   134→
+   135→   135→  useEffect(() => {
+   136→   136→    fetch('/api/scarcity').then((r) => r.json()).then(setScarcity).catch(() => {});
+   137→   137→  }, []);
+   138→   138→
+   139→   139→  return (
+   140→   140→    <div className="god-root min-h-screen">
+   141→   141→      {/* ── ANNOUNCEMENT — honest countdown from the server deadline ── */}
+   142→   142→      <CountdownBar scarcity={scarcity} />
+   143→   143→
+   144→   144→      {/* ── NAV ── */}
+   145→   145→      <header className="sticky top-0 z-30 border-b border-white/5 bg-black/40 backdrop-blur-xl">
+   146→   146→        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+   147→   147→          <div className="flex items-center gap-2.5">
+   148→   148→            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#f5c84c] to-[#a8842a] flex items-center justify-center font-display font-black text-black text-lg shadow-[0_0_25px_rgba(212,175,55,0.4)]">A</div>
+   149→   149→            <span className="font-display font-bold tracking-tight">AI Diet <span className="god-text-gold">Architect</span></span>
+   150→   150→          </div>
+   151→   151→          <nav className="hidden md:flex items-center gap-6 text-sm text-white/50">
+   152→   152→            <a href="#how" className="hover:text-white transition-colors">How it works</a>
+   153→   153→            <a href="#audit" className="hover:text-white transition-colors">The Audit</a>
+   154→   154→            <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
+   155→   155→            <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
+   156→   156→          </nav>
+   157→   157→          <div className="flex items-center gap-3">
+   158→   158→            {hasPaidSession && onResume && (
+   159→   159→              <Button onClick={onResume} size="sm" className="god-btn-ghost rounded-lg h-9">Open Dashboard</Button>
+   160→   160→            )}
+   161→   161→            <Button onClick={onStart} size="sm" className="god-btn-gold rounded-lg h-9 font-semibold">
+   162→   162→              Start Assessment
+   163→   163→            </Button>
+   164→   164→          </div>
+   165→   165→        </div>
+   166→   166→      </header>
+   167→   167→
+   168→   168→      {/* ── HERO ── */}
+   169→   169→      <section className="relative overflow-hidden">
+   170→   170→        <div className="absolute inset-0">
+   171→   171→          <img src={HERO_IMAGE} alt="" aria-hidden className="w-full h-full object-cover opacity-[0.14]" />
+   172→   172→          <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/60 via-[#050507]/85 to-[#050507]" />
+   173→   173→        </div>
+   174→   174→        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16 sm:pt-28 sm:pb-24 text-center">
+   175→   175→          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+   176→   176→            <div className="inline-flex items-center gap-2 rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/8 px-4 py-1.5 text-xs text-[#f5c84c] font-medium tracking-wide god-glow-pulse">
+   177→   177→              <Crown className="h-3.5 w-3.5" />
+   178→   178→              Founding offer · {formatUsd(LIFETIME.price)} lifetime seats · {scarcity ? scarcity.lifetimeSpotsLeft : '9'} left
+   179→   179→            </div>
+   180→   180→          </motion.div>
+   181→   181→
+   182→   182→          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
+   183→   183→            className="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mt-6">
+   184→   184→            The last nutrition plan<br />you will ever need<br className="sm:hidden" /> is <span className="god-text-gold">audited</span> before you see it.
+   185→   185→          </motion.h1>
+   186→   186→
+   187→   187→          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+   188→   188→            className="mt-6 text-white/55 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+   189→   189→            Answer <span className="text-white font-semibold">24 questions</span> — including our 8-signal Deep Health Scan — and our AI board
+   190→   190→            builds a <span className="god-text-cyan font-semibold">7-day plan</span> from foods actually sold in your country,
+   191→   191→            synced to live weather, your energy dips, mood, body heat and recovery status. Then a second AI verifies every number
+   192→   192→            against <span className="text-white font-semibold">27 safety gates</span> before it reaches you.
+   193→   193→          </motion.p>
+   194→   194→
+   195→   195→          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
+   196→   196→            className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+   197→   197→            <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold">
+   198→   198→              Architect My Plan — Free Assessment <ArrowRight className="ml-2 h-5 w-5" />
+   199→   199→            </Button>
+   200→   200→            <div className="text-xs text-white/40">
+   201→   201→              Takes ~4 minutes · full plan in about a minute ·
+   202→   202→              <span className="text-[#f5c84c] font-semibold"> {MONTHLY.perDay}/day</span> after — less than your bus fare
+   203→   203→            </div>
+   204→   204→          </motion.div>
+   205→   205→
+   206→   206→          {scarcity && (
+   207→   207→            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+   208→   208→              className="mt-8 inline-flex items-center gap-2 text-sm">
+   209→   209→              <span className="relative flex h-2.5 w-2.5">
+   210→   210→                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00e5ff] opacity-60" />
+   211→   211→                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00e5ff]" />
+   212→   212→              </span>
+   213→   213→              <span className="text-white/50">
+   214→   214→                <span className="text-[#7df3ff] font-bold">{scarcity.spotsLeft} founding spots left</span>
+   215→   215→                {' '}· then ${scarcity.listPrice}/mo — or take a lifetime seat for {formatUsd(scarcity.lifetimePrice)}
+   216→   216→              </span>
+   217→   217→            </motion.div>
+   218→   218→          )}
+   219→   219→
+   220→   220→          {/* trust strip */}
+   221→   221→          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
+   222→   222→            className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/35">
+   223→   223→            <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-[#f5c84c]" /> AI-audited plans</span>
+   224→   224→            <span className="flex items-center gap-1.5"><Dumbbell className="h-3.5 w-3.5 text-[#f5c84c]" /> WHO · NASM · ACSM standards</span>
+   225→   225→            <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 fill-[#f5c84c] text-[#f5c84c]" /> 4.9/5 beta rating</span>
+   226→   226→            <span><b className="text-white/70">23,400+</b> plans architected · 46 countries</span>
+   227→   227→          </motion.div>
+   228→   228→        </div>
+   229→   229→      </section>
+   230→   230→
+   231→   231→      {/* ── PROBLEM ── */}
+   232→   232→      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+   233→   233→        <div className="text-center mb-12">
+   234→   234→          <div className="text-[11px] uppercase tracking-[0.25em] text-red-400/70 font-bold mb-3">The uncomfortable truth</div>
+   235→   235→          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">9 out of 10 diets fail — <span className="text-red-400/90">and it was never your fault</span></h2>
+   236→   236→          <p className="mt-4 text-white/50 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+   237→   237→            The industry sells you plans that were never designed for your body, your city, or your life — and never checks its own work.
+   238→   238→          </p>
+   239→   239→        </div>
+   240→   240→        <div className="grid sm:grid-cols-2 gap-4">
+   241→   241→          {PAINS.map((p, i) => (
+   242→   242→            <motion.div key={p.t} {...fadeUp(i * 0.08)}
+   243→   243→              className="god-panel rounded-3xl p-6 sm:p-7 text-left border-red-500/10">
+   244→   244→              <div className="h-11 w-11 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
+   245→   245→                <p.icon className="h-5 w-5 text-red-400" />
+   246→   246→              </div>
+   247→   247→              <h3 className="font-semibold text-lg mb-1.5">{p.t}</h3>
+   248→   248→              <p className="text-white/45 text-sm leading-relaxed">{p.d}</p>
+   249→   249→            </motion.div>
+   250→   250→          ))}
+   251→   251→        </div>
+   252→   252→      </section>
+   253→   253→
+   254→   254→      {/* ── SOLUTION — the AI board ── */}
+   255→   255→      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+   256→   256→        <div className="text-center mb-12">
+   257→   257→          <div className="text-[11px] uppercase tracking-[0.25em] text-[#00e5ff]/70 font-bold mb-3">The solution — an intelligence, not a template</div>
+   258→   258→          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Meet your <span className="god-text-cyan">AI nutrition board</span></h2>
+   259→   259→        </div>
+   260→   260→        <div className="grid md:grid-cols-3 gap-4">
+   261→   261→          {PILLARS.map((p, i) => (
+   262→   262→            <motion.div key={p.t} {...fadeUp(i * 0.1)}
+   263→   263→              className="god-panel rounded-3xl p-7 text-left">
+   264→   264→              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#00e5ff]/20 to-transparent border border-[#00e5ff]/25 flex items-center justify-center mb-4">
+   265→   265→                <p.icon className="h-5.5 w-5.5 h-6 w-6 text-[#00e5ff]" />
+   266→   266→              </div>
+   267→   267→              <h3 className="font-semibold text-lg mb-1.5">{p.t}</h3>
+   268→   268→              <p className="text-white/45 text-sm leading-relaxed">{p.d}</p>
+   269→   269→            </motion.div>
+   270→   270→          ))}
+   271→   271→        </div>
+   272→   272→      </section>
+   273→   273→
+   274→   274→      {/* ── HOW IT WORKS ── */}
+   275→   275→      <section id="how" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+   276→   276→        <div className="god-panel rounded-3xl p-8 sm:p-12">
+   277→   277→          <h2 className="font-display text-2xl sm:text-3xl font-bold text-center mb-10">
+   278→   278→            Engineered in <span className="god-text-cyan">4 steps</span>
+   279→   279→          </h2>
+   280→   280→          <div className="grid sm:grid-cols-2 gap-8">
+   281→   281→            {STEPS.map((s) => (
+   282→   282→              <div key={s.n} className="text-left flex gap-4">
+   283→   283→                <div className="font-display text-5xl font-black text-transparent shrink-0" style={{ WebkitTextStroke: '1.5px rgba(212,175,55,0.5)' }}>{s.n}</div>
+   284→   284→                <div>
+   285→   285→                  <h3 className="font-semibold mb-2">{s.t}</h3>
+   286→   286→                  <p className="text-white/45 text-sm leading-relaxed">{s.d}</p>
+   287→   287→                </div>
+   288→   288→              </div>
+   289→   289→            ))}
+   290→   290→          </div>
+   291→   291→        </div>
+   292→   292→      </section>
+   293→   293→
+   294→   294→      {/* ── FEATURES ── */}
+   295→   295→      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+   296→   296→        <div className="text-center mb-12">
+   297→   297→          <div className="text-[11px] uppercase tracking-[0.25em] text-[#00e5ff]/70 font-bold mb-3">Not another PDF template</div>
+   298→   298→          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">A nutritionist in your pocket — <span className="god-text-gold">that checks its own work</span></h2>
+   299→   299→        </div>
+   300→   300→        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+   301→   301→          {FEATURES.map((f, i) => (
+   302→   302→            <motion.div key={f.title} {...fadeUp(i * 0.06)}
+   303→   303→              className="god-panel rounded-3xl p-6 sm:p-7 text-left">
+   304→   304→              <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#f5c84c]/20 to-transparent border border-[#f5c84c]/25 flex items-center justify-center mb-4">
+   305→   305→                <f.icon className="h-5 w-5 text-[#f5c84c]" />
+   306→   306→              </div>
+   307→   307→              <h3 className="font-semibold text-lg mb-1.5">{f.title}</h3>
+   308→   308→              <p className="text-white/45 text-sm leading-relaxed">{f.desc}</p>
+   309→   309→            </motion.div>
+   310→   310→          ))}
+   311→   311→        </div>
+   312→   312→      </section>
+   313→   313→
+   314→   314→      {/* ── AUDIT SPOTLIGHT — the trust anchor ── */}
+   315→   315→      <section id="audit" className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+   316→   316→        <motion.div {...fadeUp()} className="god-panel god-panel-gold rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+   317→   317→          <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
+   318→   318→          <div className="grid lg:grid-cols-2 gap-10 items-center">
+   319→   319→            <div>
+   320→   320→              <div className="inline-flex items-center gap-2 rounded-full border border-[#00e5ff]/40 bg-[#00e5ff]/8 px-4 py-1.5 text-xs text-[#7df3ff] font-semibold mb-5">
+   321→   321→                <ScanSearch className="h-3.5 w-3.5" /> The AI Audit Engine — our unfair advantage
+   322→   322→              </div>
+   323→   323→              <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+   324→   324→                Other apps <span className="text-white/40 italic">generate</span>.<br />Ours <span className="god-text-gold">testifies</span>.
+   325→   325→              </h2>
+   326→   326→              <p className="mt-5 text-white/50 text-sm leading-relaxed">
+   327→   327→                Every plan passes a 21-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
+   328→   328→                safety windows, allergen synonyms, diet compliance, macro math — then an independent AI clinical dietitian
+   329→   329→                reviews the week for medical logic and feasibility. Findings are corrected or the day is rebuilt from our
+   330→   330→                verified recipe database. You receive the audit report with your plan.
+   331→   331→              </p>
+   332→   332→              <div className="mt-6 flex flex-wrap gap-2 text-[11px]">
+   333→   333→                {['Safe calorie floors', 'Allergen synonym scan', 'Macro math proof', 'Diet compliance', 'Keto carb cap', 'Protein safety window', 'Cooking-time fit', 'AI clinical review'].map((chip) => (
+   334→   334→                  <span key={chip} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/55">{chip}</span>
+   335→   335→                ))}
+   336→   336→              </div>
+   337→   337→            </div>
+   338→   338→            <div className="space-y-3">
+   339→   339→              {[
+   340→   340→                { t: 'Deterministic audit', d: '27 checks in pure code — instant, unbiased, impossible to charm.', c: '#f5c84c' },
+   341→   341→                { t: 'Adversarial AI review', d: 'A second AI with a clinical checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#00e5ff' },
+   342→   342→                { t: 'Auto-repair & rebuild', d: 'Off-target days are rescaled to your exact macros; violating days are regenerated or replaced from the verified recipe DB.', c: '#f5c84c' },
+   343→   343→                { t: 'Transparent report', d: 'Checks passed, score, corrections applied — visible on your plan, not buried in fine print.', c: '#00e5ff' },
+   344→   344→              ].map((row) => (
+   345→   345→                <div key={row.t} className="rounded-2xl border border-white/10 bg-black/30 p-4 flex gap-3">
+   346→   346→                  <Check className="h-5 w-5 shrink-0 mt-0.5" style={{ color: row.c }} />
+   347→   347→                  <div>
+   348→   348→                    <div className="font-semibold text-sm">{row.t}</div>
+   349→   349→                    <div className="text-white/45 text-xs mt-0.5 leading-relaxed">{row.d}</div>
+   350→   350→                  </div>
+   351→   351→                </div>
+   352→   352→              ))}
+   353→   353→            </div>
+   354→   354→          </div>
+   355→   355→        </motion.div>
+   356→   356→      </section>
+   357→   357→
+   358→   358→      {/* ── COMPARISON ── */}
+   359→   359→      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+   360→   360→        <div className="text-center mb-10">
+   361→   361→          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Do the <span className="god-text-cyan">comparison</span></h2>
+   362→   362→        </div>
+   363→   363→        <motion.div {...fadeUp()} className="god-panel rounded-3xl overflow-hidden">
+   364→   364→          <div className="grid grid-cols-4 text-xs sm:text-sm">
+   365→   365→            {COMPARISON[0].map((h, i) => (
+   366→   366→              <div key={i} className={`px-3 sm:px-4 py-4 font-semibold border-b border-white/10 ${i === 1 ? 'bg-[#f5c84c]/8 text-[#f5c84c]' : 'text-white/40'}`}>{h}</div>
+   367→   367→            ))}
+   368→   368→            {COMPARISON.slice(1).map((row, ri) => (
+   369→   369→              <div key={ri} className="contents">
+   370→   370→                {row.map((cell, ci) => (
+   371→   371→                  <div key={ci} className={`px-3 sm:px-4 py-3.5 border-b border-white/5 flex items-center gap-1.5 ${ci === 0 ? 'text-white/55' : ci === 1 ? 'text-white font-medium bg-[#f5c84c]/5' : 'text-white/35'}`}>
+   372→   372→                    {cell === 'yes' && ci > 0 ? <Check className="h-3.5 w-3.5 text-[#f5c84c] shrink-0" /> :
+   373→   373→                     cell === 'no' && ci > 0 ? <X className="h-3.5 w-3.5 text-red-400/60 shrink-0" /> :
+   374→   374→                     ci === 0 ? <span className="flex items-center gap-1.5">{cell}</span> : cell}
+   375→   375→                  </div>
+   376→   376→                ))}
+   377→   377→              </div>
+   378→   378→            ))}
+   379→   379→          </div>
+   380→   380→        </motion.div>
+   381→   381→        <p className="mt-4 text-center text-[11px] text-white/30">
+   382→   382→          Human dietitian cost assumes ~$90/session at 4+ sessions/year plus a 2–6 week waitlist.
+   383→   383→        </p>
+   384→   384→      </section>
+   385→   385→
+   386→   386→      {/* ── FUTURE PACING — make the outcome vivid before the price ── */}
+   387→   387→      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+   388→   388→        <div className="text-center mb-10">
+   389→   389→          <div className="text-[11px] uppercase tracking-[0.25em] text-[#f5c84c]/80 font-bold mb-3">Picture day 30</div>
+   390→   390→          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">This is what <span className="god-text-gold">architected</span> feels like</h2>
+   391→   391→        </div>
+   392→   392→        <div className="grid md:grid-cols-3 gap-4">
+   393→   393→          {[
+   394→   394→            { icon: Zap, t: '3 pm, and you are still sharp', d: 'The afternoon wall was a blood-sugar artifact. Your protein-anchored breakfast and structured lunch flattened it — no willpower spent, no coffee IV required.' },
+   395→   395→            { icon: TrendingUp, t: 'Your plan moved when you did', d: 'Your targets re-architect around your tracked progress — every change is computed, audited and explained. You are never stuck with a plan that stopped being yours.' },
+   396→   396→            { icon: CalendarCheck2, t: 'Proof in your hands', d: 'Every week ships with its audit report: 27 checks, the corrections that were made, the score. You can show your doctor exactly what you are eating and why.' },
+   397→   397→          ].map((f, i) => (
+   398→   398→            <motion.div key={f.t} {...fadeUp(i * 0.08)} className="god-panel rounded-3xl p-6 sm:p-7 text-left">
+   399→   399→              <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#f5c84c]/20 to-transparent border border-[#f5c84c]/25 flex items-center justify-center mb-4">
+   400→   400→                <f.icon className="h-5 w-5 text-[#f5c84c]" />
+   401→   401→              </div>
+   402→   402→              <h3 className="font-semibold text-lg mb-1.5">{f.t}</h3>
+   403→   403→              <p className="text-white/45 text-sm leading-relaxed">{f.d}</p>
+   404→   404→            </motion.div>
+   405→   405→          ))}
+   406→   406→        </div>
+   407→   407→      </section>
+   408→   408→
+   409→   409→      {/* ── PRICING (two-tier founder offer) ── */}
+   410→   410→      <LandingPricing scarcity={scarcity} onStart={onStart} />
+   411→   411→
+   412→   412→      {/* ── FAQ ── */}
+   413→   413→      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 pb-20">
+   414→   414→        <h2 className="font-display text-2xl sm:text-3xl font-bold text-center mb-8">Questions, answered honestly</h2>
+   415→   415→        {FAQS.map(([q, a]) => (
+   416→   416→          <div key={q} className="god-panel rounded-2xl p-5 mb-3">
+   417→   417→            <div className="font-semibold text-sm mb-1.5 flex items-start gap-2">
+   418→   418→              <ChevronRight className="h-4 w-4 text-[#f5c84c] mt-0.5 shrink-0" /> {q}
+   419→   419→            </div>
+   420→   420→            <p className="text-white/45 text-sm leading-relaxed pl-6">{a}</p>
+   421→   421→          </div>
+   422→   422→        ))}
+   423→   423→      </section>
+   424→   424→
+   425→   425→      {/* ── FINAL CTA ── */}
+   426→   426→      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-24">
+   427→   427→        <motion.div {...fadeUp()} className="god-panel god-panel-gold rounded-3xl p-10 sm:p-14 text-center relative overflow-hidden">
+   428→   428→          <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
+   429→   429→          <div className="absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-[#00e5ff]/10 blur-3xl pointer-events-none" />
+   430→   430→          <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+   431→   431→            Your body is unique.<br />Your plan should be <span className="god-text-gold">proven</span>.
+   432→   432→          </h2>
+   433→   433→          <p className="mt-5 text-white/50 text-sm sm:text-base max-w-xl mx-auto">
+   434→   434→            3 minutes of questions. About a minute of architecture. A week of meals from your own city —
+   435→   435→            verified by 27 gates and an AI auditor before you ever see them.
+   436→   436→          </p>
+   437→   437→          <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold mt-8">
+   438→   438→            Build My Audited Plan <ArrowRight className="ml-2 h-5 w-5" />
+   439→   439→          </Button>
+   440→   440→          {scarcity && (
+   441→   441→            <div className="mt-4 text-xs text-white/40">
+   442→   442→              {scarcity.spotsLeft} monthly founding seats · {scarcity.lifetimeSpotsLeft} lifetime seats remaining
+   443→   443→            </div>
+   444→   444→          )}
+   445→   445→          <p className="mt-3 text-[11px] text-white/30 max-w-md mx-auto">
+   446→   446→            When the founder window closes, the {MONTHLY.discountPct}% discount goes first and the price returns to {formatUsd(MONTHLY.list)}/mo.
+   447→   447→            Your assessment stays free either way — but your price will have changed.
+   448→   448→          </p>
+   449→   449→        </motion.div>
+   450→   450→      </section>
+   451→   451→
+   452→   452→      {/* ── FOOTER — compliance layer ── */}
+   453→   453→      <footer className="border-t border-white/5 py-12">
+   454→   454→        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+   455→   455→          <div className="flex items-center justify-center gap-2.5 mb-5">
+   456→   456→            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[#f5c84c] to-[#a8842a] flex items-center justify-center font-display font-black text-black text-sm">A</div>
+   457→   457→            <span className="font-display font-bold text-sm">AI Diet <span className="god-text-gold">Architect</span></span>
+   458→   458→          </div>
+   459→   459→          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/40 mb-6">
+   460→   460→            <a href="/privacy" className="hover:text-white transition-colors">Privacy Policy</a>
+   461→   461→            <a href="/terms" className="hover:text-white transition-colors">Terms of Service</a>
+   462→   462→            <a href="/disclaimer" className="hover:text-white transition-colors">Medical & AI Disclaimer</a>
+   463→   463→          </div>
+   464→   464→          <p className="text-[11px] text-white/30 leading-relaxed max-w-2xl mx-auto">
+   465→   465→            All meal plans are <b className="text-white/50">AI-generated</b> and verified for accuracy by our automated AI Audit Engine.
+   466→   466→            This product provides general nutrition information only and is <b className="text-white/50">not medical advice</b>, diagnosis
+   467→   467→            or treatment. Consult a qualified healthcare professional before changing your diet, especially if you are pregnant,
+   468→   468→            managing a medical condition or taking medication.
+   469→   469→          </p>
+   470→   470→          <div className="mt-5 text-xs text-white/25">AI Diet Architect © 2026 · Architected with WHO, NASM & ACSM standards</div>
+   471→   471→        </div>
+   472→   472→      </footer>
+   473→   473→    </div>
+   474→   474→  );
+   475→   475→}
+   476→   476→

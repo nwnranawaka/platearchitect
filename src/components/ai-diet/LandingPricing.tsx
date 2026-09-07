@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Check, Crown, Infinity as InfinityIcon, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import type { ScarcityInfo } from '@/lib/types';
 import { LIFETIME, MONTHLY, formatUsd, monthlyCostOverYears } from '@/lib/pricing';
+import { CINEMA } from '@/lib/cinema-images';
 
 interface Props {
   scarcity: ScarcityInfo | null;
@@ -98,6 +99,9 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
           viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, delay: 0.12 }}
           className="god-panel god-panel-gold rounded-3xl p-7 sm:p-8 relative overflow-hidden flex flex-col">
           <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
+          {/* black-gold founding card art rising from the base */}
+          <img src={CINEMA.founding} alt="" aria-hidden loading="lazy"
+            className="absolute inset-x-0 bottom-0 h-44 w-full object-cover opacity-[0.18] pointer-events-none [mask-image:linear-gradient(to_top,black,transparent)]" />
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#f5c84c]/10 blur-3xl pointer-events-none" />
 
           <div className="flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#f5c84c] uppercase">

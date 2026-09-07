@@ -90,6 +90,7 @@ export interface PlanResult {
   targets: MacroTargets;
   weatherNote?: string | null;
   insight?: string | null;
+  audit?: AuditReport | null;
 }
 
 export interface ScarcityInfo {
@@ -99,4 +100,29 @@ export interface ScarcityInfo {
   discountPct: number;
   founderPrice: number;
   listPrice: number;
+  lifetimeSpots: number;
+  lifetimeClaimed: number;
+  lifetimeSpotsLeft: number;
+  lifetimePrice: number;
+}
+
+/** AI Audit Engine report — attached to every plan before the client sees it. */
+export interface AuditReport {
+  passed: boolean;
+  score: number; // 0-100
+  checksTotal: number;
+  checksPassed: number;
+  deterministic: { passed: number; total: number; issues: AuditIssue[] };
+  aiAudit: 'passed' | 'issues_found' | 'skipped' | null;
+  aiIssues: AuditIssue[];
+  repairs: string[];
+  auditedAt: string;
+}
+
+export interface AuditIssue {
+  severity: 'critical' | 'major' | 'minor';
+  code: string;
+  day?: number;
+  message: string;
+  fix?: string;
 }

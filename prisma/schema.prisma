@@ -56,6 +56,7 @@ model MealPlan {
   engine      String   @default("database") // "ai" | "database"
   weatherNote String?
   planJson    String // full 7-day plan (JSON)
+  auditJson   String? // AI Audit Engine report (AuditReport JSON)
   createdAt   DateTime @default(now())
 }
 
@@ -84,11 +85,13 @@ model Recipe {
 
 // Scarcity engine — single row, server-authoritative counter
 model ScarcityState {
-  id         String   @id @default("singleton")
-  totalSpots Int      @default(500)
-  claimed    Int      @default(376)
-  campaignStart DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id              String   @id @default("singleton")
+  totalSpots      Int      @default(500)
+  claimed         Int      @default(376)
+  lifetimeSpots   Int      @default(100)
+  lifetimeClaimed Int      @default(91)
+  campaignStart   DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Payment {

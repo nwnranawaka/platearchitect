@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
-  BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge,
+  BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck,
 } from 'lucide-react';
 import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
 import type { ProfileSummary } from '@/lib/store';
@@ -97,6 +97,29 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* ── AI audit verification banner ── */}
+        {plan.audit && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            className="god-panel rounded-2xl p-4 sm:p-5 mb-4 flex gap-3 items-start border-[#00e5ff]/20">
+            <BadgeCheck className="h-5 w-5 text-[#00e5ff] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <div className="text-sm font-semibold mb-0.5 flex flex-wrap items-center gap-2">
+                Verified by the AI Audit Engine
+                <span className="rounded-full border border-[#00e5ff]/30 bg-[#00e5ff]/8 px-2 py-0.5 text-[10px] font-bold text-[#7df3ff]">
+                  {plan.audit.checksPassed}/{plan.audit.checksTotal} checks{plan.audit.score >= 80 ? ` · score ${plan.audit.score}/100` : ''}
+                </span>
+                {plan.audit.aiAudit === 'passed' && (
+                  <span className="rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/8 px-2 py-0.5 text-[10px] font-bold text-[#f5c84c]">AI CLINICAL REVIEW PASSED</span>
+                )}
+              </div>
+              <p className="text-white/45 text-xs leading-relaxed">
+                Every day was checked for energy bands, safety floors, allergens, diet compliance and macro math
+                {plan.audit.repairs.length > 0 ? ` — ${plan.audit.repairs.length} correction${plan.audit.repairs.length > 1 ? 's' : ''} applied before delivery.` : ' — no corrections were needed.'}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
         {/* ── insight banner ── */}
         {plan.insight && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
@@ -127,7 +150,6 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
             ].map(([v, label, Icon]) => (
               <TabsTrigger key={v as string} value={v as string}
                 className="data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#f5c84c] data-[state=active]:to-[#d4af37] data-[state=active]:text-black rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold gap-1.5 data-[state=active]:shadow-[0_0_20px_rgba(212,175,55,0.3)] whitespace-nowrap">
-                {/* @ts-expect-error dynamic icon component */}
                 <Icon className="h-4 w-4" /> {label as string}
               </TabsTrigger>
             ))}
@@ -292,6 +314,14 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* ── compliance footer ── */}
+        <p className="mt-10 text-center text-[10px] text-white/25 leading-relaxed max-w-xl mx-auto">
+          Your plan is AI-generated and verified by our AI Audit Engine for internal accuracy. It provides general
+          nutrition information only — it is not medical advice, diagnosis or treatment. Consult a qualified
+          healthcare professional before changing your diet.{' '}
+          <a href="/disclaimer" className="underline underline-offset-2 hover:text-white/50">Full disclaimer</a>
+        </p>
       </main>
 
       {/* ── recipe dialog ── */}

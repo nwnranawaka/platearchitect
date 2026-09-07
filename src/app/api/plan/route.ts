@@ -33,13 +33,14 @@ export async function GET(req: NextRequest) {
     isPaid: p.isPaid,
   };
 
-  // Paywall teaser: day 1, first 3 meals only
+  // Paywall teaser: day 1, first 3 meals only + audit badge data
   const blurredPreview = plan
     ? {
         engine: plan.engine,
         insight: plan.insight,
         weatherNote: plan.weatherNote,
         targets: plan.targets,
+        audit: plan.audit ?? null,
         sampleMeals: plan.days[0]?.meals.slice(0, 3).map((m) => ({
           slot: m.slot, name: m.name, emoji: m.emoji, calories: m.calories, protein: m.protein,
         })) ?? [],

@@ -184,6 +184,7 @@ export function buildDayUserPrompt(
   t: MacroTargets,
   weather: WeatherSnapshot | null,
   dayNumber: number,
+  corrections?: string[],
 ): string {
   const c = findCountry(a.country);
   const lines: string[] = [
@@ -209,6 +210,11 @@ export function buildDayUserPrompt(
     `- Protein: ${t.protein} g | Carbs: ${t.carbs} g | Fat: ${t.fat} g`,
     `- Hydration note: ~${t.water} L water/day`,
     '',
+    ...(corrections && corrections.length ? [
+      'MANDATORY AUDIT CORRECTIONS — the quality auditor rejected the previous draft of this day. Fix ALL of the following in the regenerated day:',
+      ...corrections.map((c, i) => `${i + 1}. ${c}`),
+      '',
+    ] : []),
     `Generate DAY ${dayNumber} JSON now. JSON only.`,
   ];
   return lines.filter(Boolean).join('\n');
@@ -227,7 +233,7 @@ export async function generateDayWithAI(
   targets: MacroTargets,
   weather: WeatherSnapshot | null,
   dayNumber: number,
-  opts?: { attemptTimeoutMs?: number; deadline?: number },
+  opts?: { attemptTimeoutMs?: number; deadline?: number; corrections?: string[] },
 ): Promise<{ meals: RawMeal[]; insight?: string } | null> {
   const attemptTimeoutMs = opts?.attemptTimeoutMs ?? 30_000;
   const deadline = opts?.deadline ?? Date.now() + 60_000;
@@ -240,7 +246,7 @@ export async function generateDayWithAI(
       const completionPromise = zai.chat.completions.create({
         messages: [
           { role: 'system', content: DAY_SYSTEM_PROMPT },
-          { role: 'user', content: buildDayUserPrompt(answers, targets, weather, dayNumber) },
+          { role: 'user', content: buildDayUserPrompt(answers, targets, weather, dayNumber, opts?.corrections) },
         ],
         thinking: { type: 'disabled' },
         temperature: 0.8,

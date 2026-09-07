@@ -164,7 +164,7 @@ export default function Home() {
     let cancelled = false;
     const t0 = Date.now();
     (async () => {
-      while (!cancelled && Date.now() - t0 < 75_000) {
+      while (!cancelled && Date.now() - t0 < 150_000) {
         await new Promise((r) => setTimeout(r, 3_000));
         try {
           const r = await fetch(`/api/plan?profileId=${pid}`);

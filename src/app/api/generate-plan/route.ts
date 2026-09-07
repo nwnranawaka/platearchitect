@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { generatePlanWithAIParallel, normalizeDay } from '@/lib/ai-engine';
+import { generatePlanWithAIParallel, generateDayWithAI, normalizeDay } from '@/lib/ai-engine';
 import { buildPlanFromDatabase } from '@/lib/plan-builder';
-import type { OnboardingAnswers, PlanResult, WeatherSnapshot, DayPlan } from '@/lib/types';
+import { runDeterministicAudit, autoRepairDays, auditAndRepairPlan, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
+import type { AuditReport, OnboardingAnswers, PlanResult, WeatherSnapshot, DayPlan } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -52,6 +53,27 @@ function rehydrateAnswers(p: {
   };
 }
 
+/** Deterministic-only audit for the instant DB baseline (no AI, <10ms). */
+function auditBaseline(plan: PlanResult, answers: OnboardingAnswers, targets: { calories: number; protein: number; carbs: number; fat: number; water: number }): AuditReport {
+  const repairs = autoRepairDays(plan.days, answers, targets);
+  const det = runDeterministicAudit(plan.days, answers, targets);
+  const checksPassed = AUDIT_CHECK_NAMES.length - det.results.filter((r) => !r).length;
+  const crit = det.issues.filter((i) => i.severity === 'critical').length;
+  const major = det.issues.filter((i) => i.severity === 'major').length;
+  const minor = det.issues.length - crit - major;
+  return {
+    passed: crit === 0 && major === 0,
+    score: Math.max(35, Math.min(100, 100 - crit * 12 - major * 6 - minor * 2)),
+    checksTotal: AUDIT_CHECK_NAMES.length,
+    checksPassed,
+    deterministic: { passed: checksPassed, total: AUDIT_CHECK_NAMES.length, issues: det.issues },
+    aiAudit: null,
+    aiIssues: [],
+    repairs,
+    auditedAt: new Date().toISOString(),
+  };
+}
+
 async function upgradeWithAI(
   profileId: string,
   answers: OnboardingAnswers,
@@ -70,17 +92,34 @@ async function upgradeWithAI(
           const raw = res.dayMeals[i];
           return raw && raw.length >= 3 ? normalizeDay(raw, i + 1, d.label) : d;
         });
+
+        // ── AUDIT PIPELINE: nothing unverified ever reaches the client ──
+        const { days: auditedDays, audit } = await auditAndRepairPlan(days, answers, targets, {
+          correctDay: async (dayN, corrections) => {
+            const r = await generateDayWithAI(answers, targets, weather, dayN, {
+              corrections,
+              attemptTimeoutMs: 20_000,
+              deadline: Date.now() + 45_000,
+            });
+            return r ? normalizeDay(r.meals, dayN, baseline.days[dayN - 1]?.label) : null;
+          },
+          fallbackDay: (dayN) => baseline.days[dayN - 1] ?? null,
+          budgetMs: 80_000,
+        });
+        console.log(`[generate-plan] audit done for ${profileId}: score ${audit.score}, ${audit.checksPassed}/${audit.checksTotal} checks, repairs=${audit.repairs.length}`);
+
         const aiPlan: PlanResult = {
           engine: 'ai',
-          days,
+          days: auditedDays,
           targets,
           weatherNote: baseline.weatherNote,
           insight: res.insights[0] ?? baseline.insight,
+          audit,
         };
         await db.mealPlan.upsert({
           where: { profileId },
-          update: { planJson: JSON.stringify(aiPlan), engine: 'ai' },
-          create: { profileId, planJson: JSON.stringify(aiPlan), engine: 'ai' },
+          update: { planJson: JSON.stringify(aiPlan), engine: 'ai', auditJson: JSON.stringify(audit) },
+          create: { profileId, planJson: JSON.stringify(aiPlan), engine: 'ai', auditJson: JSON.stringify(audit) },
         });
         console.log(`[generate-plan] plan upgraded to engine=ai for ${profileId}`);
       } else {
@@ -122,12 +161,13 @@ export async function POST(req: NextRequest) {
     }
 
     // 2) Fast deterministic baseline (usually < 2s) — the user sees a full
-    //    plan even if the AI never finishes.
+    //    plan even if the AI never finishes. Baseline is audited too.
     const baseline = await buildPlanFromDatabase(answers, targets, weather);
+    baseline.audit = auditBaseline(baseline, answers, targets);
     await db.mealPlan.upsert({
       where: { profileId },
-      update: { planJson: JSON.stringify(baseline), engine: 'database' },
-      create: { profileId, planJson: JSON.stringify(baseline), engine: 'database' },
+      update: { planJson: JSON.stringify(baseline), engine: 'database', auditJson: JSON.stringify(baseline.audit) },
+      create: { profileId, planJson: JSON.stringify(baseline), engine: 'database', auditJson: JSON.stringify(baseline.audit) },
     });
 
     // 3) Fire-and-forget AI upgrade — never blocks the response

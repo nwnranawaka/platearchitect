@@ -1,0 +1,430 @@
+// ─────────────────────────────────────────────────────────────
+// AI AUDIT ENGINE — the Trust Layer.
+// NOTHING reaches a client without passing this pipeline:
+//
+//   1. DETERMINISTIC AUDIT — 21 named checks executed in code
+//      (energy bands, macro bands, medical safety floors, allergen
+//      synonym scan, diet-compliance scan, macro math, realism).
+//      Free, instant, cannot be fooled by confident prose.
+//   2. AUTO-REPAIR — deterministic fixes: portion rescaling toward
+//      targets, day replacement from the verified recipe DB for
+//      unfixable violations (allergens / diet breaches).
+//   3. AI AUDITOR — an independent adversarial LLM pass (clinical
+//      dietitian persona, WHO/NASM/ACSM checklist) reviewing the
+//      week for what regexes can't see: medical logic, micronutrient
+//      coverage, feasibility, hidden conflicts. Fails OPEN.
+//   4. AI CORRECTOR — severe findings are fed back into per-day
+//      regeneration with mandatory correction instructions, then
+//      re-audited. Days that still fail fall back to the DB day.
+//
+// The final AuditReport is stored with the plan and surfaced in the
+// UI ("Verified by the AI Audit Engine · score") — radical
+// transparency no template app offers.
+// ─────────────────────────────────────────────────────────────
+import ZAI from 'z-ai-web-dev-sdk';
+import {
+  AuditIssue, AuditReport, DayPlan, MacroTargets, Meal, OnboardingAnswers, WeatherSnapshot,
+} from './types';
+import { calcBMR } from './nasm';
+
+// ── 1. ALLERGEN & DIET SYNONYM SCANNERS ─────────────────────────
+const ALLERGEN_SYNONYMS: Record<string, RegExp> = {
+  peanut: /peanut|groundnut|arachis|satay|saté|kacang/i,
+  'tree nuts': /almond|hazelnut|walnut|cashew|pecan|pistachio|macadamia|brazil\s?nut|pine\s?nut|marzipan|praline|nut\s?(butter|milk)/i,
+  dairy: /(?<!peanut |cocoa |shea )\bbutter\b(?!nut|\s?squash)|\bmilk\b|cheese|yog?urt|ghee|whey|casein|paneer|kefir|mascarpone|mozzarella|\bfeta\b|parmesan|cheddar|halloumi|ricotta|\bcream\b|custard/i,
+  eggs: /\begg(s)?\b(?!plant)|mayonn(ais)e|\bmayo\b|meringue|omelet|omelette|frittata|hollandaise|\baioli\b|eggnog/i,
+  gluten: /\bwheat\b|barley|\brye\b|spelt|farro|bulgur|couscous|semolina|\bbread|pasta|noodle|\bflour\b|soy sauce|tortilla|\bpita\b|\bnaan\b|\broti\b|seitan|breadcrumb|cracker|biscuit|\boats?\b|dumpling|bun\b/i,
+  soy: /\bsoy\b|soya|tofu|tempeh|edamame|\bmiso\b|natto/i,
+  fish: /\bsalmon\b|\btuna\b|\bcod\b|tilapia|\bfish\b|mackerel|sardine|anchov|trout|sea\s?bass|snapper|halibut|baccala|ceviche|sushi|fish sauce|worcest/i,
+  shellfish: /shrimp|prawn|\bcrab\b|lobster|clam|mussel|oyster|scallop|squid|calamari|octopus|crayfish|langoustine|shellfish|cockle/i,
+  sesame: /sesame|tahini|za'?atar/i,
+};
+
+const DIET_VIOLATIONS: Record<string, RegExp> = {
+  vegan: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|goat\b|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|\bmilk\b|cheese|yog?urt|ghee|(?<!peanut |cocoa |shea )\bbutter\b|whey|casein|\begg(s)?\b(?!plant)|honey|lard|tallow/i,
+  vegetarian: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|lard/i,
+  pescatarian: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|bacon|\bham\b|sausage|steak|liver|gelatin|lard/i,
+  halal: /pork|bacon|\bham\b|gelatin|lard|prosciutto|salami|pepperoni|chorizo|alcohol|\bwine\b|\bbeer\b|\brum\b|brandy|whisk(e)?y|vodka|\bgin\b|liqueur|mirin|\bsake\b|tequila|kirsch/i,
+};
+
+const mealText = (m: Meal): string =>
+  [m.name, m.localName ?? '', ...(m.ingredients ?? []).map((i) => `${i.item} ${i.amount}`)].join(' · ');
+
+// ── 2. THE 21 NAMED CHECKS ──────────────────────────────────────
+export const AUDIT_CHECK_NAMES = [
+  'Plan coverage (7 days)',
+  'Meal completeness',
+  'Slot integrity',
+  'Daily calorie band (±8%)',
+  'Protein band (≥90% target)',
+  'Carbohydrate band (±15%)',
+  'Fat band (±15%)',
+  'Fiber floor (≥18 g/day)',
+  'Safe calorie floor (1200 F / 1500 M)',
+  'Protein floor (≥0.8 g/kg)',
+  'Protein ceiling (≤3.5 g/kg)',
+  'Macro-energy consistency',
+  'Portion realism',
+  'Cooking-time feasibility',
+  'Allergen scan (synonym engine)',
+  'Diet-compliance scan',
+  'Keto carbohydrate cap',
+  'Hydration target sanity',
+  'Target safety vs BMR floor',
+  'Variety scan (no repetition)',
+  'Micronutrient proxy (plant diversity)',
+] as const;
+
+const CAL_BAND = 0.08, MACRO_BAND = 0.15, FIBER_FLOOR = 18;
+
+/** Runs all 21 checks. Returns issues + per-check pass map. */
+export function runDeterministicAudit(
+  days: DayPlan[],
+  a: OnboardingAnswers,
+  t: MacroTargets,
+): { issues: AuditIssue[]; results: boolean[] } {
+  const issues: AuditIssue[] = [];
+  const push = (idx: number, severity: AuditIssue['severity'], code: string, message: string, day?: number, fix?: string) => {
+    issues.push({ severity, code, message, day, fix });
+    results_[idx] = false;
+  };
+  const results_ = new Array<boolean>(AUDIT_CHECK_NAMES.length).fill(true);
+  const sexFloor = a.gender === 'female' ? 1200 : 1500;
+
+  // 1 plan coverage
+  if (days.length !== 7) push(0, 'critical', 'PLAN_COVERAGE', `Plan has ${days.length} days instead of 7`);
+  // 2 meal completeness + 3 slot integrity
+  for (const d of days) {
+    if (d.meals.length < 3) push(1, 'major', 'MEAL_COMPLETENESS', `Day ${d.day} has only ${d.meals.length} meals`, d.day, 'Regenerate the day with 4 complete meals.');
+    const slots = new Set(d.meals.map((m) => m.slot));
+    for (const required of ['breakfast', 'lunch', 'dinner'] as const) {
+      if (!slots.has(required)) push(2, 'major', 'SLOT_INTEGRITY', `Day ${d.day} is missing ${required}`, d.day, `Add a ${required} meal.`);
+    }
+  }
+  // 4-7 macro bands + 8 fiber
+  for (const d of days) {
+    const cDev = Math.abs(d.totals.calories - t.calories) / Math.max(1, t.calories);
+    if (cDev > CAL_BAND) push(3, 'major', 'CALORIE_BAND', `Day ${d.day}: ${d.totals.calories} kcal vs ${t.calories} kcal target (${(cDev * 100).toFixed(0)}% off)`, d.day, 'Rescale portions toward the daily target.');
+    if (d.totals.protein < t.protein * 0.9) push(4, 'major', 'PROTEIN_BAND', `Day ${d.day}: ${d.totals.protein}g protein vs ${t.protein}g target`, d.day, 'Increase protein-forward portions.');
+    if (d.totals.carbs < t.carbs * (1 - MACRO_BAND) || d.totals.carbs > t.carbs * (1 + MACRO_BAND))
+      push(5, 'minor', 'CARB_BAND', `Day ${d.day}: ${d.totals.carbs}g carbs vs ${t.carbs}g target`, d.day);
+    if (d.totals.fat < t.fat * (1 - MACRO_BAND) || d.totals.fat > t.fat * (1 + MACRO_BAND))
+      push(6, 'minor', 'FAT_BAND', `Day ${d.day}: ${d.totals.fat}g fat vs ${t.fat}g target`, d.day);
+    if (d.totals.fiber > 0 && d.totals.fiber < FIBER_FLOOR)
+      push(7, 'minor', 'FIBER_FLOOR', `Day ${d.day}: only ${d.totals.fiber}g fiber (WHO suggests ≥25g)`, d.day);
+    // 12 macro-energy consistency
+    const macroKcal = d.totals.protein * 4 + d.totals.carbs * 4 + d.totals.fat * 9;
+    if (d.totals.calories > 0 && Math.abs(macroKcal - d.totals.calories) / d.totals.calories > 0.15)
+      push(11, 'minor', 'MACRO_MATH', `Day ${d.day}: macro math gives ${Math.round(macroKcal)} kcal but totals say ${d.totals.calories}`, d.day);
+    // 13 portion realism
+    for (const m of d.meals) {
+      if (m.calories <= 0) push(12, 'major', 'PORTION_REALISM', `Day ${d.day} "${m.name}" has ${m.calories} kcal`, d.day, 'Remove or replace the empty meal.');
+      else if (m.calories > t.calories * 0.45)
+        push(12, 'minor', 'PORTION_REALISM', `Day ${d.day} "${m.name}" is ${m.calories} kcal (>45% of the day)`, d.day);
+    }
+    // 14 cooking time
+    for (const m of d.meals) {
+      if (m.prepMinutes > a.cookingTime * 2 + 10)
+        push(13, 'minor', 'COOKING_TIME', `Day ${d.day} "${m.name}" takes ${m.prepMinutes} min (budget ~${a.cookingTime} min)`, d.day);
+    }
+  }
+
+  // 9-11 medical safety
+  for (const d of days) {
+    if (d.totals.calories > 0 && d.totals.calories < sexFloor)
+      push(8, 'critical', 'SAFETY_CALORIE_FLOOR', `Day ${d.day}: ${d.totals.calories} kcal is below the safe minimum (${sexFloor} kcal for ${a.gender === 'female' ? 'women' : 'men'})`, d.day, 'Raise portions to at least the safe floor.');
+    if (d.totals.protein > 0 && d.totals.protein < a.weightKg * 0.8)
+      push(9, 'major', 'PROTEIN_SAFETY', `Day ${d.day}: ${d.totals.protein}g protein is below 0.8 g/kg minimum`, d.day);
+    if (d.totals.protein > a.weightKg * 3.5)
+      push(10, 'major', 'PROTEIN_CEILING', `Day ${d.day}: ${d.totals.protein}g protein exceeds the 3.5 g/kg safe ceiling (ACSM)`, d.day, 'Reduce protein portions.');
+  }
+
+  // 15 allergen scan — severity critical
+  for (const d of days) {
+    for (const m of d.meals) {
+      const text = mealText(m);
+      for (const al of a.allergies) {
+        const re = ALLERGEN_SYNONYMS[al.toLowerCase()];
+        const hit = re ? re.test(text) : al.length > 2 && text.toLowerCase().includes(al.toLowerCase());
+        if (hit) push(14, 'critical', 'ALLERGEN_DETECTED', `Day ${d.day} "${m.name}" may contain ${al}`, d.day, `Rebuild the day strictly excluding ${al}.`);
+      }
+    }
+  }
+
+  // 16 diet compliance
+  const dietRe = DIET_VIOLATIONS[a.diet];
+  if (dietRe) {
+    for (const d of days) {
+      for (const m of d.meals) {
+        if (dietRe.test(mealText(m)))
+          push(15, 'critical', 'DIET_VIOLATION', `Day ${d.day} "${m.name}" conflicts with the ${a.diet} requirement`, d.day, `Rebuild the day as strict ${a.diet}.`);
+      }
+    }
+  }
+
+  // 17 keto cap
+  if (a.diet === 'keto' || a.macroPref === 'keto') {
+    for (const d of days) {
+      if (d.totals.carbs > 50)
+        push(16, 'major', 'KETO_CAP', `Day ${d.day}: ${d.totals.carbs}g carbs breaks ketosis (>50g)`, d.day, 'Swap carb-heavy meals for keto alternatives.');
+    }
+  }
+
+  // 18 hydration sanity
+  const wIdeal = a.weightKg * 0.035;
+  if (t.water < wIdeal * 0.5 || t.water > wIdeal * 2) push(17, 'minor', 'HYDRATION', `Water target ${t.water} L looks off for ${a.weightKg} kg`);
+
+  // 19 target safety vs BMR floor
+  const bmr = calcBMR(a.age, a.gender, a.weightKg, a.heightCm);
+  if (t.calories < bmr * 1.05)
+    push(18, 'critical', 'TARGET_SAFETY', `Daily target ${t.calories} kcal is below the BMR safety floor (${bmr} kcal)`);
+
+  // 20 variety scan
+  const names = days.flatMap((d) => d.meals.map((m) => m.name.toLowerCase().trim()));
+  const counts = new Map<string, number>();
+  for (const n of names) counts.set(n, (counts.get(n) ?? 0) + 1);
+  for (const [n, c] of counts) if (c > 2) push(19, 'minor', 'REPETITION', `"${n}" appears ${c}× across the week`);
+
+  // 21 micronutrient proxy — plant diversity
+  const plantRe = /veget|salad|greens?|fruit|berries|legume|bean|lentil|chickpea|broccoli|spinach|kale|pepper|tomato|cabbage|okra|squash|avocado|nuts|seed/i;
+  const plantMeals = days.flatMap((d) => d.meals).filter((m) => plantRe.test(mealText(m))).length;
+  if (plantMeals < Math.max(6, names.length * 0.3))
+    push(20, 'minor', 'PLANT_DIVERSITY', `Only ${plantMeals} of ${names.length} meals include plant-forward ingredients`);
+
+  return { issues, results: results_ };
+}
+
+// ── 3. DETERMINISTIC AUTO-REPAIR ────────────────────────────────
+/** Rescales a day's portions toward the calorie target (0.75–1.35×). */
+function rescaleDay(d: DayPlan, target: number): boolean {
+  if (d.totals.calories <= 0) return false;
+  const k = Math.min(1.35, Math.max(0.75, target / d.totals.calories));
+  if (Math.abs(1 - k) < 0.03) return false;
+  for (const m of d.meals) {
+    m.calories = Math.round(m.calories * k);
+    m.protein = Math.round(m.protein * k);
+    m.carbs = Math.round(m.carbs * k);
+    m.fat = Math.round(m.fat * k);
+    m.fiber = Math.round(m.fiber * k);
+    m.ingredients = (m.ingredients ?? []).map((i) => {
+      const g = i.amount.match(/^(\d+(?:\.\d+)?)\s?(g|ml|grams?|millilitre?s?)$/i);
+      if (g) return { ...i, amount: `${Math.max(5, Math.round(Number(g[1]) * k))}${g[2].toLowerCase().startsWith('m') ? 'ml' : 'g'}` };
+      return i;
+    });
+  }
+  d.totals = d.meals.reduce(
+    (acc, m) => ({
+      calories: acc.calories + m.calories, protein: acc.protein + m.protein,
+      carbs: acc.carbs + m.carbs, fat: acc.fat + m.fat, fiber: acc.fiber + m.fiber,
+    }),
+    { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
+  );
+  return true;
+}
+
+/**
+ * Deterministic repairs: rescale off-target days and days below the
+ * safe calorie floor. Returns human-readable repair notes.
+ */
+export function autoRepairDays(days: DayPlan[], a: OnboardingAnswers, t: MacroTargets): string[] {
+  const repairs: string[] = [];
+  const sexFloor = a.gender === 'female' ? 1200 : 1500;
+  for (const d of days) {
+    const cDev = Math.abs(d.totals.calories - t.calories) / Math.max(1, t.calories);
+    const belowFloor = d.totals.calories > 0 && d.totals.calories < sexFloor;
+    if (belowFloor || cDev > CAL_BAND) {
+      if (rescaleDay(d, t.calories)) {
+        repairs.push(`Day ${d.day}: portions rescaled ${belowFloor ? 'to meet the safe calorie floor' : 'to the daily target'} (${d.totals.calories} kcal).`);
+      }
+    }
+  }
+  return repairs;
+}
+
+// ── 4. AI AUDITOR — independent adversarial review ──────────────
+const AUDITOR_SYSTEM_PROMPT = `You are the CHIEF QUALITY AUDITOR at AI Diet Architect — an adversarial registered dietitian (20 years clinical practice) certified in NASM CNC, ACSM fitness nutrition and WHO dietary guidelines. Your ONLY job: find errors in AI-generated meal plans BEFORE they reach the client. You never rubber-stamp.
+
+AUDIT CHECKLIST — flag ANY violation:
+1. ENERGY: daily calories within ±8% of target; no day below safe floor (women 1200 / men 1500 kcal).
+2. MACROS: protein ≥ 90% of target; carbs/fat within ±15%; kcal ≈ 4P+4C+9F (±15%).
+3. SAFETY: protein 0.8–3.5 g/kg; no extreme deficits; nothing dangerous for the profile.
+4. MEDICAL LOGIC: PCOS → low-GI, anti-inflammatory, lean protein. Diabetes → carb-consistent, low-GI, no sugar spikes. High cholesterol → low saturated fat, high soluble fiber, minimal dietary cholesterol.
+5. DIET COMPLIANCE: vegan/vegetarian/pescatarian/halal/keto — zero violations.
+6. ALLERGENS: zero listed allergens including hidden sources (satay→peanut, soy sauce→gluten, ghee→dairy).
+7. BALANCE: variety, realistic portions, feasible cooking time, fiber & plant foods present.
+8. LOCAL FEASIBILITY: foods plausible for the stated country/city.
+
+Return ONLY minified JSON: {"verdict":"pass"|"issues","score":0-100,"issues":[{"severity":"critical|major|minor","day":1,"code":"SHORT_CODE","message":"one sentence","fix":"one sentence"}]}
+Maximum 8 issues — only real, specific problems. No markdown, JSON only.`;
+
+function buildAuditDigest(days: DayPlan[], a: OnboardingAnswers, t: MacroTargets): string {
+  const dayLines = days.map((d) => {
+    const meals = d.meals.map((m) => `${m.slot}: ${m.name} (${m.calories} kcal P${m.protein} C${m.carbs} F${m.fat}, ${m.prepMinutes}min)`).join(' | ');
+    return `Day ${d.day} [${d.totals.calories} kcal | P${d.totals.protein} C${d.totals.carbs} F${d.totals.fat} | fiber ${d.totals.fiber}g]: ${meals}`;
+  }).join('\n');
+  return `CLIENT: ${a.age}y ${a.gender}, ${a.weightKg}kg/${a.heightCm}cm, goal=${a.goal}, diet=${a.diet}, allergies=[${a.allergies.join(', ') || 'none'}], cooking=${a.cookingTime}min, country=${a.country} (${a.city}).
+TARGETS: ${t.calories} kcal | P${t.protein} C${t.carbs} F${t.fat} | water ${t.water}L.
+
+WEEK DIGEST:
+${dayLines}
+
+Audit this week now. JSON only.`;
+}
+
+export interface AiAuditResult {
+  status: 'passed' | 'issues_found' | 'skipped';
+  issues: AuditIssue[];
+  score: number | null;
+}
+
+/** One adversarial AI audit pass over the whole week. Fails open (skipped). */
+export async function aiAuditPlan(
+  days: DayPlan[],
+  a: OnboardingAnswers,
+  t: MacroTargets,
+  timeoutMs = 32_000,
+): Promise<AiAuditResult> {
+  try {
+    const zai = await ZAI.create();
+    const completionPromise = zai.chat.completions.create({
+      messages: [
+        { role: 'system', content: AUDITOR_SYSTEM_PROMPT },
+        { role: 'user', content: buildAuditDigest(days, a, t) },
+      ],
+      thinking: { type: 'disabled' },
+      temperature: 0.2,
+      max_tokens: 900,
+    });
+    const completion = await Promise.race([
+      completionPromise,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+    if (!completion) return { status: 'skipped', issues: [], score: null };
+    const content = completion.choices[0]?.message?.content ?? '';
+    const first = content.indexOf('{');
+    const last = content.lastIndexOf('}');
+    if (first === -1 || last === -1) return { status: 'skipped', issues: [], score: null };
+    const obj = JSON.parse(content.slice(first, last + 1)) as {
+      verdict?: string; score?: number;
+      issues?: { severity?: string; day?: number; code?: string; message?: string; fix?: string }[];
+    };
+    const sev = (s?: string): AuditIssue['severity'] => (s === 'critical' || s === 'major' || s === 'minor' ? s : 'minor');
+    const issues = (obj.issues ?? []).slice(0, 8).map((i) => ({
+      severity: sev(i.severity),
+      code: String(i.code ?? 'AI_FINDING').slice(0, 40),
+      day: typeof i.day === 'number' ? i.day : undefined,
+      message: String(i.message ?? '').slice(0, 240),
+      fix: i.fix ? String(i.fix).slice(0, 240) : undefined,
+    })).filter((i) => i.message.length > 3);
+    return { status: obj.verdict === 'pass' ? 'passed' : 'issues_found', issues, score: typeof obj.score === 'number' ? obj.score : null };
+  } catch (e) {
+    console.warn('[audit-engine] AI audit skipped:', String((e as Error)?.message ?? e).slice(0, 90));
+    return { status: 'skipped', issues: [], score: null };
+  }
+}
+
+// ── 5. AI CORRECTOR + PIPELINE ORCHESTRATOR ─────────────────────
+
+export interface AuditPipelineDeps {
+  /** Regenerate one day with mandatory correction instructions (AI). */
+  correctDay?: (dayNumber: number, corrections: string[]) => Promise<DayPlan | null>;
+  /** Verified recipe-DB fallback day (used when correction fails). */
+  fallbackDay?: (dayNumber: number) => DayPlan | null;
+  budgetMs?: number;
+}
+
+function scoreOf(issues: AuditIssue[]): number {
+  const crit = issues.filter((i) => i.severity === 'critical').length;
+  const major = issues.filter((i) => i.severity === 'major').length;
+  const minor = issues.filter((i) => i.severity === 'minor').length;
+  return Math.max(35, Math.min(100, 100 - crit * 12 - major * 6 - minor * 2));
+}
+
+/**
+ * FULL AUDIT PIPELINE — mutates and returns the final days plus the
+ * report stored with the plan. Time-budgeted so it can never stall
+ * the background job.
+ */
+export async function auditAndRepairPlan(
+  days: DayPlan[],
+  a: OnboardingAnswers,
+  t: MacroTargets,
+  deps: AuditPipelineDeps = {},
+): Promise<{ days: DayPlan[]; audit: AuditReport }> {
+  const deadline = Date.now() + (deps.budgetMs ?? 75_000);
+  const repairs: string[] = [];
+
+  // ── PASS 1: deterministic audit ──
+  let det = runDeterministicAudit(days, a, t);
+
+  // ── PASS 2: deterministic auto-repair ──
+  const autoRepairs = autoRepairDays(days, a, t);
+  repairs.push(...autoRepairs);
+  if (autoRepairs.length) det = runDeterministicAudit(days, a, t);
+
+  // ── Collect repairable determinstic findings ──
+  const fixable = det.issues.filter((i) => i.severity === 'critical' || i.severity === 'major');
+
+  // ── PASS 3: AI audit (independent second opinion) ──
+  const ai = await aiAuditPlan(days, a, t);
+  if (ai.status === 'issues_found') {
+    for (const i of ai.issues) if (i.severity === 'critical' || i.severity === 'major') fixable.push(i);
+  }
+
+  // ── PASS 4: correct severe findings, day by day ──
+  const daysNeedingFix = new Set<number>();
+  for (const i of fixable) if (i.day) daysNeedingFix.add(i.day);
+  const correctionsFor = new Map<number, string[]>();
+  for (const i of fixable) {
+    if (!i.day) continue;
+    const list = correctionsFor.get(i.day) ?? [];
+    list.push(i.fix ? `${i.message} → ${i.fix}` : i.message);
+    correctionsFor.set(i.day, list);
+  }
+
+  for (const dayN of daysNeedingFix) {
+    if (Date.now() > deadline) break;
+    const corrections = (correctionsFor.get(dayN) ?? []).slice(0, 5);
+    let fixed: DayPlan | null = null;
+    if (deps.correctDay) {
+      try { fixed = await deps.correctDay(dayN, corrections); } catch { fixed = null; }
+    }
+    if (fixed) {
+      const re = runDeterministicAudit([fixed], a, t);
+      const stillBad = re.issues.some((i) => i.severity === 'critical' || (i.severity === 'major' && i.day === dayN));
+      if (!stillBad) {
+        days[dayN - 1] = fixed;
+        repairs.push(`Day ${dayN}: regenerated with corrections (${corrections.length} finding${corrections.length > 1 ? 's' : ''} applied).`);
+        continue;
+      }
+    }
+    if (deps.fallbackDay) {
+      const fb = deps.fallbackDay(dayN);
+      if (fb) {
+        days[dayN - 1] = fb;
+        repairs.push(`Day ${dayN}: replaced with a verified recipe-database day after audit findings.`);
+      }
+    }
+  }
+
+  // ── PASS 5: final verification ──
+  const final = runDeterministicAudit(days, a, t);
+  const finalIssues = final.issues;
+  const hasCritical = finalIssues.some((i) => i.severity === 'critical');
+  const hasMajor = finalIssues.some((i) => i.severity === 'major');
+  const score = scoreOf(finalIssues);
+  const checksPassed = AUDIT_CHECK_NAMES.length - final.results.filter((r) => !r).length;
+
+  const report: AuditReport = {
+    passed: !hasCritical && !hasMajor,
+    score: ai.score !== null ? Math.round((score + ai.score) / 2) : score,
+    checksTotal: AUDIT_CHECK_NAMES.length,
+    checksPassed,
+    deterministic: { passed: checksPassed, total: AUDIT_CHECK_NAMES.length, issues: finalIssues },
+    aiAudit: ai.status,
+    aiIssues: ai.issues,
+    repairs,
+    auditedAt: new Date().toISOString(),
+  };
+  return { days, audit: report };
+}

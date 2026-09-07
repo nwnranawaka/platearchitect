@@ -69,6 +69,8 @@ function scoreRecipe(r: R, a: OnboardingAnswers, weather: WeatherSnapshot | null
   if (a.goal === 'muscle_gain' && r.tagsParsed.includes('high_protein')) s += 2;
   if ((a.cyclePhase === 'menstrual' || a.stressLevel === 'high') && r.tagsParsed.includes('iron_rich')) s += 2;
   if (a.stressLevel === 'high' && r.tagsParsed.includes('probiotic')) s += 1;
+  // protein density (g per 100 kcal) — keeps plans inside the audited protein band
+  s += Math.min(5, (r.protein / Math.max(80, r.calories)) * 10) * (a.goal === 'fat_loss' || a.goal === 'muscle_gain' ? 1.4 : 1);
   return s;
 }
 
@@ -100,43 +102,90 @@ export async function buildPlanFromDatabase(
 
   const scale = (m: number, k: number) => Math.max(5, Math.round(m * k));
 
+  const buildMeal = (r: R, si: number, i: number, dayIdx: number) => {
+    const slotBudget = [0.25, 0.30, 0.30, 0.15][si] * targets.calories;
+    const k = Math.min(1.4, Math.max(0.6, slotBudget / Math.max(120, r.calories)));
+    return {
+      id: `d${dayIdx + 1}-${slotOrderFor(si)}`,
+      slot: slotOrderFor(si),
+      name: r.name,
+      localName: r.localName,
+      emoji: r.emoji,
+      cuisine: r.cuisine,
+      country: r.country,
+      calories: scale(r.calories, k),
+      protein: scale(r.protein, k),
+      carbs: scale(r.carbs, k),
+      fat: scale(r.fat, k),
+      fiber: scale(r.fiber, k),
+      prepMinutes: r.prepMinutes,
+      ingredients: r.ingredientsParsed,
+      instructions: r.instructionsParsed,
+      tags: r.tagsParsed,
+      tempFit: r.tempFit,
+      why: r.tempFit === 'cooling' && weather?.band === 'hot'
+        ? `Cooling pick for today's heat — hydrating and light on digestion (${r.country.toLowerCase()} classic).`
+        : r.tempFit === 'warming' && (weather?.band === 'cold' || weather?.band === 'freezing')
+          ? `Warming pick for cold weather — hearty ${r.country.toLowerCase()} comfort.`
+          : `${r.country} favorite matched to your ${answers.goal.replace('_', ' ')} target and local pantry.`,
+    };
+  };
+  function slotOrderFor(si: number) { return SLOT_ORDER[si]; }
+
   const days = Array.from({ length: 7 }, (_, i) => {
-    // rotate offset so each day differs
-    const dayMeals = SLOT_ORDER.map((slot, si) => {
+    // rotate through ALL candidates so the week maximizes variety
+    const picks: (R | null)[] = SLOT_ORDER.map((slot, si) => {
       const pool = bySlot[slot];
       if (pool.length === 0) return null;
       const scored = pool
-        .map((r) => ({ r, s: scoreRecipe(r, answers, weather) + ((i * 7 + si * 3) % 5) }))
+        .map((r) => ({ r, s: scoreRecipe(r, answers, weather) }))
         .sort((x, y) => y.s - x.s);
-      const pick = scored[(i * 2 + si) % Math.min(4, scored.length)].r;
-      // light portion scaling toward calorie budget per slot
+      const topN = Math.min(scored.length, 8);
+      return scored[(i * 3 + si * 2) % topN].r;
+    });
+
+    // protein top-up pass: if the day is short on protein, swap the
+    // lunch/dinner picks for the most protein-dense candidates available
+    const scaledGain = (r: R, si: number) => {
       const slotBudget = [0.25, 0.30, 0.30, 0.15][si] * targets.calories;
-      const k = Math.min(1.4, Math.max(0.6, slotBudget / Math.max(120, pick.calories)));
-      return {
-        id: `d${i + 1}-${slot}`,
-        slot,
-        name: pick.name,
-        localName: pick.localName,
-        emoji: pick.emoji,
-        cuisine: pick.cuisine,
-        country: pick.country,
-        calories: scale(pick.calories, k),
-        protein: scale(pick.protein, k),
-        carbs: scale(pick.carbs, k),
-        fat: scale(pick.fat, k),
-        fiber: scale(pick.fiber, k),
-        prepMinutes: pick.prepMinutes,
-        ingredients: pick.ingredientsParsed,
-        instructions: pick.instructionsParsed,
-        tags: pick.tagsParsed,
-        tempFit: pick.tempFit,
-        why: pick.tempFit === 'cooling' && weather?.band === 'hot'
-          ? `Cooling pick for today's heat — hydrating and light on digestion (${pick.country.toLowerCase()} classic).`
-          : pick.tempFit === 'warming' && (weather?.band === 'cold' || weather?.band === 'freezing')
-            ? `Warming pick for cold weather — hearty ${pick.country.toLowerCase()} comfort.`
-            : `${pick.country} favorite matched to your ${answers.goal.replace('_', ' ')} target and local pantry.`,
-      };
-    }).filter(Boolean) as PlanResult['days'][number]['meals'];
+      const k = Math.min(1.4, Math.max(0.6, slotBudget / Math.max(120, r.calories)));
+      return { k, gain: r.protein * k };
+    };
+    const dayProtein = picks.reduce((acc, r, si) => (r ? acc + scaledGain(r, si).gain : acc), 0);
+    if (dayProtein < targets.protein * 0.9) {
+      for (const si of [1, 2]) { // lunch, dinner
+        const pool = bySlot[SLOT_ORDER[si]];
+        if (pool.length === 0) continue;
+        const best = pool
+          .map((r) => ({ r, gain: scaledGain(r, si).gain }))
+          .sort((x, y) => y.gain - x.gain)[0];
+        const currentGain = picks[si] ? scaledGain(picks[si]!, si).gain : 0;
+        if (best && best.gain > currentGain * 1.15) picks[si] = best.r;
+      }
+    }
+
+    // carb top-up pass: protein-dense picks starve carbs — swap the snack
+    // (then breakfast) for the most carb-dense candidate that keeps protein
+    const scaledCarbs = (r: R, si: number) => {
+      const { k } = scaledGain(r, si);
+      return r.carbs * k + 0.5 * r.protein * k; // favor carb-forward, protein-keeping picks
+    };
+    const dayCarbs = picks.reduce((acc, r, si) => (r ? acc + r.carbs * scaledGain(r, si).k : acc), 0);
+    if (dayCarbs < targets.carbs * 0.85) {
+      for (const si of [3, 0]) { // snack, breakfast
+        const pool = bySlot[SLOT_ORDER[si]];
+        if (pool.length === 0) continue;
+        const best = pool
+          .map((r) => ({ r, gain: scaledCarbs(r, si) }))
+          .sort((x, y) => y.gain - x.gain)[0];
+        const currentGain = picks[si] ? scaledCarbs(picks[si]!, si) : 0;
+        if (best && best.gain > currentGain * 1.2) picks[si] = best.r;
+      }
+    }
+
+    const dayMeals = picks
+      .map((r, si) => (r ? buildMeal(r, si, i, i) : null))
+      .filter(Boolean) as PlanResult['days'][number]['meals'];
 
     const totals = dayMeals.reduce(
       (acc, m) => ({

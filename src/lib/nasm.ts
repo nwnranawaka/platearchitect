@@ -82,6 +82,18 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
     carbs = Math.max(20, carbs - Math.round(deficitKcal / 4));
   }
 
+  // ACSM/NASM protein ceiling: percentages alone can push protein above what
+  // is useful or achievable (e.g. 40% of 2100 kcal = 212 g). Cap at g/kg and
+  // reassign the surplus calories to carbs (60%) and fat (40%).
+  const proteinCap = a.weightKg * (a.goal === 'muscle_gain' ? 2.0 : 2.2)
+    + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
+  if (protein > proteinCap) {
+    const surplusKcal = (protein - proteinCap) * 4;
+    protein = Math.round(proteinCap);
+    carbs += Math.round((surplusKcal * 0.6) / 4);
+    fat += Math.round((surplusKcal * 0.4) / 9);
+  }
+
   // Keto guardrail: keep carbs ≤ 30 g
   if (a.macroPref === 'keto' || a.diet === 'keto') carbs = Math.min(carbs, 30);
 

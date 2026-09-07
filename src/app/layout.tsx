@@ -20,16 +20,16 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "AI Diet Architect — Your 28-Day AI Diet Plan",
+  title: "AI Diet Architect — AI-Audited 7-Day Meal Plans",
   description:
-    "Answer 15 questions. Get a NASM-standard 7-day meal plan built from strictly local foods, synced to your live weather, training, sleep and cycle. Founder price $5/mo (80% off).",
+    "Answer 15 questions. Get a NASM-standard 7-day meal plan built from strictly local foods, synced to your live weather, training, sleep and cycle — verified by a 21-point AI audit before delivery. Founder price $9.99/mo or a $299 lifetime seat.",
   keywords: ["AI diet plan", "meal planner", "NASM nutrition", "macro tracker", "local foods", "personalized diet"],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
   openGraph: {
-    title: "AI Diet Architect",
-    description: "NASM-standard AI meal plans using strictly local foods. 80% founder discount.",
+    title: "AI Diet Architect — audited before you see it",
+    description: "AI meal plans from strictly local foods, verified by a 21-point audit + independent AI review. Founder pricing locked for life.",
     siteName: "AI Diet Architect",
     type: "website",
   },

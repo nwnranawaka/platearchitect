@@ -16,15 +16,17 @@ const PHASES = [
   'Balancing macros within ±5% precision…',
   'Syncing meals to sleep, stress & cycle phase…',
   'Writing your 7-day chef instructions…',
-  'Final quality check by the AI architect…',
+  'Running the 21-point accuracy audit…',
+  'AI clinical review — WHO / NASM / ACSM gates…',
+  'Correcting findings & certifying your plan…',
 ];
 
 // Rotating reassurance while the last phase runs — the screen must never look frozen
 const STILL_WORKING = [
   'Cross-checking NASM macro precision…',
-  'Fine-tuning with live weather + local market data…',
-  'Polishing your chef instructions…',
-  'Almost there — finalizing your plan…',
+  'Auditor verifying energy & safety floors…',
+  'Rebuilding any day that fails the gates…',
+  'Almost there — certifying your plan…',
 ];
 
 export default function GeneratingScreen({ done }: { done: boolean }) {
@@ -61,7 +63,7 @@ export default function GeneratingScreen({ done }: { done: boolean }) {
       <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
         {done ? 'Plan ready — preparing reveal…' : 'Architecting your plan…'}
       </h1>
-      <p className="text-white/40 text-sm mt-2">Running on NASM standards + your local food supply</p>
+      <p className="text-white/40 text-sm mt-2">Architected on NASM standards · verified by the AI Audit Engine</p>
 
       {/* rotating live status — prevents the frozen look during AI upgrade */}
       <AnimatePresence mode="wait">

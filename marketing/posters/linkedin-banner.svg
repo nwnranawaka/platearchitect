@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1584" height="396" viewBox="0 0 1584 396">
+
+  <defs>
+    <radialGradient id="gGold" cx="82%" cy="-8%" r="70%">
+      <stop offset="0%" stop-color="#d4af37" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gCyan" cx="-8%" cy="108%" r="65%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.12"/>
+      <stop offset="60%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e08b"/><stop offset="45%" stop-color="#d4af37"/><stop offset="100%" stop-color="#f5c84c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1584" height="396" fill="#050507"/>
+  <rect width="1584" height="396" fill="url(#gGold)"/>
+  <rect width="1584" height="396" fill="url(#gCyan)"/>
+  
+<text x="792" y="47" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="26" font-weight="700" fill="#d4af37" letter-spacing="10">PLATE ARCHITECT · BY GENIUZLAB</text>
+<text x="792" y="139" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="48" font-weight="800" fill="url(#goldText)">The AI nutritionist that audits its</text>
+<text x="792" y="199" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="48" font-weight="800" fill="url(#goldText)">own work.</text>
+<text x="792" y="267" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="30" fill="#f5f5f7" opacity="0.85">27 gates · weather-aware · country-real foods</text>
+<rect x="587" y="307" width="410" height="68" rx="34" fill="url(#goldText)"/>
+    <text x="792" y="351" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="28" font-weight="800" fill="#050507" letter-spacing="2">PLATEARCHITECT.COM</text>
+</svg>

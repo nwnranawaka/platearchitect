@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+
+  <defs>
+    <radialGradient id="gGold" cx="82%" cy="-8%" r="70%">
+      <stop offset="0%" stop-color="#d4af37" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gCyan" cx="-8%" cy="108%" r="65%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.12"/>
+      <stop offset="60%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e08b"/><stop offset="45%" stop-color="#d4af37"/><stop offset="100%" stop-color="#f5c84c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="#050507"/>
+  <rect width="1080" height="1080" fill="url(#gGold)"/>
+  <rect width="1080" height="1080" fill="url(#gCyan)"/>
+  <rect x="28" y="28" width="1024" height="1024" fill="none" stroke="#d4af37" stroke-opacity="0.35" stroke-width="2" rx="24"/>
+<text x="64" y="120" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="28" font-weight="700" fill="#00e5ff" letter-spacing="8">FOUNDING MEMBERS</text>
+<text x="64" y="276" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="92" font-weight="800" fill="url(#goldText)">$9.99/mo, locked</text>
+<text x="64" y="382" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="92" font-weight="800" fill="url(#goldText)">forever.</text>
+<text x="64" y="470" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="34" fill="#f5f5f7" opacity="0.85">10,000 founding spots. The counter on</text>
+<text x="64" y="518" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="34" fill="#f5f5f7" opacity="0.85">our site is real — we don't do fake</text>
+<text x="64" y="566" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="34" fill="#f5f5f7" opacity="0.85">urgency.</text>
+<rect x="64" y="600" width="360" height="84" rx="42" fill="url(#goldText)"/>
+    <text x="244" y="654" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="32" font-weight="800" fill="#050507">CLAIM YOUR SPOT</text>
+
+  
+  <g transform="translate(64,964) scale(0.9)">
+    <circle cx="26" cy="26" r="24" fill="none" stroke="#d4af37" stroke-width="3"/>
+    <path d="M10 30 L22 42 L44 14" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="130" y="998" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="30" font-weight="700" fill="#f5f5f7" letter-spacing="4">PLATE ARCHITECT</text>
+  <text x="1016" y="998" text-anchor="end" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="30" fill="#d4af37" font-weight="600">platearchitect.com</text>
+  <text x="64" y="1036" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="20" fill="#f5f5f7" opacity="0.45">General wellness info, not medical advice.</text>
+</svg>

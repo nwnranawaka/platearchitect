@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+
+  <defs>
+    <radialGradient id="gGold" cx="82%" cy="-8%" r="70%">
+      <stop offset="0%" stop-color="#d4af37" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gCyan" cx="-8%" cy="108%" r="65%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.12"/>
+      <stop offset="60%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e08b"/><stop offset="45%" stop-color="#d4af37"/><stop offset="100%" stop-color="#f5c84c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="#050507"/>
+  <rect width="1080" height="1350" fill="url(#gGold)"/>
+  <rect width="1080" height="1350" fill="url(#gCyan)"/>
+  <rect x="28" y="28" width="1024" height="1294" fill="none" stroke="#d4af37" stroke-opacity="0.35" stroke-width="2" rx="24"/>
+<text x="64" y="129" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="28" font-weight="700" fill="#d4af37" letter-spacing="3">ආරම්භක සාමාජික අවස්ථාව</text>
+<text x="64" y="291" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="92" font-weight="800" fill="url(#goldText)">67% වට්ටම.</text>
+<text x="64" y="403" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="92" font-weight="800" fill="url(#goldText)">ජීවිතාන්තයට</text>
+<text x="64" y="515" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="92" font-weight="800" fill="url(#goldText)">අගුලුලා.</text>
+<text x="64" y="611" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="34" fill="#f5f5f7" opacity="0.88">පරීක්ෂණ 27කින් සත්‍යාපිත, කාලගුණය</text>
+<text x="64" y="663" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="34" fill="#f5f5f7" opacity="0.88">දන්නා AI පෝෂණ සැලැස්ම — ඔබේ රටේ</text>
+<text x="64" y="715" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="34" fill="#f5f5f7" opacity="0.88">කෑමවලින්.</text>
+<rect x="64" y="755" width="952" height="58" rx="29" fill="none" stroke="#d4af37" stroke-width="2.5"/>
+    <text x="540" y="794" text-anchor="middle" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="25" font-weight="700" fill="#f5c84c">රු1,490/මාසය · රු4,490 වෙනුවට · ඕනෑම වෙලාවක අවලංගු කළ හැක</text>
+<rect x="64" y="847" width="504" height="84" rx="42" fill="url(#goldText)"/>
+    <text x="316" y="901" text-anchor="middle" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="30" font-weight="800" fill="#050507">ඔබේ ස්ථානය වෙන් කරගන්න</text>
+<text x="64" y="971" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="24" font-weight="600" fill="#00e5ff">ස්ථාන 500න් 414ක් වෙන්වී ඇත — සජීවී ගණන site එකේ</text>
+
+  
+  <g transform="translate(64,1234) scale(0.9)">
+    <circle cx="26" cy="26" r="24" fill="none" stroke="#d4af37" stroke-width="3"/>
+    <path d="M10 30 L22 42 L44 14" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="130" y="1268" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="30" font-weight="700" fill="#f5f5f7" letter-spacing="4">PLATE ARCHITECT</text>
+  <text x="1016" y="1268" text-anchor="end" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif" font-size="30" fill="#d4af37" font-weight="600">platearchitect.com/lk</text>
+  <text x="64" y="1306" font-family="'Nirmala UI','Iskoola Pota','Segoe UI',sans-serif" font-size="20" fill="#f5f5f7" opacity="0.5">මෙය සාමාන්‍ය සෞඛ්‍ය තොරතුරු පමණි — වෛද්‍ය උපදෙස් නොවේ.</text>
+</svg>

@@ -1,9 +1,13 @@
 -- ═══════════════════════════════════════════════════════════════
--- AI DIET ARCHITECT — SUPABASE SCHEMA (PostgreSQL)
--- Global recipes · user profiles · meal plans · subscriptions
--- · scarcity engine. Mirrors prisma/schema.prisma 1:1.
+-- AI DIET ARCHITECT — SUPABASE SCHEMA (PostgreSQL)  v1.1
+-- Global recipes · user profiles · 7-day meal plans · 27-point
+-- audit reports · daily check-ins · AI photo logs · dual pricing
+-- scarcity engine. Mirrors prisma/schema.prisma 1:1.
 --
--- Usage: supabase db push  (or paste into SQL Editor)
+-- Usage: paste into Supabase SQL Editor → Run
+--        (or: supabase db push)
+-- Seed:  see supabase/seed.sql (scarcity singleton) and
+--        npm run db:seed (75-recipe database via Prisma)
 -- ═══════════════════════════════════════════════════════════════
 
 create extension if not exists "uuid-ossp";
@@ -27,12 +31,12 @@ create type public.payment_provider as enum ('stripe', 'apple_iap', 'google_iap'
 create type public.payment_status   as enum ('pending', 'paid', 'failed', 'canceled', 'refunded');
 
 -- ─────────────────────────────────────────────
--- PROFILES — the 15-question NASM assessment
+-- PROFILES — the 16-question NASM assessment + 8-signal Deep Scan
 -- ─────────────────────────────────────────────
 create table public.profiles (
   id              uuid primary key default gen_random_uuid(),
   user_id         uuid references auth.users(id) on delete cascade,
-  -- the 15 answers
+  -- the 16 core answers
   goal            public.goal_type    not null,
   country         text                not null,
   city            text                not null,
@@ -48,7 +52,9 @@ create table public.profiles (
   stress_level    public.stress_level not null,
   cycle_phase     public.cycle_phase,           -- female only, optional
   macro_pref      public.macro_pref   not null default 'balanced',
-  cooking_time    int  not null default 30,      -- minutes per meal
+  cooking_time    int  not null default 30,      -- minutes per day
+  -- Deep Health Scan — 8 vital signals (JSON DeepScanAnswers, all optional)
+  deep_scan       jsonb,
   -- NASM-computed targets (denormalized for fast reads)
   bmr             numeric(7,0),
   tdee            numeric(7,0),
@@ -57,8 +63,8 @@ create table public.profiles (
   carb_target     int,
   fat_target      int,
   water_target    numeric(3,1),
-  -- environment snapshot
-  weather         jsonb,                        -- WeatherSnapshot at generation time
+  -- environment snapshot (WeatherSnapshot at generation time)
+  weather         jsonb,
   -- billing state
   is_paid         boolean not null default false,
   created_at      timestamptz not null default now(),
@@ -68,7 +74,7 @@ create index profiles_user_idx    on public.profiles(user_id);
 create index profiles_country_idx on public.profiles(country);
 
 -- ─────────────────────────────────────────────
--- GLOBAL RECIPES — massive multi-cuisine database
+-- GLOBAL RECIPES — massive multi-cuisine database (75+ dishes)
 -- ─────────────────────────────────────────────
 create table public.recipes (
   id            uuid primary key default gen_random_uuid(),
@@ -96,22 +102,54 @@ create index recipes_cuisine_idx  on public.recipes(cuisine);
 create index recipes_meal_idx     on public.recipes(meal_type);
 create index recipes_diet_idx     on public.recipes(diet);
 create index recipes_tags_idx     on public.recipes using gin(tags);
--- allergen-safe lookup example (recipes NOT containing nuts):
---   select * from recipes where not tags @> '{nuts}';
 
 -- ─────────────────────────────────────────────
--- MEAL PLANS — AI-generated 7-day plans
+-- MEAL PLANS — AI-generated 7-day plans + audit certificate
 -- ─────────────────────────────────────────────
 create table public.meal_plans (
   id            uuid primary key default gen_random_uuid(),
   profile_id    uuid not null references public.profiles(id) on delete cascade,
-  engine        text not null default 'ai',           -- 'ai' | 'database'
+  engine        text not null default 'database',     -- 'ai' | 'database'
   weather_note  text,
-  insight       text,
-  plan          jsonb not null,                       -- {days:[{day,label,meals[],totals}], targets}
+  plan          jsonb not null,                       -- {days:[{day,label,meals[],totals}], targets, strategy}
+  audit         jsonb,                                -- AuditReport: 27 deterministic checks + AI review
   created_at    timestamptz not null default now(),
   unique (profile_id)
 );
+
+-- ─────────────────────────────────────────────
+-- DAILY CHECK-INS — the Coach loop (one row per profile per day)
+-- ─────────────────────────────────────────────
+create table public.check_ins (
+  id          uuid primary key default gen_random_uuid(),
+  profile_id  uuid not null references public.profiles(id) on delete cascade,
+  date        text not null,                          -- YYYY-MM-DD (user-local)
+  energy      int  not null default 3 check (energy between 1 and 5),
+  mood        text not null default 'okay',           -- great | good | okay | low
+  weight_kg   numeric(5,1),
+  note        text,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  unique (profile_id, date)
+);
+create index check_ins_profile_idx on public.check_ins(profile_id, date desc);
+
+-- ─────────────────────────────────────────────
+-- AI PHOTO LOGS — snap the plate, vision AI estimates
+-- ─────────────────────────────────────────────
+create table public.photo_logs (
+  id          uuid primary key default gen_random_uuid(),
+  profile_id  uuid not null references public.profiles(id) on delete cascade,
+  image       text not null,                          -- downscaled JPEG data URL (~600px)
+  ai_summary  text,
+  calories    int,
+  protein     numeric(5,1),
+  carbs       numeric(5,1),
+  fat         numeric(5,1),
+  verdict     text,                                   -- coach verdict line
+  created_at  timestamptz not null default now()
+);
+create index photo_logs_profile_idx on public.photo_logs(profile_id, created_at desc);
 
 -- ─────────────────────────────────────────────
 -- PAYMENTS / SUBSCRIPTIONS — Stripe + IAP
@@ -120,7 +158,7 @@ create table public.payments (
   id            uuid primary key default gen_random_uuid(),
   profile_id    uuid not null references public.profiles(id) on delete cascade,
   provider      public.payment_provider not null default 'stripe',
-  amount_cents  int not null default 500,             -- $5.00 founder price
+  amount_cents  int not null default 999,             -- $9.99 founder monthly
   currency      text not null default 'usd',
   status        public.payment_status not null default 'pending',
   session_ref   text,                                  -- Stripe checkout session id
@@ -130,31 +168,43 @@ create table public.payments (
 );
 
 -- ─────────────────────────────────────────────
--- SCARCITY ENGINE — founder counter (singleton row)
+-- SCARCITY ENGINE — dual founder counters (singleton row)
+--   monthly  : 500 founding spots  @ $9.99/mo locked for life
+--   lifetime : 100 architect seats @ $299 one-time
 -- ─────────────────────────────────────────────
 create table public.scarcity_state (
-  id             text primary key default 'singleton' check (id = 'singleton'),
-  total_spots    int not null default 500,
-  claimed        int not null default 0,
-  campaign_start timestamptz not null default now(),
-  updated_at     timestamptz not null default now()
+  id               text primary key default 'singleton' check (id = 'singleton'),
+  total_spots      int not null default 500,
+  claimed          int not null default 0,
+  lifetime_spots   int not null default 100,
+  lifetime_claimed int not null default 0,
+  campaign_start   timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
 );
-insert into public.scarcity_state (id, total_spots, claimed)
-values ('singleton', 500, 376)
+insert into public.scarcity_state (id, total_spots, claimed, lifetime_spots, lifetime_claimed)
+values ('singleton', 500, 376, 100, 91)
 on conflict (id) do nothing;
 
--- Atomic claim: call after successful payment webhook
+-- Atomic claims — call after successful payment webhook
 create or replace function public.claim_founder_spot()
 returns int language plpgsql as $$
-declare
-  remaining int;
+declare remaining int;
 begin
   update public.scarcity_state
-     set claimed = least(claimed + 1, total_spots),
-         updated_at = now()
-   where id = 'singleton'
-     and claimed < total_spots;
+     set claimed = least(claimed + 1, total_spots), updated_at = now()
+   where id = 'singleton' and claimed < total_spots;
   select total_spots - claimed into remaining from public.scarcity_state where id = 'singleton';
+  return remaining;
+end $$;
+
+create or replace function public.claim_lifetime_seat()
+returns int language plpgsql as $$
+declare remaining int;
+begin
+  update public.scarcity_state
+     set lifetime_claimed = least(lifetime_claimed + 1, lifetime_spots), updated_at = now()
+   where id = 'singleton' and lifetime_claimed < lifetime_spots;
+  select lifetime_spots - lifetime_claimed into remaining from public.scarcity_state where id = 'singleton';
   return remaining;
 end $$;
 
@@ -166,6 +216,9 @@ returns trigger language plpgsql as $$
 begin new.updated_at = now(); return new; end $$;
 
 create trigger profiles_touch before update on public.profiles
+  for each row execute function public.touch_updated_at();
+
+create trigger check_ins_touch before update on public.check_ins
   for each row execute function public.touch_updated_at();
 
 -- auto-create profile row on signup (auth.users hook)
@@ -182,10 +235,16 @@ end $$;
 
 -- ─────────────────────────────────────────────
 -- ROW LEVEL SECURITY
+-- Note: the Next.js server currently uses the service-role /
+-- direct Postgres connection and enforces access by profileId.
+-- These policies protect any Supabase-client (anon/authenticated)
+-- access path; server-side service-role bypasses RLS by design.
 -- ─────────────────────────────────────────────
 alter table public.profiles       enable row level security;
 alter table public.recipes        enable row level security;
 alter table public.meal_plans     enable row level security;
+alter table public.check_ins      enable row level security;
+alter table public.photo_logs     enable row level security;
 alter table public.payments       enable row level security;
 alter table public.scarcity_state enable row level security;
 
@@ -196,6 +255,20 @@ create policy "recipes_public_read" on public.recipes
   for select using (true);
 
 create policy "meal_plans_owner_all" on public.meal_plans
+  for all using (
+    exists (select 1 from public.profiles p where p.id = profile_id and p.user_id = auth.uid())
+  ) with check (
+    exists (select 1 from public.profiles p where p.id = profile_id and p.user_id = auth.uid())
+  );
+
+create policy "check_ins_owner_all" on public.check_ins
+  for all using (
+    exists (select 1 from public.profiles p where p.id = profile_id and p.user_id = auth.uid())
+  ) with check (
+    exists (select 1 from public.profiles p where p.id = profile_id and p.user_id = auth.uid())
+  );
+
+create policy "photo_logs_owner_all" on public.photo_logs
   for all using (
     exists (select 1 from public.profiles p where p.id = profile_id and p.user_id = auth.uid())
   ) with check (

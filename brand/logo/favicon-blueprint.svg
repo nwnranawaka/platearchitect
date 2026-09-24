@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Plate Architect icon">
+<rect x="10" y="10" width="220" height="220" rx="56" fill="#2B4FC4"/><circle cx="120" cy="120" r="88" fill="none" stroke="#FAF7F0" stroke-width="20"/>
+<line x1="32" y1="120" x2="208" y2="120" stroke="#FAF7F0" stroke-width="13"/>
+<line x1="120" y1="32" x2="120" y2="208" stroke="#FAF7F0" stroke-width="13"/>
+<circle cx="120" cy="120" r="15" fill="#FAF7F0"/>
+</svg>

@@ -31,8 +31,8 @@ export const LIFETIME = {
   price: 299,
   list: 999,
   seats: 100,
-  /** initial claimed counter — urgency without absurdity */
-  initialClaimed: 91,
+  /** honest counters since 2026-09-18 — real claims only, never seeded */
+  initialClaimed: 0,
   breakevenYears: 2.5, // 119.88 × 2.5 ≈ $299.7
 } as const;
 
@@ -43,18 +43,83 @@ export const formatUsd = (n: number): string =>
 export const monthlyCostOverYears = (years: number): number =>
   Math.round(MONTHLY.founder * 12 * years);
 
-export type CheckoutPlan = 'monthly' | 'lifetime';
+// ── REGIONAL DISPLAY — Sri Lanka (beachhead market) ─────────────
+// ONE global price, two currencies: LK shows the exact same amounts
+// as the English site, converted at a fixed published rate. Stripe
+// cannot charge LKR cross-border → display LKR, charge the same USD.
+export const LKR_PER_USD = 328;
+
+export const LK_MONTHLY = { lkr: 3280, usd: 9.99, listLkr: 9520 } as const;
+export const LK_LIFETIME = { lkr: 98150, usd: 299, listLkr: 327900 } as const;
+
+// ── RUNNER LAUNCH (jogging-track QR campaign — see docs/JOGGER_CAMPAIGN_PLAN.md) ──
+// රු 990/mo locked for life, first 500 track scanners only, held for
+// 24h per scan via the signed pa_jog cookie. Same amount is charged in
+// every region; the anchor is the real LK standard price. The pool cap
+// (500) is enforced at checkout by counting real paid runner payments —
+// never inflate this counter artificially.
+export const RUNNER = {
+  lkr: 990,
+  usd: 3.02, // 990 / LKR_PER_USD
+  listLkr: LK_MONTHLY.lkr,
+  spots: 500,
+  /** banner campaign window (honest late rate after the 24h lock lapses) */
+  lateLkr: 1990,
+  lateUsd: 6.06,
+} as const;
+
+// ── 48-HOUR LAUNCH FLASH (2026-09-18 → 2026-09-20) ──────────────
+// LKR 14,900 lifetime for the first 500 — one global charge derived from
+// the published රු328/USD rate (14,900/328 = 45.43 → 4,543¢). Anchored
+// against the REAL $299/රු98,150 lifetime price; reverts automatically
+// when LAUNCH_ENDS_AT passes (checkout fails closed — never a fake timer).
+// Seat cap counts REAL paid 4543¢ Payment rows (runner-campaign pattern).
+export const LAUNCH = {
+  lkr: 14_900,
+  usd: 45.43,
+  spots: 500,
+  hours: 48,
+} as const;
+
+/** Server-authoritative deadline (LAUNCH_ENDS_AT wrangler var, ISO). Invalid/absent → inactive. */
+export function launchEndsAt(): number | null {
+  const raw = process.env.LAUNCH_ENDS_AT;
+  if (!raw) return null;
+  const t = Date.parse(raw);
+  return Number.isFinite(t) ? t : null;
+}
+
+export type Region = 'global' | 'lk';
+
+export function regionForCountry(country?: string | null): Region {
+  return country === 'Sri Lanka' ? 'lk' : 'global';
+}
+
+export const formatLkr = (n: number): string => `රු ${n.toLocaleString('en-US')}`;
+
+/** Charged amount in cents for a plan in a region (single source of truth). */
+export function amountCentsFor(plan: CheckoutPlan, region: Region = 'global'): number {
+  if (plan === 'launch') return Math.round(LAUNCH.usd * 100);
+  if (plan === 'runner') return Math.round(RUNNER.usd * 100);
+  if (region === 'lk') return plan === 'lifetime' ? Math.round(LK_LIFETIME.usd * 100) : Math.round(LK_MONTHLY.usd * 100);
+  return plan === 'lifetime' ? LIFETIME.price * 100 : Math.round(MONTHLY.founder * 100);
+}
+
+export type CheckoutPlan = 'monthly' | 'lifetime' | 'runner' | 'launch';
 
 export interface OfferCopy {
   id: CheckoutPlan;
   name: string;
   badge: string;
-  price: number;
-  priceLabel: string;
-  anchor: string;
+  price: number;          // charged USD amount
+  priceLabel: string;     // displayed price (region currency)
+  anchor: string;         // displayed list-price anchor
   cadence: string;
   subline: string;
   perks: string[];
+  valueLine?: string;     // lifetime value math (region currency)
+  chargeNote?: string;    // LK: "charged in USD ≈ ..." honesty line
+  discountPct?: number;
 }
 
 export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
@@ -74,6 +139,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'NASM/WHO-standard macro engine',
       'Cancel anytime · 7-day money-back',
     ],
+    discountPct: MONTHLY.discountPct,
   },
   lifetime: {
     id: 'lifetime',
@@ -91,5 +157,127 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'Priority AI queue & new-cuisine access',
       'One payment · zero renewals · 7-day money-back',
     ],
+    valueLine: `US$${monthlyCostOverYears(5)} over 5 years`,
+    discountPct: 70,
+  },
+  runner: {
+    id: 'runner',
+    name: 'Runner Founder',
+    badge: 'TRACK OFFER · 24H LOCK',
+    price: RUNNER.usd,
+    priceLabel: formatUsd(RUNNER.usd),
+    anchor: formatUsd(MONTHLY.founder),
+    cadence: '/month',
+    subline: 'Jogging-track launch price — first 500 runners, locked for life',
+    perks: [
+      'Full 7-day AI-architected meal plan',
+      '27-point accuracy & signal audit on every plan',
+      'Live weather-synced daily food picks',
+      'NASM/WHO-standard macro engine',
+      'Cancel anytime · 7-day money-back',
+    ],
+    discountPct: 70,
+  },
+  launch: {
+    id: 'launch',
+    name: 'Launch Lifetime',
+    badge: '48-HOUR FLASH · FIRST 500',
+    price: LAUNCH.usd,
+    priceLabel: formatUsd(LAUNCH.usd),
+    anchor: formatUsd(LIFETIME.price),
+    cadence: 'once · never pay again',
+    subline: `48-hour launch: full Lifetime access for the first 500 — then the price returns to ${formatUsd(LIFETIME.price)}`,
+    perks: [
+      'Everything in Founder Membership — forever',
+      'ALL future modules free (adaptive engine, sport protocols, illness support)',
+      'Founding Architect badge on your profile',
+      'Priority AI queue & new-cuisine access',
+      'One payment · zero renewals · 7-day money-back',
+    ],
+    valueLine: `list ${formatUsd(LIFETIME.list)} · returns to ${formatUsd(LIFETIME.price)} after 48h`,
+    discountPct: 85,
   },
 };
+
+/** Sri Lanka offers — LKR display, regional USD charge, Sinhala-first copy. */
+export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
+  monthly: {
+    id: 'monthly',
+    name: 'ආරම්භක සාමාජිකත්වය',
+    badge: 'මිල ජීවිත කාලයටම අගුළු කර ඇත',
+    price: LK_MONTHLY.usd,
+    priceLabel: formatLkr(LK_MONTHLY.lkr),
+    anchor: formatLkr(LK_MONTHLY.listLkr),
+    cadence: '/මාසය',
+    subline: 'පළමු සාමාජිකයින් 500 — ඔබේ මිල කිසිදා වැඩි නොවේ',
+    perks: [
+      'දින 7ක සම්පූර්ණ AI ආහාර වැඩසටහන',
+      'සෑම වැඩසටහනකම පරීක්ෂණ 27ක විභාගය',
+      'කොළඹ කාලගුණයට සමමුහුර්ත ආහාර',
+      'NASM/WHO ප්‍රමිතියේ කැලරි ගණනය',
+      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 7ක මුදල් ආපසු',
+    ],
+    discountPct: 65,
+  },
+  lifetime: {
+    id: 'lifetime',
+    name: 'ජීවිත කාලික සාමාජිකත්වය',
+    badge: 'එක් වරක් · ස්ථාන 100',
+    price: LK_LIFETIME.usd,
+    priceLabel: formatLkr(LK_LIFETIME.lkr),
+    anchor: formatLkr(LK_LIFETIME.listLkr),
+    cadence: 'එක් වරක් · නැවත ගෙවීමක් නැත',
+    subline: 'එක ගෙවීමක් — සදාකාලිකවම, අනාගත සියලු අංග ඇතුළත්ව',
+    perks: [
+      'ආරම්භක සාමාජිකත්වයේ සියල්ල — සදාකාලිකව',
+      'අනාගත සියලු මොඩියුල නොමිලේ',
+      'ඔබේ පැතිකඩේ Founding Architect ලාංඡනය',
+      'ප්‍රමුඛ AI පෝලිම',
+      'එක් ගෙවීමක් · දින 7ක මුදල් ආපසු',
+    ],
+    valueLine: `${formatLkr(LK_MONTHLY.lkr * 12 * 5)} — අවුරුදු 5කට`,
+    discountPct: 70,
+  },
+  runner: {
+    id: 'runner',
+    name: 'දිවිගෙන ආරම්භක මිල',
+    badge: 'දිවීමේ පථ විශේෂය · පැය 24',
+    price: RUNNER.usd,
+    priceLabel: formatLkr(RUNNER.lkr),
+    anchor: formatLkr(RUNNER.listLkr),
+    cadence: '/මාසය',
+    subline: 'පළමු දිවිගෙන 500ට — මිල ජීවිත කාලයටම අගුළු කර ඇත',
+    perks: [
+      'දින 7ක සම්පූර්ණ AI ආහාර වැඩසටහන',
+      'සෑම වැඩසටහනකම පරීක්ෂණ 27ක විභාගය',
+      'ඔබේ නගරයේ කාලගුණයට සමමුහුර්ත ආහාර',
+      'දිවීමට ගැලපෙන NASM/WHO කැලරි ගණනය',
+      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 7ක මුදල් ආපසු',
+    ],
+    discountPct: 70,
+  },
+  launch: {
+    id: 'launch',
+    name: 'ජීවිත කාලික සාමාජිකත්වය',
+    badge: 'පැය 48 · පළමු 500',
+    price: LAUNCH.usd,
+    priceLabel: formatLkr(LAUNCH.lkr),
+    anchor: formatLkr(LK_LIFETIME.lkr),
+    cadence: 'එක් වරක් · නැවත ගෙවීමක් නැත',
+    subline: 'පළමු 500ට — පැය 48ක් ඇතුළත',
+    perks: [
+      'ආරම්භක සාමාජිකත්වයේ සියල්ල — සදාකාලිකව',
+      'අනාගත සියලු මොඩියුල නොමිලේ',
+      'ඔබේ පැතිකඩේ Founding Architect ලාංඡනය',
+      'ප්‍රමුඛ AI පෝලිම',
+      'එක් ගෙවීමක් · දින 7ක මුදල් ආපසු',
+    ],
+    valueLine: formatLkr(LK_LIFETIME.lkr),
+    discountPct: 85,
+  },
+};
+
+/** Region-aware offers (LKR labels + regional USD charge for LK profiles). */
+export function offersForCountry(country?: string | null): Record<CheckoutPlan, OfferCopy> {
+  return regionForCountry(country) === 'lk' ? LK_OFFERS : OFFERS;
+}

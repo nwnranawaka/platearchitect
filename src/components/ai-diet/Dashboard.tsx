@@ -15,19 +15,23 @@ import {
   ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
   BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck,
   Activity, AlertTriangle, ArrowUpRight, MinusCircle, Clock3, ShieldAlert,
+  RefreshCw, Heart, X, MessageCircle, Send,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
 import type { ProfileSummary } from '@/lib/store';
 import { foodImage, HERO_IMAGE } from '@/lib/food-images';
 import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
 import { COUNTRIES } from '@/lib/countries';
 import CoachTab from './CoachTab';
+import FounderBrand from './FounderBrand';
 
 interface Props {
   profile: ProfileSummary;
   plan: PlanResult;
   weather: WeatherSnapshot | null;
   onSignOut: () => void;
+  onPlanUpdate?: (p: PlanResult) => void;
 }
 
 const SLOT_META: Record<string, { label: string; icon: string }> = {
@@ -37,10 +41,104 @@ const SLOT_META: Record<string, { label: string; icon: string }> = {
   snack: { label: 'Snack', icon: '🥤' },
 };
 
-export default function Dashboard({ profile, plan, weather, onSignOut }: Props) {
+// warm, human copy — no tech words (owner brief: this app is for everyone)
+const GOAL_LINE: Record<string, string> = {
+  fat_loss: 'Losing fat without losing the food you love',
+  muscle_gain: 'Building muscle with food that actually fills you up',
+  maintain: 'Staying strong, steady and full of energy',
+  energy: 'Getting your energy back, meal by meal',
+};
+const hourGreeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+
+const DASH_TABS = [
+  ['coach', 'My Day', Activity],
+  ['plan', 'My Meals', UtensilsCrossed],
+  ['signals', 'My Body', Sparkles],
+  ['macros', 'My Numbers', Gauge],
+  ['weather', "Today's Weather", CloudSun],
+  ['recipes', 'Recipes', BookOpen],
+] as const;
+
+export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpdate }: Props) {
   const [emblaRef, embla] = useEmblaCarousel({ align: 'start', loop: false });
   const [selectedDay, setSelectedDay] = useState(0);
+  const firstName = profile.fullName?.split(' ')[0]?.trim() || 'there';
+  const greeting = hourGreeting;
   const [recipeMeal, setRecipeMeal] = useState<Meal | null>(null);
+  // meal swap — fetch compliant candidates, apply server-side, re-audited
+  const [swapTarget, setSwapTarget] = useState<{ day: number; slot: string; meal: Meal } | null>(null);
+  const [swapOptions, setSwapOptions] = useState<SwapOption[] | null>(null);
+  const [swapBusy, setSwapBusy] = useState(false);
+  const [swapError, setSwapError] = useState<string | null>(null);
+
+  // ── support: user → admin message ──
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportMsg, setSupportMsg] = useState('');
+  const [supportBusy, setSupportBusy] = useState(false);
+  const sendSupport = async () => {
+    if (supportBusy) return;
+    setSupportBusy(true);
+    try {
+      const r = await fetch('/api/support', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: supportMsg,
+          name: profile.fullName ?? undefined,
+          email: profile.email ?? undefined,
+        }),
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(j?.error ?? 'Could not send');
+      setSupportOpen(false);
+      setSupportMsg('');
+      toast.success('Message sent — we usually reply within 24 hours.');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not send — please try again.');
+    } finally {
+      setSupportBusy(false);
+    }
+  };
+
+  const openSwap = useCallback((day: number, slot: string, meal: Meal) => {
+    setSwapTarget({ day, slot, meal });
+    setSwapOptions(null);
+    setSwapError(null);
+    setSwapBusy(false);
+    fetch('/api/plan/swap-options', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profileId: profile.id, day, slot }),
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load swaps'))))
+      .then((j) => setSwapOptions(j.candidates ?? []))
+      .catch((e) => setSwapError(e instanceof Error ? e.message : 'Could not load swaps'));
+  }, [profile.id]);
+
+  const applySwap = useCallback((recipeId: string) => {
+    if (!swapTarget || swapBusy) return;
+    setSwapBusy(true);
+    setSwapError(null);
+    fetch('/api/plan/swap', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profileId: profile.id, day: swapTarget.day, slot: swapTarget.slot, recipeId }),
+    })
+      .then(async (r) => {
+        const j = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(j?.error ?? 'Swap could not be verified — try another');
+        return j;
+      })
+      .then((j) => {
+        if (j?.plan && onPlanUpdate) onPlanUpdate(j.plan as PlanResult);
+        setSwapTarget(null);
+        setSwapOptions(null);
+      })
+      .catch((e) => setSwapError(e instanceof Error ? e.message : 'Swap failed'))
+      .finally(() => setSwapBusy(false));
+  }, [swapTarget, swapBusy, profile.id, onPlanUpdate]);
 
   const onSelect = useCallback(() => {
     if (!embla) return;
@@ -68,14 +166,13 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
   const pct = (v: number, target: number) => Math.min(120, Math.round((v / Math.max(1, target)) * 100));
 
   return (
-    <div className="god-root min-h-screen flex flex-col">
+    <div className="god-root min-h-[100dvh] flex flex-col">
       {/* ── header ── */}
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-black/45 backdrop-blur-xl">
+      <header className="god-safe-top sticky top-0 z-30 border-b border-white/5 bg-black/45 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#f5c84c] to-[#a8842a] flex items-center justify-center font-display font-black text-black shadow-[0_0_25px_rgba(212,175,55,0.35)]">A</div>
-            <div className="min-w-0">
-              <div className="font-display font-bold text-sm leading-tight truncate">AI Diet <span className="god-text-gold">Architect</span></div>
+            <FounderBrand variant="dark" />
+            <div className="min-w-0 hidden sm:block">
               <div className="text-[10px] text-white/35 truncate">
                 {GOAL_LABEL[profile.goal] ?? profile.goal} · {DIET_LABEL[profile.diet] ?? profile.diet} · {country?.flag} {profile.city}
               </div>
@@ -83,78 +180,99 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
           </div>
           <div className="flex items-center gap-2.5">
             {weather && (
-              <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-[#00e5ff]/25 bg-[#00e5ff]/8 px-3 py-1.5 text-xs text-[#7df3ff]">
+              <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-[#8FE8B0]/25 bg-[#8FE8B0]/8 px-3 py-1.5 text-xs text-[#C9F5DB]">
                 <CloudSun className="h-3.5 w-3.5" /> {weather.temperature}°C · {weather.description}
               </div>
             )}
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#f5c84c]">
-              <Star className="h-3 w-3 fill-[#f5c84c]" /> FOUNDER
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#C8F169]/30 bg-[#C8F169]/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#C8F169]">
+              <Star className="h-3 w-3 fill-[#C8F169]" /> FOUNDER
             </span>
+            <Button variant="ghost" size="icon" onClick={() => setSupportOpen(true)} aria-label="Message the team"
+              title="Message the team"
+              className="h-11 w-11 text-white/40 hover:text-white hover:bg-white/5">
+              <MessageCircle className="h-4 w-4" />
+            </Button>
             <Button variant="ghost" size="icon" onClick={onSignOut} aria-label="Start over"
-              className="text-white/40 hover:text-white hover:bg-white/5">
+              className="h-11 w-11 text-white/40 hover:text-white hover:bg-white/5">
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {/* ── AI audit verification banner ── */}
-        {plan.audit && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="god-panel rounded-2xl p-4 sm:p-5 mb-4 flex gap-3 items-start border-[#00e5ff]/20">
-            <BadgeCheck className="h-5 w-5 text-[#00e5ff] shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <div className="text-sm font-semibold mb-0.5 flex flex-wrap items-center gap-2">
-                Verified by the AI Audit Engine
-                <span className="rounded-full border border-[#00e5ff]/30 bg-[#00e5ff]/8 px-2 py-0.5 text-[10px] font-bold text-[#7df3ff]">
-                  {plan.audit.checksPassed}/{plan.audit.checksTotal} checks{plan.audit.score >= 80 ? ` · score ${plan.audit.score}/100` : ''}
-                </span>
-                {plan.audit.aiAudit === 'passed' && (
-                  <span className="rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/8 px-2 py-0.5 text-[10px] font-bold text-[#f5c84c]">AI CLINICAL REVIEW PASSED</span>
-                )}
-              </div>
-              <p className="text-white/45 text-xs leading-relaxed">
-                Every day was checked for energy bands, safety floors, allergens, diet compliance and macro math
-                {plan.audit.repairs.length > 0 ? ` — ${plan.audit.repairs.length} correction${plan.audit.repairs.length > 1 ? 's' : ''} applied before delivery.` : ' — no corrections were needed.'}
+      {/* ── user → admin support dialog ── */}
+      <Dialog open={supportOpen} onOpenChange={setSupportOpen}>
+        <DialogContent className="god-panel border-white/10 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><MessageCircle className="h-4 w-4 text-[#C8F169]" /> Message the Plate Architect team</DialogTitle>
+            <DialogDescription>
+              Questions about your plan, billing or anything else — we reply within 24 hours.
+              {profile.email ? ` We'll reach you at ${profile.email}.` : ' Leave your email so we can reply.'}
+            </DialogDescription>
+          </DialogHeader>
+          <textarea
+            value={supportMsg}
+            onChange={(e) => setSupportMsg(e.target.value)}
+            rows={5} maxLength={2000} autoFocus
+            placeholder="Type your message…"
+            className="w-full rounded-xl border border-white/10 bg-black/40 p-3 text-base text-white/85 placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-[#C8F169]/40"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] text-white/30">{supportMsg.length}/2000</span>
+            <Button onClick={sendSupport} disabled={supportBusy || supportMsg.trim().length < 5}
+              className="god-btn-gold rounded-xl h-10 px-5 text-sm font-semibold">
+              {supportBusy ? 'Sending…' : <>Send <Send className="ml-1.5 h-3.5 w-3.5" /></>}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 pb-2 sm:py-8">
+        {/* ── personalized greeting ── */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          className="god-panel god-panel-gold rounded-2xl p-4 sm:p-6 mb-3 sm:mb-4 relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight">
+                {greeting()}, <span className="god-text-gold">{firstName}</span> 👋
+              </h1>
+              <p className="text-white/55 text-sm mt-1.5 max-w-xl leading-relaxed">
+                {GOAL_LINE[profile.goal] ?? 'Your plan'} — made from the food you know, {profile.city ? `right there in ${profile.city}` : 'in your country'}
+                {weather ? `, and matched to today's ${weather.temperature}°C` : ''}.
               </p>
             </div>
-          </motion.div>
-        )}
-
-        {/* ── insight banner ── */}
-        {plan.insight && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="god-panel god-panel-gold rounded-2xl p-4 sm:p-5 mb-6 flex gap-3 items-start">
-            <Sparkles className="h-5 w-5 text-[#f5c84c] shrink-0 mt-0.5" />
-            <div>
-              <div className="text-sm font-semibold mb-0.5">Your architect&apos;s note</div>
-              <p className="text-white/55 text-sm leading-relaxed">{plan.insight}</p>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full border border-[#C8F169]/30 bg-[#C8F169]/10 px-3 py-1.5 text-[11px] font-bold text-[#C8F169] flex items-center gap-1.5">
+                <Star className="h-3 w-3 fill-[#C8F169]" /> MEMBER
+              </span>
             </div>
-          </motion.div>
-        )}
+          </div>
+        </motion.div>
 
-        {/* ── targets strip ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          <StatTile icon={<Flame className="h-4 w-4" />} label="Daily calories" value={Math.round(t.calories)} unit="kcal" />
-          <StatTile icon={<Gauge className="h-4 w-4" />} label="Protein" value={Math.round(t.protein)} unit="g" cyan />
-          <StatTile icon={<Gauge className="h-4 w-4" />} label="Carbs / Fat" value={`${Math.round(t.carbs)} / ${Math.round(t.fat)}`} unit="g" cyan />
-          <StatTile icon={<Droplets className="h-4 w-4" />} label="Water" value={t.water} unit="L" />
-        </div>
+        {/* ── MEAL PLAN FIRST: the safety banner, coach note and targets
+            strip live BELOW the tabs so the plan is the first content
+            after the greeting (owner directive 2026-09-22) ── */}
 
-        <Tabs defaultValue="coach" className="w-full">
-          <TabsList className="bg-white/5 border border-white/10 rounded-2xl p-1 h-auto w-full justify-start overflow-x-auto god-scrollbar">
-            {[
-              ['coach', 'Daily Coach', Activity],
-              ['plan', 'Meal Plan', UtensilsCrossed],
-              ['signals', 'Vital Signals', Sparkles],
-              ['macros', 'Macro Tracker', Gauge],
-              ['weather', "Today's Weather", CloudSun],
-              ['recipes', 'Recipes', BookOpen],
-            ].map(([v, label, Icon]) => (
-              <TabsTrigger key={v as string} value={v as string}
-                className="data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#f5c84c] data-[state=active]:to-[#d4af37] data-[state=active]:text-black rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold gap-1.5 data-[state=active]:shadow-[0_0_20px_rgba(212,175,55,0.3)] whitespace-nowrap">
-                <Icon className="h-4 w-4" /> {label as string}
+        <Tabs defaultValue="plan" className="w-full">
+          <TabsList className="hidden sm:flex bg-white/5 border border-white/10 rounded-2xl p-1 h-auto w-full justify-start overflow-x-auto god-scrollbar">
+            {DASH_TABS.map(([v, label, Icon]) => (
+              <TabsTrigger key={v} value={v}
+                className="text-white/55 hover:text-white data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#C8F169] data-[state=active]:to-[#A9D94A] data-[state=active]:text-black data-[state=active]:hover:text-black god-touch-min rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold gap-1.5 data-[state=active]:shadow-[0_0_20px_rgba(169,217,74,0.3)] whitespace-nowrap">
+                <Icon className="h-4 w-4" /> {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          {/* ── mobile app-style bottom tab bar (meal plan first) ── */}
+          <TabsList
+            className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 rounded-none border-t border-white/10 bg-[#07180F]/95 backdrop-blur-md sm:hidden"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+          >
+            {DASH_TABS.map(([v, label, Icon]) => (
+              <TabsTrigger key={v} value={v}
+                className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-none px-0.5 py-2 text-[9px] font-semibold leading-tight text-white/50 data-[state=active]:bg-transparent data-[state=active]:text-[#C8F169] data-[state=active]:shadow-none [&>svg]:h-5 [&>svg]:w-5">
+                <Icon className="h-5 w-5" /> {label}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -170,9 +288,9 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
               <h2 className="font-display text-xl font-bold">7-Day Plan · <span className="god-text-gold">swipe</span></h2>
               <div className="flex gap-2">
                 <Button variant="outline" size="icon" onClick={() => embla?.scrollPrev()} disabled={selectedDay === 0}
-                  className="god-btn-ghost rounded-full h-9 w-9" aria-label="Previous day"><ChevronLeft className="h-4 w-4" /></Button>
+                  className="god-btn-ghost rounded-full h-11 w-11" aria-label="Previous day"><ChevronLeft className="h-4 w-4" /></Button>
                 <Button variant="outline" size="icon" onClick={() => embla?.scrollNext()} disabled={selectedDay === plan.days.length - 1}
-                  className="god-btn-ghost rounded-full h-9 w-9" aria-label="Next day"><ChevronRight className="h-4 w-4" /></Button>
+                  className="god-btn-ghost rounded-full h-11 w-11" aria-label="Next day"><ChevronRight className="h-4 w-4" /></Button>
               </div>
             </div>
 
@@ -183,13 +301,14 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                     <div className="flex items-baseline justify-between mb-3">
                       <h3 className="font-semibold text-lg">{d.label}</h3>
                       <div className="text-xs text-white/40">
-                        <span className="text-[#f5c84c] font-bold">{d.totals.calories}</span> kcal ·
+                        <span className="text-[#C8F169] font-bold">{d.totals.calories}</span> kcal ·
                         P {d.totals.protein}g · C {d.totals.carbs}g · F {d.totals.fat}g
                       </div>
                     </div>
                     <div className="space-y-3">
                       {d.meals.map((m, mi) => (
-                        <MealCard key={m.id} meal={m} index={mi} onOpen={() => setRecipeMeal(m)} />
+                        <MealCard key={m.id} meal={m} index={mi} onOpen={() => setRecipeMeal(m)}
+                          onSwap={() => openSwap(d.day, m.slot, m)} />
                       ))}
                     </div>
                   </div>
@@ -197,11 +316,13 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
               </div>
             </div>
 
-            {/* day dots */}
-            <div className="flex justify-center gap-1.5 mt-5">
+            {/* day dots — 36px hit areas, small visual dots */}
+            <div className="flex justify-center gap-0.5 mt-3">
               {plan.days.map((d, i) => (
                 <button key={i} onClick={() => embla?.scrollTo(i)} aria-label={`Go to day ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${i === selectedDay ? 'w-7 bg-[#f5c84c]' : 'w-1.5 bg-white/20 hover:bg-white/40'}`} />
+                  className="flex min-h-[36px] min-w-[36px] items-center justify-center">
+                  <span className={`block h-1.5 rounded-full transition-all ${i === selectedDay ? 'w-7 bg-[#C8F169]' : 'w-1.5 bg-white/20 hover:bg-white/40'}`} />
+                </button>
               ))}
             </div>
           </TabsContent>
@@ -214,16 +335,16 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                 <div className="god-panel god-panel-gold rounded-3xl p-6 sm:p-7 relative overflow-hidden">
                   <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
                   <div className="flex items-center gap-2 mb-2">
-                    <Activity className="h-5 w-5 text-[#f5c84c]" />
+                    <Activity className="h-5 w-5 text-[#C8F169]" />
                     <h3 className="font-display text-lg font-bold">Vital Signals Report</h3>
-                    <span className="ml-auto rounded-full border border-[#f5c84c]/30 bg-[#f5c84c]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#f5c84c]">
+                    <span className="ml-auto rounded-full border border-[#C8F169]/30 bg-[#C8F169]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#C8F169]">
                       {plan.strategy.signalsDetected.length} SIGNAL{plan.strategy.signalsDetected.length > 1 ? 'S' : ''} FUSED
                     </span>
                   </div>
                   <p className="text-white/60 text-sm leading-relaxed">{plan.strategy.coachSummary}</p>
                   <div className="flex flex-wrap gap-1.5 mt-4">
                     {plan.strategy.signalsDetected.map((s) => (
-                      <span key={s} className="rounded-full border border-[#00e5ff]/25 bg-[#00e5ff]/8 px-3 py-1 text-[11px] text-[#7df3ff]">{s}</span>
+                      <span key={s} className="rounded-full border border-[#8FE8B0]/25 bg-[#8FE8B0]/8 px-3 py-1 text-[11px] text-[#C9F5DB]">{s}</span>
                     ))}
                   </div>
                 </div>
@@ -232,10 +353,10 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                 {plan.strategy.thermalScore !== 0 && (
                   <div className="god-panel rounded-3xl p-5 sm:p-6">
                     <div className="flex items-center justify-between mb-3">
-                      <h4 className="font-semibold flex items-center gap-2"><CloudSun className="h-4 w-4 text-[#00e5ff]" /> Thermal architecture</h4>
+                      <h4 className="font-semibold flex items-center gap-2"><CloudSun className="h-4 w-4 text-[#8FE8B0]" /> Thermal architecture</h4>
                       <div className="flex items-center gap-1">
                         {[-3, -2, -1, 0, 1, 2, 3].map((n) => (
-                          <span key={n} className={`h-2.5 w-6 rounded-sm ${plan.strategy!.thermalScore === n ? (n > 0 ? 'bg-[#00e5ff]' : n < 0 ? 'bg-[#f5c84c]' : 'bg-white/40') : 'bg-white/10'}`} />
+                          <span key={n} className={`h-2.5 w-6 rounded-sm ${plan.strategy!.thermalScore === n ? (n > 0 ? 'bg-[#8FE8B0]' : n < 0 ? 'bg-[#C8F169]' : 'bg-white/40') : 'bg-white/10'}`} />
                         ))}
                       </div>
                     </div>
@@ -247,12 +368,12 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                 <div className="grid lg:grid-cols-2 gap-4">
                   {/* nutrient priorities */}
                   <div className="god-panel rounded-3xl p-5 sm:p-6">
-                    <h4 className="font-semibold mb-1 flex items-center gap-2"><ArrowUpRight className="h-4 w-4 text-[#f5c84c]" /> Nutrient priorities</h4>
+                    <h4 className="font-semibold mb-1 flex items-center gap-2"><ArrowUpRight className="h-4 w-4 text-[#C8F169]" /> Nutrient priorities</h4>
                     <p className="text-xs text-white/35 mb-4">Food-first, built from your local markets — never pills first.</p>
                     <div className="space-y-3">
                       {plan.strategy.emphasize.map((e) => (
-                        <div key={e.nutrient} className="rounded-2xl border border-[#f5c84c]/15 bg-[#f5c84c]/[0.04] p-4">
-                          <div className="font-semibold text-sm text-[#f5c84c]">{e.nutrient}</div>
+                        <div key={e.nutrient} className="rounded-2xl border border-[#C8F169]/15 bg-[#C8F169]/[0.04] p-4">
+                          <div className="font-semibold text-sm text-[#C8F169]">{e.nutrient}</div>
                           <p className="text-white/55 text-xs leading-relaxed mt-1">{e.why}</p>
                           {e.foods.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-2">
@@ -270,11 +391,11 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                   {/* timing + reduce */}
                   <div className="space-y-4">
                     <div className="god-panel rounded-3xl p-5 sm:p-6">
-                      <h4 className="font-semibold mb-3 flex items-center gap-2"><Clock3 className="h-4 w-4 text-[#00e5ff]" /> Timing architecture</h4>
+                      <h4 className="font-semibold mb-3 flex items-center gap-2"><Clock3 className="h-4 w-4 text-[#8FE8B0]" /> Timing architecture</h4>
                       <ul className="space-y-2">
                         {plan.strategy.mealTiming.map((t) => (
                           <li key={t} className="flex gap-2.5 text-sm text-white/55 leading-relaxed">
-                            <Check className="h-4 w-4 text-[#00e5ff] shrink-0 mt-0.5" /> {t}
+                            <Check className="h-4 w-4 text-[#8FE8B0] shrink-0 mt-0.5" /> {t}
                           </li>
                         ))}
                         {plan.strategy.mealTiming.length === 0 && <li className="text-white/35 text-sm">Your existing rhythm works — no special timing rules.</li>}
@@ -301,16 +422,16 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                   plan.strategy!.protocols[k].length > 0 ? (
                     <div key={k} className="god-panel rounded-3xl p-5 sm:p-6">
                       <h4 className="font-semibold mb-3 capitalize flex items-center gap-2">
-                        {k === 'mood' ? <Sparkles className="h-4 w-4 text-[#00e5ff]" /> :
-                         k === 'gut' ? <UtensilsCrossed className="h-4 w-4 text-[#00e5ff]" /> :
-                         k === 'detox' ? <ShieldAlert className="h-4 w-4 text-[#00e5ff]" /> :
-                         <BadgeCheck className="h-4 w-4 text-[#00e5ff]" />}
-                        {k === 'detox' ? 'Biotransformation support' : k === 'gut' ? 'Gut protocol' : k === 'mood' ? 'Mood & mind protocol' : 'Recovery protocol'}
+                        {k === 'mood' ? <Sparkles className="h-4 w-4 text-[#8FE8B0]" /> :
+                         k === 'gut' ? <UtensilsCrossed className="h-4 w-4 text-[#8FE8B0]" /> :
+                         k === 'detox' ? <ShieldAlert className="h-4 w-4 text-[#8FE8B0]" /> :
+                         <BadgeCheck className="h-4 w-4 text-[#8FE8B0]" />}
+                        {k === 'detox' ? 'Natural cleanse support' : k === 'gut' ? 'Gut comfort plan' : k === 'mood' ? 'Mood & mind care' : 'Recovery care'}
                       </h4>
                       <ul className="space-y-2">
                         {plan.strategy!.protocols[k].map((p) => (
                           <li key={p} className="flex gap-2.5 text-sm text-white/55 leading-relaxed">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#f5c84c] shrink-0 mt-2" /> {p}
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#C8F169] shrink-0 mt-2" /> {p}
                           </li>
                         ))}
                       </ul>
@@ -321,11 +442,11 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                 {/* target adjustments */}
                 {plan.strategy.targetAdjust.length > 0 && (
                   <div className="god-panel rounded-3xl p-5 sm:p-6">
-                    <h4 className="font-semibold mb-3 flex items-center gap-2"><Gauge className="h-4 w-4 text-[#f5c84c]" /> Target adjustments applied</h4>
+                    <h4 className="font-semibold mb-3 flex items-center gap-2"><Gauge className="h-4 w-4 text-[#C8F169]" /> Target adjustments applied</h4>
                     <ul className="space-y-2">
                       {plan.strategy.targetAdjust.map((ta, i) => (
                         <li key={i} className="flex gap-2.5 text-sm text-white/55 leading-relaxed">
-                          <Check className="h-4 w-4 text-[#f5c84c] shrink-0 mt-0.5" /> {ta.note}
+                          <Check className="h-4 w-4 text-[#C8F169] shrink-0 mt-0.5" /> {ta.note}
                         </li>
                       ))}
                     </ul>
@@ -373,8 +494,8 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                 <p className="text-xs text-white/35 mb-5">{todayPlan?.label} — follow the plan and you land within ±5% of every target.</p>
                 <div className="space-y-4">
                   {[
-                    { label: 'Calories', v: todayPlan?.totals.calories ?? 0, target: t.calories, color: 'from-[#a8842a] to-[#f5c84c]', unit: 'kcal' },
-                    { label: 'Protein', v: todayPlan?.totals.protein ?? 0, target: t.protein, color: 'from-[#0891b2] to-[#00e5ff]', unit: 'g' },
+                    { label: 'Calories', v: todayPlan?.totals.calories ?? 0, target: t.calories, color: 'from-[#7CB23D] to-[#C8F169]', unit: 'kcal' },
+                    { label: 'Protein', v: todayPlan?.totals.protein ?? 0, target: t.protein, color: 'from-[#0891b2] to-[#8FE8B0]', unit: 'g' },
                     { label: 'Carbs', v: todayPlan?.totals.carbs ?? 0, target: t.carbs, color: 'from-[#059669] to-[#34d399]', unit: 'g' },
                     { label: 'Fat', v: todayPlan?.totals.fat ?? 0, target: t.fat, color: 'from-[#b45309] to-[#fbbf24]', unit: 'g' },
                   ].map((r) => (
@@ -391,7 +512,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                     </div>
                   ))}
                 </div>
-                <div className="mt-5 flex items-center gap-2 text-xs text-[#7df3ff] bg-[#00e5ff]/8 border border-[#00e5ff]/25 rounded-xl px-3.5 py-2.5">
+                <div className="mt-5 flex items-center gap-2 text-xs text-[#C9F5DB] bg-[#8FE8B0]/8 border border-[#8FE8B0]/25 rounded-xl px-3.5 py-2.5">
                   <Droplets className="h-4 w-4 shrink-0" /> Hydration goal: {t.water} L/day — add a glass with every meal.
                 </div>
               </div>
@@ -411,14 +532,14 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                           {d.totals.calories}
                         </div>
                         <motion.div initial={{ height: 0 }} animate={{ height: hPx }} transition={{ duration: 0.7, delay: d.day * 0.05 }}
-                          className={`w-full max-w-[34px] rounded-t-lg bg-gradient-to-t ${over ? 'from-[#7f1d1d] to-[#f87171]' : under ? 'from-[#78350f] to-[#fbbf24]' : 'from-[#a8842a] to-[#f5c84c]'}`} />
+                          className={`w-full max-w-[34px] rounded-t-lg bg-gradient-to-t ${over ? 'from-[#7f1d1d] to-[#f87171]' : under ? 'from-[#78350f] to-[#fbbf24]' : 'from-[#7CB23D] to-[#C8F169]'}`} />
                         <div className="text-[10px] text-white/35">D{d.day}</div>
                       </div>
                     );
                   })}
                 </div>
                 <div className="mt-4 flex items-center gap-2 text-xs text-white/40">
-                  <Trophy className="h-4 w-4 text-[#f5c84c]" />
+                  <Trophy className="h-4 w-4 text-[#C8F169]" />
                   Consistency beats perfection — stay within the gold band 5 of 7 days.
                 </div>
               </div>
@@ -434,7 +555,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                   <div className="relative flex flex-col sm:flex-row sm:items-center gap-4">
                     <div className="text-6xl god-float" aria-hidden>{weather.temperature >= 24 ? '☀️' : weather.temperature >= 15 ? '⛅' : '🌧️'}</div>
                     <div className="flex-1">
-                      <div className="text-xs uppercase tracking-[0.2em] text-[#00e5ff]/80 font-bold mb-1">{profile.city} · Live</div>
+                      <div className="text-xs uppercase tracking-[0.2em] text-[#8FE8B0]/80 font-bold mb-1">{profile.city} · Live</div>
                       <div className="font-display text-3xl font-black">{weather.temperature}°C <span className="text-lg text-white/50 font-medium">{weather.description}</span></div>
                       <p className="text-white/50 text-sm mt-1.5 max-w-lg">
                         {weather.band === 'hot' || weather.band === 'warm'
@@ -483,12 +604,54 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
           </TabsContent>
         </Tabs>
 
+        {/* ── below the plan: safety check + coach note + targets ── */}
+        {plan.audit && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            className="god-panel rounded-2xl p-4 sm:p-5 mt-6 flex gap-3 items-start border-[#8FE8B0]/20">
+            <BadgeCheck className="h-5 w-5 text-[#8FE8B0] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <div className="text-sm font-semibold mb-0.5 flex flex-wrap items-center gap-2">
+                Your plan was checked for safety before it reached you
+                <span className="rounded-full border border-[#8FE8B0]/30 bg-[#8FE8B0]/8 px-2 py-0.5 text-[10px] font-bold text-[#C9F5DB]">
+                  {plan.audit.checksPassed} of {plan.audit.checksTotal} checks passed
+                </span>
+                {plan.audit.aiAudit === 'passed' && (
+                  <span className="rounded-full border border-[#C8F169]/30 bg-[#C8F169]/8 px-2 py-0.5 text-[10px] font-bold text-[#C8F169]">EXTRA REVIEW DONE ✓</span>
+                )}
+              </div>
+              <p className="text-white/55 text-xs leading-relaxed">
+                We check every day for the right calories, enough protein, your allergies and your food choices
+                {plan.audit.repairs.length > 0 ? ` — and we quietly improved ${plan.audit.repairs.length} meal${plan.audit.repairs.length > 1 ? 's' : ''} for you before showing this.` : ' — everything was good on the first try.'}
+              </p>
+            </div>
+          </motion.div>
+        )}
+        {plan.insight && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            className="god-panel rounded-2xl p-4 sm:p-5 mt-4 flex gap-3 items-start">
+            <Sparkles className="h-5 w-5 text-[#C8F169] shrink-0 mt-0.5" />
+            <div>
+              <div className="text-sm font-semibold mb-0.5">A note from your coach</div>
+              <p className="text-white/55 text-sm leading-relaxed">{plan.insight}</p>
+            </div>
+          </motion.div>
+        )}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+          <StatTile icon={<Flame className="h-4 w-4" />} label="Daily calories" value={Math.round(t.calories)} unit="kcal" />
+          <StatTile icon={<Gauge className="h-4 w-4" />} label="Protein" value={Math.round(t.protein)} unit="g" cyan />
+          <StatTile icon={<Gauge className="h-4 w-4" />} label="Carbs / Fat" value={`${Math.round(t.carbs)} / ${Math.round(t.fat)}`} unit="g" cyan />
+          <StatTile icon={<Droplets className="h-4 w-4" />} label="Water" value={t.water} unit="L" />
+        </div>
+
+        {/* spacer so the fixed mobile tab bar never covers content */}
+        <div className="h-20 sm:hidden" aria-hidden />
+
         {/* ── compliance footer ── */}
         <p className="mt-10 text-center text-[10px] text-white/25 leading-relaxed max-w-xl mx-auto">
-          Your plan is AI-generated and verified by our AI Audit Engine for internal accuracy. It provides general
+          Your plan is prepared by AI and double-checked by our safety system before it reaches you. It provides general
           nutrition information only — it is not medical advice, diagnosis or treatment. Consult a qualified
           healthcare professional before changing your diet.{' '}
-          <a href="/disclaimer" className="underline underline-offset-2 hover:text-white/50">Full disclaimer</a>
+          <a href="/disclaimer" className="underline underline-offset-2 hover:text-white/50 inline-block py-3.5">Full disclaimer</a>
         </p>
       </main>
 
@@ -502,7 +665,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                   className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-6 right-6">
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#00e5ff] font-bold">{SLOT_META[recipeMeal.slot]?.label ?? recipeMeal.slot}</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#8FE8B0] font-bold">{SLOT_META[recipeMeal.slot]?.label ?? recipeMeal.slot}</div>
                   <DialogHeader className="mt-0.5">
                     <DialogTitle className="font-display text-xl text-left">{recipeMeal.name}</DialogTitle>
                   </DialogHeader>
@@ -511,7 +674,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
               <DialogDescription className="sr-only">Recipe and macro details for {recipeMeal.name}</DialogDescription>
 
               {recipeMeal.why && (
-                <div className="mb-4 text-sm text-[#f5c84c]/90 bg-[#f5c84c]/8 border border-[#f5c84c]/25 rounded-xl px-3.5 py-2.5">
+                <div className="mb-4 text-sm text-[#C8F169]/90 bg-[#C8F169]/8 border border-[#C8F169]/25 rounded-xl px-3.5 py-2.5">
                   ✦ {recipeMeal.why}
                 </div>
               )}
@@ -522,13 +685,13 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
                   [`${recipeMeal.carbs}g`, 'carbs'], [`${recipeMeal.fat}g`, 'fat'],
                 ].map(([v, l]) => (
                   <div key={l as string} className="rounded-xl bg-white/5 border border-white/10 py-2.5">
-                    <div className="font-display font-bold text-[#f5c84c]">{v}</div>
+                    <div className="font-display font-bold text-[#C8F169]">{v}</div>
                     <div className="text-[10px] text-white/40 uppercase tracking-wider">{l}</div>
                   </div>
                 ))}
               </div>
 
-              <h4 className="text-sm font-bold mb-2 flex items-center gap-1.5"><UtensilsCrossed className="h-4 w-4 text-[#f5c84c]" /> Ingredients · ~{recipeMeal.prepMinutes} min</h4>
+              <h4 className="text-sm font-bold mb-2 flex items-center gap-1.5"><UtensilsCrossed className="h-4 w-4 text-[#C8F169]" /> Ingredients · ~{recipeMeal.prepMinutes} min</h4>
               <ul className="space-y-1.5 mb-5">
                 {recipeMeal.ingredients.map((ing, i) => (
                   <li key={i} className="flex justify-between text-sm border-b border-white/5 pb-1.5">
@@ -542,7 +705,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
               <ol className="space-y-2.5 mb-2">
                 {recipeMeal.instructions.map((s, i) => (
                   <li key={i} className="flex gap-3 text-sm text-white/65 leading-relaxed">
-                    <span className="h-5.5 w-5.5 h-6 w-6 shrink-0 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/35 text-[#7df3ff] text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                    <span className="h-5.5 w-5.5 h-6 w-6 shrink-0 rounded-full bg-[#8FE8B0]/10 border border-[#8FE8B0]/35 text-[#C9F5DB] text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
                     {s}
                   </li>
                 ))}
@@ -551,6 +714,16 @@ export default function Dashboard({ profile, plan, weather, onSignOut }: Props) 
           )}
         </DialogContent>
       </Dialog>
+
+      {/* meal swap sheet — server-filtered options, fail-closed on audit findings */}
+      <SwapSheet
+        target={swapTarget}
+        options={swapOptions}
+        busy={swapBusy}
+        error={swapError}
+        onApply={applySwap}
+        onClose={() => { setSwapTarget(null); setSwapOptions(null); }}
+      />
     </div>
   );
 }
@@ -559,7 +732,7 @@ function StatTile({ icon, label, value, unit, cyan }: { icon: React.ReactNode; l
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
       className="god-panel rounded-2xl p-4">
-      <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold mb-1.5 ${cyan ? 'text-[#7df3ff]' : 'text-[#f5c84c]'}`}>
+      <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold mb-1.5 ${cyan ? 'text-[#C9F5DB]' : 'text-[#C8F169]'}`}>
         {icon} {label}
       </div>
       <div className="font-display text-2xl font-black tabular-nums">
@@ -598,7 +771,7 @@ function CountUp({ value, duration = 900 }: { value: string | number; duration?:
   return <>{display}</>;
 }
 
-function MealCard({ meal: m, index, onOpen, compact }: { meal: Meal; index: number; onOpen: () => void; compact?: boolean }) {
+function MealCard({ meal: m, index, onOpen, onSwap, compact }: { meal: Meal; index: number; onOpen: () => void; onSwap?: () => void; compact?: boolean }) {
   const img = foodImage(m.name, m.slot as 'breakfast');
   return (
     <motion.button initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.06 }}
@@ -608,18 +781,28 @@ function MealCard({ meal: m, index, onOpen, compact }: { meal: Meal; index: numb
         <img src={img.url} alt={m.name} className={compact ? 'h-16 w-16 rounded-2xl object-cover shrink-0' : 'h-20 sm:h-24 w-20 sm:w-24 rounded-2xl object-cover shrink-0'} />
         <div className="min-w-0 flex-1 py-1">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-[#00e5ff]/85 font-bold">{SLOT_META[m.slot]?.icon} {SLOT_META[m.slot]?.label ?? m.slot}</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[#8FE8B0]/85 font-bold">{SLOT_META[m.slot]?.icon} {SLOT_META[m.slot]?.label ?? m.slot}</span>
             {m.localName && <span className="text-[10px] text-white/30 truncate">{m.localName}</span>}
           </div>
           <div className="font-semibold text-sm sm:text-base truncate">{m.name}</div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11px] text-white/45">
-            <span className="text-[#f5c84c] font-bold">{m.calories} kcal</span>
+            <span className="text-[#C8F169] font-bold">{m.calories} kcal</span>
             <span>P {m.protein}g</span><span>C {m.carbs}g</span><span>F {m.fat}g</span>
             <span className="flex items-center gap-0.5"><Clock10 /> {m.prepMinutes}m</span>
           </div>
           {m.why && !compact && <div className="text-[11px] text-white/35 mt-1.5 line-clamp-1">✦ {m.why}</div>}
         </div>
         <div className="self-center shrink-0 pr-1 flex items-center gap-2">
+          {onSwap && (
+            <span
+              role="button" tabIndex={0}
+              onClick={(e) => { e.stopPropagation(); onSwap(); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); onSwap(); } }}
+              aria-label={`Swap ${m.name}`}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#C8F169]/30 bg-[#C8F169]/8 px-3.5 text-[11px] font-semibold text-[#C8F169] gap-1 hover:bg-[#C8F169]/15 transition-colors cursor-pointer">
+              <RefreshCw className="h-3 w-3" /> Swap
+            </span>
+          )}
           <span className="hidden sm:flex h-8 items-center rounded-full border border-white/12 px-3 text-[11px] text-white/55 gap-1">
             <BookOpen className="h-3 w-3" /> Recipe
           </span>
@@ -627,6 +810,72 @@ function MealCard({ meal: m, index, onOpen, compact }: { meal: Meal; index: numb
         </div>
       </div>
     </motion.button>
+  );
+}
+
+/** Swap options for one meal slot — server-filtered, macro-fit ranked, favorites first. */
+interface SwapOption {
+  id: string; name: string; emoji: string; mealType: string;
+  calories: number; protein: number; carbs: number; fat: number;
+  prepMinutes: number; liked: boolean;
+}
+
+function SwapSheet({ target, options, busy, error, onApply, onClose }: {
+  target: { day: number; slot: string; meal: Meal } | null;
+  options: SwapOption[] | null;
+  busy: boolean;
+  error: string | null;
+  onApply: (recipeId: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog open={!!target} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="god-panel rounded-3xl max-w-lg border-[#C8F169]/20 max-h-[85vh] overflow-y-auto god-scrollbar">
+        <DialogHeader>
+          <DialogTitle className="font-display flex items-center gap-2">
+            <RefreshCw className="h-4 w-4 text-[#C8F169]" /> Swap {SLOT_META[target?.slot ?? '']?.label ?? target?.slot}
+          </DialogTitle>
+          <DialogDescription className="text-white/45 text-sm">
+            {target?.meal.name} · {target?.meal.calories} kcal — pick a replacement. Every option passes your diet, allergen and food choices and allergies — your day rebalances automatically when you swap.
+          </DialogDescription>
+        </DialogHeader>
+        {error && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-300 flex items-center gap-2">
+            <X className="h-3.5 w-3.5 shrink-0" /> {error}
+          </div>
+        )}
+        {options === null ? (
+          <div className="py-8 text-center text-sm text-white/40">Loading compliant swaps…</div>
+        ) : options.length === 0 ? (
+          <div className="py-8 text-center text-sm text-white/40">No compliant alternatives for this slot — your plan is already the best fit.</div>
+        ) : (
+          <div className="space-y-2.5">
+            {options.map((o) => (
+              <button key={o.id} onClick={() => onApply(o.id)} disabled={busy}
+                className="w-full god-option rounded-2xl p-3.5 text-left flex items-center gap-3 disabled:opacity-50 hover:border-[#C8F169]/30 transition-colors">
+                <span className="text-2xl shrink-0" aria-hidden>{o.emoji}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="font-semibold text-sm truncate">{o.name}</span>
+                    {o.liked && (
+                      <span className="shrink-0 rounded-full border border-[#C8F169]/40 bg-[#C8F169]/10 px-2 py-0.5 text-[9px] font-bold text-[#C8F169] flex items-center gap-1">
+                        <Heart className="h-2.5 w-2.5" /> LOVED
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap gap-x-3 text-[11px] text-white/45 mt-0.5">
+                    <span className="text-[#C8F169] font-bold">{o.calories} kcal</span>
+                    <span>P {o.protein}g</span><span>C {o.carbs}g</span><span>F {o.fat}g</span>
+                    <span>{o.prepMinutes}m</span>
+                  </span>
+                </span>
+                <RefreshCw className={`h-4 w-4 shrink-0 ${busy ? 'text-white/20' : 'text-[#C8F169]'}`} />
+              </button>
+            ))}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 

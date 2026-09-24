@@ -1,7 +1,7 @@
 import LegalShell from '@/components/legal/LegalShell';
 
 export const metadata = {
-  title: 'Medical & AI Disclaimer · AI Diet Architect',
+  title: 'Medical & AI Disclaimer · Plate Architect',
   description: 'What this product is, what it is not, and how our AI generation and auditing works.',
 };
 
@@ -27,7 +27,7 @@ export default function DisclaimerPage() {
         {
           heading: 'Not medical advice',
           paragraphs: [
-            'AI Diet Architect provides general nutrition and wellness information for healthy adults. It does not provide medical advice, diagnosis, or treatment, and using it does not create any doctor-patient or dietitian-patient relationship. Nutrition is one input into health; only a qualified healthcare professional who knows your history can advise you medically.',
+            'Plate Architect provides general nutrition and wellness information for healthy adults. It does not provide medical advice, diagnosis, or treatment, and using it does not create any doctor-patient or dietitian-patient relationship. Nutrition is one input into health; only a qualified healthcare professional who knows your history can advise you medically.',
           ],
         },
         {

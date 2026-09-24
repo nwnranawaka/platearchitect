@@ -14,6 +14,7 @@ export interface CountryInfo {
 }
 
 export const COUNTRIES: CountryInfo[] = [
+  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', city: 'Dubai', lat: 25.20, lon: 55.27, cuisine: 'middle_eastern', climate: 'arid' },
   { code: 'US', name: 'United States', flag: '🇺🇸', city: 'New York', lat: 40.71, lon: -74.01, cuisine: 'western', climate: 'temperate' },
   { code: 'CA', name: 'Canada', flag: '🇨🇦', city: 'Toronto', lat: 43.65, lon: -79.38, cuisine: 'western', climate: 'continental' },
   { code: 'MX', name: 'Mexico', flag: '🇲🇽', city: 'Mexico City', lat: 19.43, lon: -99.13, cuisine: 'latin_american', climate: 'temperate' },

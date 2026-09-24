@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Architect — Brand Identity Board v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#050507; --panel:#0c0d10; --paper:#FAF7F0; --paper-dim:#EDE9E0;
+    --gold:#D4AF37; --gold-light:#F5C84C; --gold-deep:#A97F1E;
+    --blueprint:#2B4FC4; --muted:#8b94a3; --hairline:rgba(255,255,255,.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--paper);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .mono{font-family:'Geist Mono',ui-monospace,monospace}
+  .si{font-family:'Noto Sans Sinhala','Space Grotesk',sans-serif}
+  section{max-width:1060px;margin:0 auto;padding:72px 32px;border-bottom:1px solid var(--hairline)}
+  .kicker{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+  h1{font-size:clamp(28px,4.4vw,44px);font-weight:600;letter-spacing:-.01em;line-height:1.12}
+  h2{font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
+  p.lead{font-size:17px;line-height:1.65;color:#c9cdd6;max-width:74ch}
+  .small{font-size:13px;color:var(--muted);line-height:1.6}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--hairline);border-radius:14px;padding:22px}
+  .card img{width:100%;height:auto;display:block}
+  .light{background:var(--paper);color:var(--ink)}
+  .light .small{color:#5a6070}
+  .chip{display:inline-block;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.12em;padding:5px 10px;border:1px solid var(--hairline);border-radius:999px;color:#c9cdd6;margin:3px 4px 3px 0}
+  .swatch{height:86px;border-radius:10px;border:1px solid var(--hairline)}
+  .rule{height:3px;background:var(--gold);width:64px;margin:18px 0}
+  .cover{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--hairline)}
+  .cover img{max-width:min(760px,88vw);height:auto}
+  .slogan-master{font-size:clamp(22px,3.4vw,34px);font-weight:500;letter-spacing:.01em;margin-top:44px}
+  .slogan-master em{font-style:normal;color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top;line-height:1.5}
+  th{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  td.dim{color:#c9cdd6;max-width:52ch}
+  .num{font-family:'Geist Mono',monospace;color:var(--gold);font-size:12px;letter-spacing:.14em}
+  ul.clean{list-style:none}
+  ul.clean li{padding:9px 0 9px 26px;position:relative;line-height:1.55;color:#c9cdd6;font-size:15px}
+  ul.clean li::before{content:"—";position:absolute;left:0;color:var(--gold)}
+  .footer{padding:44px 32px;text-align:center}
+  .lockline{width:100%;height:auto;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+
+<!-- ══════════ COVER ══════════ -->
+<section class="cover">
+  <img src="../logo/pa-lockup-reversed.svg" alt="Plate Architect logo">
+  <div class="slogan-master">Your plate, <em>engineered.</em></div>
+  <p class="small mono" style="margin-top:18px;letter-spacing:.22em">BRAND IDENTITY BOARD · V1.0 · 2026-09-16</p>
+</section>
+
+<!-- ══════════ THE IDEA ══════════ -->
+<section>
+  <div class="kicker">01 · The idea</div>
+  <h2>A plate, drawn like a building.</h2>
+  <p class="lead">Every nutrition brand on earth owns the same visual landfill: leaves, apples, hearts,
+  swooshing humans. <strong>Plate Architect owns precision.</strong> The product's structural claim is that
+  nothing reaches the user without passing a 27-gate audit — so the mark is a plate rendered as an
+  <strong>architectural technical drawing</strong>: the rim is the wall, the sections are chords, the gold
+  dot is the origin datum every measurement is taken from, and the dimension line is the audit made
+  visible. No competitor can follow us here without looking like a copy.</p>
+  <div class="rule"></div>
+  <ul class="clean">
+    <li><strong>The rim (heavy stroke)</strong> — the structure. Load-bearing, like the NASM math underneath every plan.</li>
+    <li><strong>The well + full cross (hairline)</strong> — the plate quartered into sections; drafting precision, not decoration.</li>
+    <li><strong>The gold datum (center)</strong> — the single point all 27 measurements reference. Audit = origin.</li>
+    <li><strong>The dimension line (large formats)</strong> — extension lines never touch the object. Correct drafting etiquette, always.</li>
+  </ul>
+</section>
+
+<!-- ══════════ THE MARK ══════════ -->
+<section>
+  <div class="kicker">02 · The mark</div>
+  <h2>The Drafted Plate</h2>
+  <p class="lead">Geometry is computed, not drawn by hand — every asset regenerates from
+  <span class="mono">brand/foundry.mjs</span>, the single source of truth (same convention as
+  <span class="mono">src/lib/pricing.ts</span>).</p>
+  <div class="grid g4" style="margin-top:22px">
+    <div class="card light"><img src="../logo/pa-mark.svg" alt="mark ink"><div class="small" style="margin-top:12px">Ink on paper · primary</div></div>
+    <div class="card"><img src="../logo/pa-mark-reversed.svg" alt="mark reversed"><div class="small" style="margin-top:12px">Paper on ink · dark surfaces</div></div>
+    <div class="card"><img src="../logo/pa-mark-blueprint.svg" alt="blueprint mark"><div class="small" style="margin-top:12px">Blueprint mode · print, stickers, docs</div></div>
+    <div class="card"><img src="../logo/pa-mark-mono.svg" alt="mono mark" style="filter:invert(1)"><div class="small" style="margin-top:12px">Mono (currentColor) · one-color print</div></div>
+  </div>
+  <div class="card light" style="margin-top:18px"><img src="../logo/pa-mark-detailed.svg" alt="detailed mark">
+    <div class="small" style="margin-top:12px"><strong>Detailed variant</strong> — adds the vegetable-half poché hatch + dimension line. Large formats only (≥240&nbsp;px): report covers, posters, packaging, og-banner.</div></div>
+</section>
+
+<!-- ══════════ WORDMARK ══════════ -->
+<section>
+  <div class="kicker">03 · The wordmark</div>
+  <h2>A blueprint title block.</h2>
+  <p class="lead">Custom-drawn geometric capitals — no font file, pure paths, ours forever.
+  Set like an architectural title block: <strong>PLATE</strong> tracked wide over
+  <strong>ARCHITECT</strong> set tight, centered into a stable pyramid. The crossbar of every
+  <strong>A</strong> is a dimension line: ink bar, gold overshoot stubs, end ticks — the audit signature
+  carried inside the letterforms.</p>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card light"><img src="../logo/pa-wordmark.svg" alt="wordmark"><div class="small" style="margin-top:12px">Title block · light</div></div>
+    <div class="card"><img src="../logo/pa-wordmark-reversed.svg" alt="wordmark reversed"><div class="small" style="margin-top:12px">Title block · reversed</div></div>
+  </div>
+</section>
+
+<!-- ══════════ LOCKUPS ══════════ -->
+<section>
+  <div class="kicker">04 · Lockups & clear space</div>
+  <h2>One logo, three postures.</h2>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card light" style="grid-column:1/-1"><img src="../logo/pa-lockup.svg" alt="primary lockup"><div class="small" style="margin-top:12px"><strong>Primary horizontal</strong> — website header, invoices, email. Minimum width 220&nbsp;px; below that use the one-liner or mark alone.</div></div>
+    <div class="card"><img src="../logo/pa-lockup-stacked-reversed.svg" alt="stacked lockup"><div class="small" style="margin-top:12px"><strong>Stacked</strong> — og-image, email header, sticker, T-shirt.</div></div>
+    <div class="card"><img src="../logo/pa-wordmark-oneline-reversed.svg" alt="one-line wordmark"><div class="small" style="margin-top:12px"><strong>Navbar one-liner</strong> — app chrome, 20–28&nbsp;px height.</div></div>
+  </div>
+  <div class="rule"></div>
+  <p class="small">Clear space: keep a margin of at least <span class="mono">0.5×</span> the mark's diameter on all sides (the plate's rim is the ruler).
+  Minimum sizes — lockup: 220&nbsp;px wide · wordmark block: 120&nbsp;px wide · mark alone: 24&nbsp;px · below 24&nbsp;px use the app icon.</p>
+</section>
+
+<!-- ══════════ APP ICON ══════════ -->
+<section>
+  <div class="kicker">05 · App icon</div>
+  <h2>Ink tile, paper drawing.</h2>
+  <div class="grid g3" style="margin-top:22px;align-items:start">
+    <div class="card" style="text-align:center"><img src="../logo/favicon.svg" alt="app icon" style="width:132px;margin:0 auto"><div class="small" style="margin-top:12px">iOS / PWA / favicon</div></div>
+    <div class="card" style="text-align:center"><img src="../logo/maskable.svg" alt="maskable icon" style="width:132px;margin:0 auto"><div class="small" style="margin-top:12px">Android maskable (safe zone)</div></div>
+    <div class="card" style="text-align:center"><img src="../logo/favicon-blueprint.svg" alt="blueprint icon" style="width:132px;margin:0 auto"><div class="small" style="margin-top:12px">Blueprint alt (marketing)</div></div>
+  </div>
+  <div class="rule"></div>
+  <p class="small">Ready-to-ship rasters in <span class="mono">brand/logo/png/</span>:
+  icon-512 · icon-192 · icon-1024 · favicon-48 · apple-touch-icon (180) · maskable-512 · og-preview (1200×630). Drop-in compatible with the current <span class="mono">public/icons/</span> layout.</p>
+</section>
+
+<!-- ══════════ COLOR ══════════ -->
+<section>
+  <div class="kicker">06 · Color</div>
+  <h2>Ink, paper, gold. Blueprint on call.</h2>
+  <div class="grid g4" style="margin-top:22px">
+    <div><div class="swatch" style="background:#050507"></div><div class="mono" style="margin-top:8px">Drafting Ink<br>#050507</div><div class="small">Primary surface + strokes on paper</div></div>
+    <div><div class="swatch" style="background:#FAF7F0"></div><div class="mono" style="margin-top:8px">Paper<br>#FAF7F0</div><div class="small">Warm drafting paper — not clinical white</div></div>
+    <div><div class="swatch" style="background:linear-gradient(90deg,#F5C84C,#D4AF37,#A97F1E)"></div><div class="mono" style="margin-top:8px">Datum Gold<br>#D4AF37 (deep #A97F1E)</div><div class="small">The audit accent — datum, dimension, A crossbar. Never for text walls</div></div>
+    <div><div class="swatch" style="background:#2B4FC4"></div><div class="mono" style="margin-top:8px">Blueprint<br>#2B4FC4</div><div class="small">Secondary mode — print, stickers, light surfaces wanting color</div></div>
+  </div>
+  <div class="rule"></div>
+  <p class="small">Cyber cyan <span class="mono">#00E5FF</span> stays UI-only energy (data viz, live signals) — it never enters the logo. Gold on ink passes large-text contrast; gold-deep is the on-paper accent. WCAG body text stays paper-on-ink / ink-on-paper.</p>
+</section>
+
+<!-- ══════════ TYPOGRAPHY ══════════ -->
+<section>
+  <div class="kicker">07 · Typography</div>
+  <h2>Space Grotesk carries the voice.</h2>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card">
+      <div style="font-size:30px;font-weight:600;letter-spacing:-.01em">Audited to the gram.</div>
+      <div style="font-size:30px;font-weight:500;color:#c9cdd6">Before you see a single meal.</div>
+      <div class="small" style="margin-top:14px">Space Grotesk — display + UI (already deployed via next/font). Technical warmth: geometric bones, slightly human corners. Matches the drafting world without costume-drama.</div>
+    </div>
+    <div class="card mono">
+      <div style="font-size:24px">27 / 27 gates passed</div>
+      <div style="font-size:14px;color:#8b94a3;margin-top:8px">energy ±8% · protein floor · allergen scan · macro math · weather sync</div>
+      <div class="small" style="margin-top:14px">Geist Mono — data, audit reports, measurements, prices. The brand speaks in measurements; mono is the receipt.</div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:16px">The wordmark is custom geometry (paths, not type) — it never gets retyped, only placed. Sinhala voice: Noto Sans Sinhala (deployed on /lk).</p>
+</section>
+
+<!-- ══════════ SLOGAN SYSTEM ══════════ -->
+<section>
+  <div class="kicker">08 · The slogan</div>
+  <h2 style="font-size:clamp(26px,4vw,40px)">"Your plate, engineered."</h2>
+  <p class="lead" style="margin-top:14px">Three words, twenty characters, zero health-slop. <strong>"Your"</strong> carries the
+  24-signal personalization. <strong>"Plate"</strong> anchors the product domain. <strong>"Engineered"</strong> claims the
+  method — architect + auditor + adapter — and the past participle means the work is already
+  verified before you read the sentence. It survives the billboard test, the app-store test, and the
+  mother test.</p>
+
+  <table style="margin-top:26px">
+    <tr><th>Slot</th><th>Line</th><th>Where it lives</th></tr>
+    <tr><td class="num">MASTER</td><td><strong>Your plate, engineered.</strong></td><td class="dim">Hero, og-banner, email footer, app splash</td></tr>
+    <tr><td class="num">PROOF</td><td>27 gates before it reaches your plate.</td><td class="dim">Paywall, checkout, audit-report stamp</td></tr>
+    <tr><td class="num">HERO&nbsp;SUB</td><td>AI-built 7-day meal plans from foods actually sold near you — audited to the gram before you see a single meal.</td><td class="dim">Under the master line on the landing hero</td></tr>
+    <tr><td class="num">TRIAD</td><td>Architected. Audited. Adapted.</td><td class="dim">Feature pillars, comparison table, deck closer</td></tr>
+    <tr><td class="num">SI·LK</td><td class="si">සැලසුම් කළ ආහාරයක්. සහතික කළ ප්‍රතිඵලයක්.</td><td class="dim">/lk landing + runner campaign (දෙබස් සමාලෝචනයකින් පසු — pending native review)</td></tr>
+  </table>
+
+  <div class="rule"></div>
+  <p class="small"><strong>Killed alternatives:</strong> "Eat by design" (elegant, anonymous — any app could own it) ·
+  "Every gram, by design" (gram skews clinical weigh-scale) · "The blueprint for eating well" ("eating well" is NPC vocabulary) ·
+  "Diet plans, drafted" (we sell architected plans, not diet plans) · "Nothing hits your plate unaudited" (aggressive; its DNA survives in the PROOF line).</p>
+</section>
+
+<!-- ══════════ IN THE WILD ══════════ -->
+<section>
+  <div class="kicker">09 · In the wild</div>
+  <h2>How it composes.</h2>
+  <div class="card" style="margin-top:22px;padding:0;overflow:hidden">
+    <img src="../logo/png/og-preview.png" alt="og preview">
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card light" style="text-align:center"><img src="../logo/pa-mark.svg" style="width:88px;margin:26px auto 18px"><div style="font-weight:600">Checkout stamp</div><div class="small">Mark + PROOF line beside Stripe pay button</div></div>
+    <div class="card light" style="text-align:center"><img src="../logo/pa-wordmark.svg" style="margin:40px auto 30px;width:82%"><div style="font-weight:600">Email signature</div><div class="small">Wordmark block, ink on paper — never the icon</div></div>
+    <div class="card" style="text-align:center"><img src="../logo/favicon.svg" style="width:76px;margin:30px auto 22px"><div style="font-weight:600">Runner QR banners</div><div class="small">Ink tile + dimension line corners on Sinhala posters</div></div>
+  </div>
+</section>
+
+<!-- ══════════ RULES ══════════ -->
+<section>
+  <div class="kicker">10 · Never</div>
+  <h2>Misuse is a 28th gate.</h2>
+  <ul class="clean" style="margin-top:8px">
+    <li>Never rotate, tilt, outline, shadow or gradient the mark or wordmark.</li>
+    <li>Never recolor outside ink / paper / gold / blueprint / mono. Especially never health-green or cyan in the logo.</li>
+    <li>Never retype the wordmark in a font. It is geometry — place the file or nothing.</li>
+    <li>Never put the ink mark on dark or the paper mark on light. Contrast flips are a release blocker.</li>
+    <li>Never use the detailed variant (hatch + dimension) below 240&nbsp;px, or the lockup below 220&nbsp;px wide.</li>
+    <li>Never stretch, add containers around the tile, or set the slogan in title case. "Your plate, engineered." — exact punctuation, always.</li>
+  </ul>
+</section>
+
+<div class="footer">
+  <img src="../logo/pa-mark-reversed.svg" style="width:54px;opacity:.9" alt="mark">
+  <p class="small mono" style="margin-top:16px;letter-spacing:.2em">PLATE ARCHITECT — BRAND IDENTITY V1.0 · GENERATED FROM brand/foundry.mjs · DOCS/BRAND_IDENTITY.MD</p>
+</div>
+
+</body>
+</html>

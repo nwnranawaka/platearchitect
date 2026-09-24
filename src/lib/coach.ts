@@ -164,7 +164,7 @@ export function buildCoachBrief(input: CoachInput): CoachBrief {
   ];
 
   return {
-    greeting: `${hourGreeting()}, architect.`,
+    greeting: `${hourGreeting()}, ${input.firstNameHint?.trim() ? input.firstNameHint.trim().split(' ')[0] : 'architect'}.`,
     headline,
     subline,
     quote: pickByDate(OPENERS, 'q'),

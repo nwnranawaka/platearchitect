@@ -1,8 +1,11 @@
 // ─────────────────────────────────────────────────────────────
-// FOOD PHOTOGRAPHY MAP — keyword → curated OSS-hosted photos.
-// Falls back to emoji gradient cards when no keyword matches.
+// FOOD PHOTOGRAPHY — exact per-recipe images for every recipe in
+// the database (src/lib/recipe-images.json, dish-authentic and
+// URL-validated), then keyword-curated photos for AI-generated
+// meals, then emoji-gradient safe fallbacks.
 // ─────────────────────────────────────────────────────────────
 import type { MealType } from './types';
+import RECIPE_IMAGES from './recipe-images.json';
 
 export interface FoodImage { url: string; alt: string }
 
@@ -28,8 +31,8 @@ const KEYWORD_MAP: [RegExp, string][] = [
   [/stew|soup|pho|ramen|sinigang|menudo|broth|chili/i, IMG.stew],
   [/salad|cobb|tabbouleh|caesar|slaw|greens|ceviche/i, IMG.salad],
   [/noodle|pasta|spaghetti|stir.?fry|chow|lo mein|pad|chaufa|soba|udon/i, IMG.noodles],
-  [/oatmeal|oats|pancake|dosa|chilla|parfait|yogurt|toast|menemen|shakshuka|tortilla|huevos|eggs|omelet/i, IMG.breakfast],
-  [/smoothie|açaí|acai|shake|juice/i, IMG.smoothie],
+  [/oatmeal|oats|porridge|pancake|dosa|chilla|parfait|yogurt|toast|menemen|shakshuka|tortilla|huevos|eggs|omelet/i, IMG.breakfast],
+  [/smoothie|açaí|acai|shake|juice|kenda/i, IMG.smoothie],
 ];
 
 const SLOT_FALLBACK: Record<MealType, string> = {
@@ -39,11 +42,20 @@ const SLOT_FALLBACK: Record<MealType, string> = {
   snack: IMG.smoothie,
 };
 
+// exact-name lookup table — normalized once at module load
+const norm = (s: string): string =>
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+const EXACT = new Map<string, string>();
+for (const [k, v] of Object.entries(RECIPE_IMAGES)) EXACT.set(norm(k), v);
+
 export function foodImage(name: string, slot: MealType): FoodImage {
+  const exact = EXACT.get(norm(name));
+  if (exact) return { url: exact, alt: name };
   for (const [re, url] of KEYWORD_MAP) {
     if (re.test(name)) return { url, alt: name };
   }
   return { url: SLOT_FALLBACK[slot] ?? IMG.salad, alt: name };
 }
 
-export const HERO_IMAGE = 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/312912761a97.jpg';
+export const HERO_IMAGE = IMG.breakfast; // hero backdrop (2026-09-22: previous CDN url expired)

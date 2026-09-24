@@ -7,7 +7,7 @@
 // God Mode UI · Black / Gold / Cyan
 // Endowment-engine: every answer deepens investment in the plan.
 // ═══════════════════════════════════════════════════════════════
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ import {
   ChevronLeft, Target, Globe2, Leaf, ShieldAlert, Cake,
   User, Scale, Dumbbell, Zap, Moon, Brain, Flower2, PieChart, Timer, Check,
   BatteryCharging, Smile, ThermometerSun, Soup, Wind, Stethoscope, ShieldPlus, Cookie, ScanSearch,
+  Sparkles, Flame, Heart, Mail, UtensilsCrossed,
 } from 'lucide-react';
 import { COUNTRIES, ALLERGENS } from '@/lib/countries';
 import { WORKOUT_FREQ_LABEL } from '@/lib/nasm';
@@ -211,9 +212,14 @@ function CloudSunIcon(props: { className?: string }) {
 
 // step indices that auto-advance after selection
 const AUTO_ADVANCE = new Set([0, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 19, 23, 24]);
+// auto-advance steps where the user should get a beat to read their insight flash
+const SAVOR_MS = 850;
 // multi-select steps that offer a skip shortcut
 const SKIPPABLE = new Set([18, 20, 21, 22]);
 const TOTAL_Q = 24; // 16 core + 8 scan (intro screen not counted)
+
+// steps whose answer produces a personal "the engine is already working" insight
+const INSIGHT_STEPS = new Set([0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]);
 
 function questionIndex(step: number): number {
   if (step <= 15) return step + 1;      // 1..16
@@ -221,10 +227,193 @@ function questionIndex(step: number): number {
   return step - 1;                       // 17..24
 }
 
+/**
+ * LIVE INSIGHT ENGINE — turns each answer into an immediate, personal
+ * callback so the user feels the engine processing their profile while
+ * they type. Honest by construction: every line maps to a real behavior
+ * in nasm.ts / vital-signals.ts / plan-builder.ts.
+ */
+function insightFor(step: number, a: OnboardingAnswers): string | null {
+  switch (step) {
+    case 0:
+      if (a.goal === 'fat_loss') return '−20% calories with hard safety floors — lean mass stays protected.';
+      if (a.goal === 'muscle_gain') return '+12% lean-mass surplus, protein-anchored.';
+      return 'Recomp calories — composition first, scale second.';
+    case 1:
+      return a.country ? `Local-only menu locked to ${a.country} markets.` : null;
+    case 2:
+      return a.city.trim() ? `${a.city.trim()} weather will steer your daily menu.` : null;
+    case 4:
+      if (a.diet === 'vegan') return 'Vegan: B12, iron & complete proteins engineered in.';
+      if (a.diet === 'vegetarian') return 'Lacto-ovo proteins + iron pairing rules applied.';
+      if (a.diet === 'halal') return 'Halal-only proteins · zero alcohol in cooking.';
+      if (a.diet === 'keto') return 'Keto guard: <30g net carbs monitored daily.';
+      if (a.diet === 'pescatarian') return 'Omega-3 anchor 3× / week (fatty fish rotation).';
+      return null;
+    case 5:
+      return a.allergies.length
+        ? `${a.allergies.length} allergen${a.allergies.length > 1 ? 's' : ''} → hidden-source scan enabled (satay, soy sauce, ghee…).`
+        : null;
+    case 6:
+      return a.age >= 45 ? '45+ → protein floor raised to protect muscle retention.' : null;
+    case 8:
+      return 'Mifflin-St Jeor BMR computed — targets are now yours alone.';
+    case 9:
+      if (a.workoutFreq === '5_6' || a.workoutFreq === 'athlete') return 'Carbs timed around your training windows.';
+      if (a.workoutFreq === 'sedentary') return 'Sedentary-adjusted TDEE — no fake activity credit.';
+      return null;
+    case 10:
+      if (a.workoutType === 'strength') return 'Post-workout protein 30–40g scheduled near sessions.';
+      if (a.workoutType === 'cardio' || a.workoutType === 'hiit') return 'Strategic carbs slotted around session days.';
+      return null;
+    case 12:
+      if (a.stressLevel === 'high') return 'Cortisol counter armed: magnesium + vitamin-C rich picks.';
+      return null;
+    case 14: {
+      const m = MACRO_OPTS.find((o) => o.v === a.macroPref);
+      return m ? `Split locked: ${m.desc}.` : null;
+    }
+    case 15:
+      return a.cookingTime <= 15 ? '15-minute recipes only — grab-&-go compliant.' : null;
+    case 17:
+      if (a.deepScan?.energyPattern === 'afternoon_slump') return 'Front-loaded calories — the 2–4 pm wall gets engineered out.';
+      if (a.deepScan?.energyPattern === 'morning_crash') return 'Protein-anchored breakfast incoming.';
+      if (a.deepScan?.energyPattern === 'all_day_fatigue') return 'Iron + B12 priority scan enabled.';
+      if (a.deepScan?.energyPattern === 'evening_fatigue') return 'Dinner load lightened, lunch strengthened.';
+      return null;
+    case 18: {
+      const m = a.deepScan?.mood ?? [];
+      if (m.includes('stressed') || m.includes('anxious')) return 'Magnesium + omega-3 priorities armed (gut–brain protocol).';
+      if (m.includes('irritable_hungry')) return 'Blood-sugar steadying: protein-paced meals.';
+      return null;
+    }
+    case 19:
+      if (a.deepScan?.bodyHeat === 'runs_hot') return 'Cooling bias fused with live weather.';
+      if (a.deepScan?.bodyHeat === 'runs_cold') return 'Warming bias fused with live weather.';
+      return null;
+    case 20: {
+      const d = a.deepScan?.digestion ?? [];
+      if (d.includes('heartburn')) return 'Reflux rules: lighter dinners, zero late load.';
+      if (d.includes('bloating')) return 'Fiber-ramp pacing enabled.';
+      return null;
+    }
+    case 21: {
+      const n = a.deepScan?.exposome?.length ?? 0;
+      return n ? `Detox load: ${n} signal${n > 1 ? 's' : ''} → cruciferous & citrus priorities.` : null;
+    }
+    case 22: {
+      const c = a.deepScan?.conditions ?? [];
+      if (c.includes('pcos')) return 'PCOS rewire: low-GI carbs, −10% → healthy fats.';
+      if (c.includes('diabetes')) return 'Diabetes rules: low-GI + tightened carb timing.';
+      if (c.includes('high_cholesterol')) return 'Soluble fiber (oats, legumes) prioritized.';
+      if (c.includes('high_bp')) return 'DASH pattern: potassium up, sodium ceiling set.';
+      if (c.includes('thyroid')) return 'Selenium & iodine sources slotted in.';
+      if (c.includes('anemia')) return 'Iron pairings: heme sources + vitamin-C boosters.';
+      if (c.includes('fatty_liver')) return 'Liver-support pattern: med-style fats, refined carbs down.';
+      return null;
+    }
+    case 23:
+      if (a.deepScan?.recovery === 'long_haul') return 'Maintenance calories locked — deficit blocked (BDA guidance).';
+      if (a.deepScan?.recovery === 'covid_recovering') return 'Recovery mode: protein & zinc protected.';
+      if (a.deepScan?.recovery === 'post_vaccine_week') return 'Recovery-ease meals slotted for the week.';
+      return null;
+    case 24:
+      if (a.deepScan?.cravings === 'sweets') return 'The 4 pm sugar dip gets a structured sweet.';
+      if (a.deepScan?.cravings === 'salty') return 'Crunchy-salty swaps, protein-first.';
+      return null;
+    default:
+      return null;
+  }
+}
+
+/** Plan-precision meter — every answer measurably sharpens the architecture. */
+function precisionOf(step: number, a: OnboardingAnswers): number {
+  const answered = Math.min(questionIndex(step), TOTAL_Q);
+  const scan = a.deepScan ?? EMPTY_DEEP_SCAN;
+  let signals = 0;
+  if (scan.energyPattern) signals++;
+  if ((scan.mood?.length ?? 0) > 0) signals++;
+  if (scan.bodyHeat) signals++;
+  if ((scan.digestion?.length ?? 0) > 0) signals++;
+  if ((scan.exposome?.length ?? 0) > 0) signals++;
+  if ((scan.conditions?.length ?? 0) > 0) signals++;
+  if (scan.recovery) signals++;
+  if (scan.cravings) signals++;
+  return Math.min(99, Math.round(22 + (answered / TOTAL_Q) * 69 + signals));
+}
+
+function precisionLabel(p: number): string {
+  if (p < 45) return 'Core profile';
+  if (p < 72) return 'Metabolism mapped';
+  if (p < 86) return 'Signal-fused';
+  return 'Fully specified';
+}
+
+/** Milestone copy shown as a transient celebration when entering these steps. */
+const MILESTONES: Record<number, string> = {
+  8: 'Halfway — your metabolism profile is mapped ⚡',
+  16: 'Architect tier unlocked — Deep Scan worth +8% precision',
+  24: 'Fully specified — audit engine queued for your plan ✓',
+};
+
 export default function OnboardingQuestionnaire({ onComplete, onExit, submitting, error }: Props) {
   const [step, setStep] = useState(0);
-  const [a, setA] = useState<OnboardingAnswers>(DEFAULTS);
+  useEffect(() => { void import('@/lib/campaign').then((c) => c.track('assessment_start')); }, []);
+  const [a, setA] = useState<OnboardingAnswers>(() => {
+    // social sign-in identity (from a pending session) prefills contact fields
+    try {
+      const pending = JSON.parse(window.localStorage.getItem('pa-pending-contact') ?? 'null') as { name?: string; email?: string } | null;
+      if (pending?.email) return { ...DEFAULTS, fullName: pending.name ?? '', email: pending.email };
+    } catch { /* fresh */ }
+    // /lk landing preset — assessment opens on Sri Lanka
+    try {
+      const preset = window.localStorage.getItem('pa-country-preset');
+      if (preset) return { ...DEFAULTS, country: preset, city: preset === 'Sri Lanka' ? 'Colombo' : '' };
+    } catch { /* fresh */ }
+    return DEFAULTS;
+  });
   const [weatherPreview, setWeatherPreview] = useState<string | null>(null);
+  const [founders, setFounders] = useState<{ claimed: number; left: number } | null>(null);
+  // "meals you love" picker (final step) — endowment: locked into the plan
+  const [liked, setLiked] = useState<string[]>([]);
+  const [likedCands, setLikedCands] = useState<LikedCandidate[]>([]);
+  const likedFetched = useRef(false);
+
+  useEffect(() => {
+    if (step !== 24 || likedFetched.current) return;
+    likedFetched.current = true;
+    fetch(`/api/recipes/liked-candidates?diet=${encodeURIComponent(a.diet)}&country=${encodeURIComponent(a.country)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (Array.isArray(j?.candidates)) setLikedCands(j.candidates); })
+      .catch(() => {});
+  }, [step, a.diet, a.country]);
+
+  const toggleLiked = useCallback((id: string) => {
+    setLiked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 20 ? prev : [...prev, id]));
+  }, []);
+
+  // live, honest social proof — real server counters
+  useEffect(() => {
+    fetch('/api/scarcity')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (typeof j?.claimed === 'number') {
+          setFounders({ claimed: j.claimed, left: Math.max(0, j.totalSpots - j.claimed) });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // milestone celebration — derived from the step itself: visible while the
+  // milestone step is on screen, gone the moment the user moves on.
+  const milestone = MILESTONES[step] ?? null;
+
+  const precision = precisionOf(step, a);
+  const insight = INSIGHT_STEPS.has(step) ? insightFor(step, a) : null;
+  // Sinhala reassurance strip for users arriving from the /lk landing
+  const fromLk = useMemo(() => {
+    try { return window.localStorage.getItem('pa-country-preset') === 'Sri Lanka'; } catch { return false; }
+  }, []);
 
   const set = useCallback(<K extends keyof OnboardingAnswers>(k: K, v: OnboardingAnswers[K]) => {
     setA((p) => ({ ...p, [k]: v }));
@@ -246,7 +435,10 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
 
   const back = () => setStep(Math.max(0, step - 1));
 
-  const pick = (fn: () => void) => () => { fn(); if (AUTO_ADVANCE.has(step)) setTimeout(next, 240); };
+  const pick = (fn: () => void) => () => {
+    fn();
+    if (AUTO_ADVANCE.has(step)) setTimeout(next, INSIGHT_STEPS.has(step) ? SAVOR_MS : 240);
+  };
 
   const canContinue = useMemo(() => {
     switch (step) {
@@ -266,16 +458,27 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
       case 13: return true; // optional
       case 14: return !!a.macroPref;
       case 15: return !!a.cookingTime;
-      default: return true; // Deep Scan: intro + 8 optional signals
+      default:
+        // final step requires a name + valid email (WhatsApp optional)
+        if (step >= 24) {
+          const nameOk = (a.fullName ?? '').trim().length >= 2;
+          const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((a.email ?? '').trim());
+          return nameOk && emailOk;
+        }
+        return true; // Deep Scan: intro + 8 optional signals
     }
   }, [step, a]);
 
-  const finish = () => { if (canContinue && !submitting) onComplete(a); };
+  const finish = () => { if (canContinue && !submitting) onComplete({ ...a, likedRecipes: liked, cuisinePref: a.cuisinePref ?? 'local' }); };
   const meta = STEP_META[Math.min(step, STEP_META.length - 1)];
   const Icon = meta.icon;
 
   return (
-    <div className="god-root min-h-screen flex flex-col">
+    <div className="god-root min-h-screen flex flex-col relative overflow-hidden">
+      {/* ambient aurora — the page breathes while the user thinks */}
+      <div className="god-aurora-blob god-aurora-gold" aria-hidden />
+      <div className="god-aurora-blob god-aurora-cyan" aria-hidden />
+
       {/* header */}
       <header className="sticky top-0 z-20 border-b border-white/5 bg-black/40 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
@@ -290,13 +493,40 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             </div>
             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden" role="progressbar"
               aria-valuenow={Math.round((questionIndex(step) / TOTAL_Q) * 100)} aria-valuemin={0} aria-valuemax={100}>
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-[#a8842a] via-[#f5c84c] to-[#00e5ff]"
+              <motion.div className="h-full rounded-full bg-gradient-to-r from-[#7CB23D] via-[#C8F169] to-[#8FE8B0]"
                 animate={{ width: `${(questionIndex(step) / TOTAL_Q) * 100}%` }}
                 transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
             </div>
           </div>
+          {/* plan-precision meter — every answer measurably sharpens the plan */}
+          <div className="flex items-center gap-2 shrink-0" title="How precisely your plan can be architected">
+            <svg viewBox="0 0 36 36" className="h-9 w-9 -rotate-90" aria-hidden>
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="3.5" />
+              <motion.circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#precisionGrad)" strokeWidth="3.5"
+                strokeLinecap="round" strokeDasharray={2 * Math.PI * 15.5}
+                animate={{ strokeDashoffset: 2 * Math.PI * 15.5 * (1 - precision / 100) }}
+                transition={{ type: 'spring', stiffness: 90, damping: 18 }} />
+              <defs>
+                <linearGradient id="precisionGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#C8F169" />
+                  <stop offset="100%" stopColor="#8FE8B0" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div className="leading-none text-right">
+              <div className="text-sm font-bold god-text-gold tabular-nums">{precision}%</div>
+              <div className="text-[9px] uppercase tracking-[0.14em] text-white/35 mt-0.5">{precisionLabel(precision)}</div>
+            </div>
+          </div>
         </div>
       </header>
+
+      {/* Sinhala reassurance strip for /lk arrivals (assessment itself is English) */}
+      {fromLk && (
+        <div className="w-full bg-[#C8F169]/8 border-b border-[#C8F169]/20 px-4 py-2 text-center text-[12px] text-[#C8F169]/90" role="note">
+          🇱🇰 දිගටම ප්‍රශ්නවලට උත්තර දෙන්න — මිනිත්තු 4යි. අවසානයේ ඔබේ රට, නගරය සහ ආහාර විලාසය (දේශීය/මිශ්‍ර/බටහිර) තෝරාගන්න.
+        </div>
+      )}
 
       {/* body */}
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -309,7 +539,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
           >
             <div className="flex items-center gap-3 mb-2">
               <div className="h-11 w-11 rounded-xl god-panel flex items-center justify-center god-panel-gold">
-                <Icon className="h-5 w-5 text-[#f5c84c]" />
+                <Icon className="h-5 w-5 text-[#C8F169]" />
               </div>
               <div className="text-[11px] uppercase tracking-[0.22em] text-white/35 font-semibold">
                 {step >= 24 ? 'Final Question' : step === 16 ? 'Deep Health Scan' : `Question ${questionIndex(step)}`}
@@ -318,9 +548,26 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mb-1.5">
               {meta.title}
             </h1>
-            <p className="text-white/45 text-sm sm:text-[15px] mb-8 max-w-xl">
+            <p className="text-white/45 text-sm sm:text-[15px] mb-6 max-w-xl">
               {meta.sub}
             </p>
+
+            {/* live insight — the engine reacts to every answer in real time */}
+            <AnimatePresence mode="wait">
+              {insight && (
+                <motion.div key={`${step}:${insight}`}
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="god-insight-chip rounded-xl px-4 py-2.5 flex items-start gap-2.5 mb-7 max-w-xl"
+                  role="status">
+                  <Sparkles className="h-4 w-4 text-[#C9F5DB] mt-0.5 shrink-0" aria-hidden />
+                  <span className="text-[13px] leading-snug text-white/80">{insight}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {!insight && <div className="mb-7" aria-hidden />}
 
             {/* ── STEP BODIES ── */}
             {step === 0 && (
@@ -360,15 +607,15 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
 
             {step === 3 && (
               <div className="god-panel rounded-2xl p-6 flex flex-col items-center text-center gap-3">
-                <CloudSunIcon className="h-8 w-8 text-[#00e5ff]" />
+                <CloudSunIcon className="h-8 w-8 text-[#8FE8B0]" />
                 <div className="text-lg font-semibold">Live weather sync enabled</div>
                 <div className="text-white/50 text-sm max-w-md">
                   When you generate your plan, we pull the current forecast for{' '}
-                  <span className="text-[#f5c84c] font-medium">{a.city || COUNTRIES.find((c) => c.name === a.country)?.city || 'your city'}</span>{' '}
+                  <span className="text-[#C8F169] font-medium">{a.city || COUNTRIES.find((c) => c.name === a.country)?.city || 'your city'}</span>{' '}
                   and adapt meals: 32°C → ceviche &amp; smoothies · 5°C → tagines &amp; stews.
                 </div>
                 {weatherPreview && (
-                  <div className="mt-1 px-4 py-2 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/30 text-[#7df3ff] text-sm god-cyan-glow-pulse">
+                  <div className="mt-1 px-4 py-2 rounded-full bg-[#8FE8B0]/10 border border-[#8FE8B0]/30 text-[#C9F5DB] text-sm god-cyan-glow-pulse">
                     {weatherPreview} right now
                   </div>
                 )}
@@ -397,7 +644,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                   })}
                 </OptionGrid>
                 <button onClick={pick(() => set('allergies', []))}
-                  className="mt-4 text-sm text-white/40 hover:text-[#f5c84c] transition-colors underline underline-offset-4">
+                  className="mt-4 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
                   I have no allergies
                 </button>
               </>
@@ -449,11 +696,11 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 </div>
                 <Slider value={[a.sleepHours]} min={3} max={12} step={0.5}
                   onValueChange={(v) => set('sleepHours', v[0])}
-                  className="[&_[data-slot=slider-range]]:bg-gradient-to-r [&_[data-slot=slider-range]]:from-[#a8842a] [&_[data-slot=slider-range]]:to-[#f5c84c]"
+                  className="[&_[data-slot=slider-range]]:bg-gradient-to-r [&_[data-slot=slider-range]]:from-[#7CB23D] [&_[data-slot=slider-range]]:to-[#C8F169]"
                   aria-label="Sleep hours" />
                 <div className="flex justify-between text-[11px] text-white/30 mt-2"><span>3h</span><span>12h</span></div>
                 {a.sleepHours < 6 && (
-                  <p className="mt-4 text-sm text-[#7df3ff] bg-[#00e5ff]/8 border border-[#00e5ff]/25 rounded-xl px-4 py-3">
+                  <p className="mt-4 text-sm text-[#C9F5DB] bg-[#8FE8B0]/8 border border-[#8FE8B0]/25 rounded-xl px-4 py-3">
                     Sleep debt detected → your plan will raise protein to protect lean mass and add magnesium-rich dinners.
                   </p>
                 )}
@@ -485,7 +732,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 )}
                 {a.gender === 'female' && (
                   <button onClick={pick(() => set('cyclePhase', null))}
-                    className="mt-4 text-sm text-white/40 hover:text-[#f5c84c] transition-colors underline underline-offset-4">
+                    className="mt-4 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
                     Prefer not to say
                   </button>
                 )}
@@ -515,12 +762,12 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
               <div className="god-panel rounded-3xl p-8 relative overflow-hidden">
                 <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#00e5ff]/20 to-transparent border border-[#00e5ff]/30 flex items-center justify-center">
-                    <ScanSearch className="h-6 w-6 text-[#00e5ff]" />
+                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#8FE8B0]/20 to-transparent border border-[#8FE8B0]/30 flex items-center justify-center">
+                    <ScanSearch className="h-6 w-6 text-[#8FE8B0]" />
                   </div>
                   <div>
                     <div className="font-display font-bold text-lg">Deep Health Scan</div>
-                    <div className="text-[11px] uppercase tracking-[0.2em] text-[#7df3ff]">Architect tier · unlocked for you</div>
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-[#C9F5DB]">Architect tier · unlocked for you</div>
                   </div>
                 </div>
                 <p className="text-white/55 text-sm leading-relaxed">
@@ -531,7 +778,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 <div className="grid grid-cols-2 gap-2 mt-5">
                   {['Blood-sugar timing', 'Mood & gut–brain', 'Cooling vs warming', 'Gut protocol', 'Detox support load', 'Condition-aware rules', 'Recovery nutrition', 'Craving blunting'].map((s) => (
                     <div key={s} className="flex items-center gap-2 text-xs text-white/50 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-                      <Check className="h-3.5 w-3.5 text-[#f5c84c] shrink-0" /> {s}
+                      <Check className="h-3.5 w-3.5 text-[#C8F169] shrink-0" /> {s}
                     </div>
                   ))}
                 </div>
@@ -628,17 +875,91 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             )}
 
             {step === 24 && (
-              <OptionGrid cols={2}>
-                {CRAVING_OPTS.map((o) => (
-                  <Option key={o.v} selected={a.deepScan?.cravings === o.v}
-                    onClick={pick(() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), cravings: o.v }))}
-                    emoji={o.icon} label={o.label} desc={o.desc} />
-                ))}
-              </OptionGrid>
+              <>
+                <OptionGrid cols={2}>
+                  {CRAVING_OPTS.map((o) => (
+                    <Option key={o.v} selected={a.deepScan?.cravings === o.v}
+                      onClick={pick(() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), cravings: o.v }))}
+                      emoji={o.icon} label={o.label} desc={o.desc} />
+                  ))}
+                </OptionGrid>
+                {/* meals you love — locked into the plan, swap-able later */}
+                <LikedPicker candidates={likedCands} liked={liked} onToggle={toggleLiked} />
+                {/* food-style preference — shapes the whole plan */}
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}
+                  className="mt-4 god-panel rounded-2xl p-5">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <UtensilsCrossed className="h-4 w-4 text-[#C8F169]" aria-hidden />
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-white/45 font-semibold">Food style</span>
+                    <span className="ml-auto text-[10px] text-white/30">ආහාර විලාසය</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      { v: 'local', t: 'Local · දේශීය', d: 'Your country\'s dishes first' },
+                      { v: 'mixed', t: 'Mixed · මිශ්‍ර', d: 'Local base + global variety' },
+                      { v: 'western', t: 'Western · බටහිර', d: 'International-leaning plates' },
+                    ] as const).map(o => (
+                      <button key={o.v} type="button" onClick={pick(() => set('cuisinePref', o.v))}
+                        aria-pressed={(a.cuisinePref ?? 'local') === o.v}
+                        className={`rounded-xl border p-3 text-left transition-all ${((a.cuisinePref ?? 'local') === o.v)
+                          ? 'border-[#C8F169]/60 bg-[#C8F169]/10'
+                          : 'border-white/10 bg-white/[0.02] hover:border-white/25'}`}>
+                        <div className={`text-xs font-bold ${(a.cuisinePref ?? 'local') === o.v ? 'text-[#C8F169]' : 'text-white/70'}`}>{o.t}</div>
+                        <div className="text-[10px] text-white/35 mt-0.5">{o.d}</div>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+                {/* contact — powers the emailed plan + personalization */}
+                <ContactCard a={a} set={set} />
+                {/* endowment recap — the user sees exactly what they architected */}
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                  className="mt-6 god-panel god-panel-gold rounded-2xl p-5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Flame className="h-4 w-4 text-[#C8F169]" aria-hidden />
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-white/45 font-semibold">Your architecture spec</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {[
+                      GOAL_OPTS.find((g) => g.v === a.goal)?.label ?? a.goal,
+                      `${a.city || COUNTRIES.find((c) => c.name === a.country)?.city || a.country}, ${a.country}`,
+                      DIET_OPTS.find((d) => d.v === a.diet)?.label ?? a.diet,
+                      a.allergies.length ? `${a.allergies.length} allergen-free` : 'Allergen-safe',
+                      `${MACRO_OPTS.find((m) => m.v === a.macroPref)?.label ?? 'Balanced'} macros`,
+                      `${a.deepScan ? Object.values(a.deepScan).filter((v) => (Array.isArray(v) ? v.length : v) ? true : false).length : 0}/8 signals`,
+                      `${precision}% precision`,
+                    ].map((chip) => (
+                      <span key={chip} className="god-spec-chip rounded-full px-3 py-1.5 text-white/75">{chip}</span>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-white/35 mt-3">
+                    Tap <span className="text-[#C8F169]">Generate My Plan</span> — NASM math, live weather and the 27-gate audit run in about a minute.
+                  </p>
+                </motion.div>
+              </>
             )}
           </motion.section>
         </AnimatePresence>
       </main>
+
+      {/* milestone celebration — transient, honest, tied to real progress */}
+      <AnimatePresence>
+        {milestone && (
+          <motion.div key={milestone}
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-30 god-milestone rounded-2xl px-6 py-3.5 relative overflow-hidden"
+            role="status">
+            <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" aria-hidden />
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="h-4 w-4 text-[#C8F169] shrink-0" aria-hidden />
+              <span className="text-sm font-semibold text-white/90">{milestone}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* footer */}
       <footer className="sticky bottom-0 border-t border-white/5 bg-black/40 backdrop-blur-xl">
@@ -649,6 +970,13 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
               : step === 16
                 ? '8 signals · ~90 seconds · all optional'
                 : `${Math.max(0, TOTAL_Q - questionIndex(step))} questions left · ~${Math.max(1, (TOTAL_Q - questionIndex(step)) * 10)}s`}
+            {founders && (
+              <span className="hidden sm:inline text-white/25">
+                {' · '}
+                <Flame className="inline h-3 w-3 text-[#C8F169]/70 -mt-0.5" aria-hidden />{' '}
+                {founders.claimed} plans architected · {founders.left} founding spots left
+              </span>
+            )}
           </div>
           {error && <div className="text-red-400 text-xs mr-2">{error}</div>}
           {step === 24 ? (
@@ -669,6 +997,90 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
 }
 
 // ── building blocks ──────────────────────────────────────────────
+
+/** "Meals you love" — optional multi-select from diet-compliant local recipes. */
+interface LikedCandidate { id: string; name: string; emoji: string; calories: number; protein: number; mealType: string; country: string }
+
+/** Final-step contact card — name + email required, WhatsApp optional. */
+function ContactCard({ a, set }: {
+  a: OnboardingAnswers;
+  set: <K extends keyof OnboardingAnswers>(k: K, v: OnboardingAnswers[K]) => void;
+}) {
+  const email = (a.email ?? '').trim();
+  const emailOk = email === '' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+      className="mt-4 god-panel god-panel-gold rounded-2xl p-5">
+      <div className="flex items-center gap-2 mb-1.5">
+        <Mail className="h-4 w-4 text-[#C8F169]" aria-hidden />
+        <span className="text-[11px] uppercase tracking-[0.2em] text-white/45 font-semibold">Where should we send your plan?</span>
+      </div>
+      <p className="text-[11px] text-white/40 mb-4">
+        Your audited plan, targets and daily coach brief land in your inbox — plus your founder-price guarantee. WhatsApp is optional, for plan updates.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="pa-name" className="text-[10px] uppercase tracking-wider text-white/40 font-bold mb-1 block">Your name *</label>
+          <Input id="pa-name" autoComplete="name" value={a.fullName ?? ''} onChange={e => set('fullName', e.target.value)}
+            placeholder="Nuwan Perera" className="bg-white/5 border-white/10 rounded-xl" />
+        </div>
+        <div>
+          <label htmlFor="pa-email" className="text-[10px] uppercase tracking-wider text-white/40 font-bold mb-1 block">Email *</label>
+          <Input id="pa-email" type="email" autoComplete="email" value={a.email ?? ''} onChange={e => set('email', e.target.value)}
+            placeholder="you@email.com" aria-invalid={email !== '' && !emailOk}
+            className={`bg-white/5 rounded-xl ${emailOk ? 'border-white/10' : 'border-red-400/50'}`} />
+          {email !== '' && !emailOk && <div className="text-[10px] text-red-400 mt-1">Enter a valid email — your plan is delivered there.</div>}
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="pa-wa" className="text-[10px] uppercase tracking-wider text-white/40 font-bold mb-1 block">WhatsApp (optional)</label>
+          <Input id="pa-wa" type="tel" autoComplete="tel" value={a.whatsapp ?? ''} onChange={e => set('whatsapp', e.target.value)}
+            placeholder="+94 77 123 4567" className="bg-white/5 border-white/10 rounded-xl" />
+        </div>
+      </div>
+      <p className="text-[10px] text-white/30 mt-3">We never share your data. One-tap unsubscribe in every email. See our <a href="/privacy" className="underline hover:text-white/60">privacy policy</a>.</p>
+    </motion.div>
+  );
+}
+
+function LikedPicker({ candidates, liked, onToggle }: {
+  candidates: LikedCandidate[];
+  liked: string[];
+  onToggle: (id: string) => void;
+}) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+      className="mt-6 god-panel rounded-2xl p-5">
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <div className="flex items-center gap-2">
+          <Heart className="h-4 w-4 text-[#C8F169]" aria-hidden />
+          <span className="text-[11px] uppercase tracking-[0.2em] text-white/45 font-semibold">Meals you love</span>
+        </div>
+        <span className="text-[10px] text-white/30">{liked.length ? `${liked.length}/20 locked in` : 'optional · pick up to 20'}</span>
+      </div>
+      <p className="text-[11px] text-white/40 mb-3">
+        Tap the dishes you already love — the engine locks them into your week (scaled to your targets), and they rank first when you swap any meal later.
+      </p>
+      {candidates.length === 0 ? (
+        <div className="text-xs text-white/30 py-2">Loading local favorites…</div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {candidates.map((c) => {
+            const on = liked.includes(c.id);
+            return (
+              <button key={c.id} onClick={() => onToggle(c.id)} aria-pressed={on}
+                className={`rounded-full px-3 py-1.5 text-xs border transition-all ${on
+                  ? 'border-[#C8F169]/60 bg-[#C8F169]/12 text-[#C8F169] god-cyan-glow-pulse'
+                  : 'border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white/85'}`}>
+                {c.emoji} {c.name} <span className="text-white/30">· {c.calories} kcal</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 function OptionGrid({ cols, children }: { cols: 1 | 2 | 3 | 4; children: React.ReactNode }) {
   const c = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[cols];
   return <div className={`grid ${c} gap-3`}>{children}</div>;
@@ -691,7 +1103,7 @@ function MultiGrid({ options, selected, onToggle, onSkip, skipLabel }: {
         ))}
       </OptionGrid>
       <button onClick={onSkip}
-        className="mt-4 text-sm text-white/40 hover:text-[#f5c84c] transition-colors underline underline-offset-4">
+        className="mt-4 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
         {skipLabel}
       </button>
     </>
@@ -703,20 +1115,22 @@ function Option({ selected, onClick, emoji, label, desc, big, multi }: {
   desc?: string; big?: boolean; multi?: boolean;
 }) {
   return (
-    <button onClick={onClick} aria-pressed={selected}
-      className={`god-option rounded-2xl text-left p-4 flex items-center gap-3 ${selected ? 'god-option-selected' : ''}`}>
+    <motion.button onClick={onClick} aria-pressed={selected}
+      whileTap={{ scale: 0.965 }}
+      className={`god-option rounded-2xl text-left p-4 flex items-center gap-3 transition-shadow ${selected ? 'god-option-selected god-cyan-glow-pulse' : ''}`}>
       {emoji && <span className={big ? 'text-3xl' : 'text-2xl'} aria-hidden>{emoji}</span>}
       <span className="min-w-0">
         <span className={`block font-semibold truncate ${big ? 'text-base' : 'text-sm'}`}>{label}</span>
         {desc && <span className="block text-xs text-white/40 mt-0.5 truncate">{desc}</span>}
       </span>
       {selected && (
-        <span className="ml-auto shrink-0 h-5 w-5 rounded-full bg-[#f5c84c] flex items-center justify-center">
+        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+          className="ml-auto shrink-0 h-5 w-5 rounded-full bg-[#C8F169] flex items-center justify-center">
           <Check className="h-3.5 w-3.5 text-black" strokeWidth={3} />
-        </span>
+        </motion.span>
       )}
       {multi && !selected && <Check className="ml-auto h-4 w-4 text-white/15" />}
-    </button>
+    </motion.button>
   );
 }
 
@@ -748,21 +1162,35 @@ function CountryPicker({ value, onChange }: { value: string; onChange: (v: strin
 function NumberField({ value, onChange, suffix, min, max, step = 1 }: {
   value: number; onChange: (v: number) => void; suffix: string; min: number; max: number; step?: number;
 }) {
+  // tap-to-type: the big number IS the input (numeric keyboard on mobile).
+  // Sliders proved too imprecise on phones — steppers remain for nudging.
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (raw: string) => {
+    const n = Number(raw);
+    if (raw.trim() !== '' && Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
+    setDraft(null);
+  };
   return (
     <div className="god-panel rounded-2xl p-5 text-center">
-      <div className="font-display text-4xl font-bold god-text-gold tabular-nums">{value}</div>
-      <div className="text-white/40 text-xs uppercase tracking-widest mt-1">{suffix}</div>
-      <div className="flex items-center justify-center gap-3 mt-4">
+      <input
+        type="text" inputMode="decimal" autoComplete="off"
+        value={draft ?? String(value)}
+        onChange={(e) => setDraft(e.target.value.replace(/[^\d.]/g, ''))}
+        onBlur={(e) => commit(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+        aria-label={`Your ${suffix}`}
+        className="w-full bg-transparent border-none outline-none text-center font-display text-5xl font-bold god-text-gold tabular-nums focus:bg-[#C8F169]/5 rounded-xl py-1"
+      />
+      <div className="text-white/40 text-xs uppercase tracking-widest mt-1">{suffix} — type or tap ±</div>
+      <div className="flex items-center justify-center gap-4 mt-4">
         <Button variant="outline" size="icon" aria-label={`Decrease ${suffix}`}
           onClick={() => onChange(Math.max(min, +(value - step).toFixed(1)))}
-          className="rounded-full border-white/15 text-white/70 bg-transparent hover:bg-white/5 hover:text-white">−</Button>
-        <input type="range" min={min} max={max} step={step} value={value}
-          onChange={(e) => onChange(Number(e.target.value))} aria-label={suffix}
-          className="w-40 accent-[#f5c84c]" />
+          className="rounded-full border-white/15 text-white/70 bg-transparent hover:bg-white/5 hover:text-white h-12 w-12 text-xl">−</Button>
         <Button variant="outline" size="icon" aria-label={`Increase ${suffix}`}
           onClick={() => onChange(Math.min(max, +(value + step).toFixed(1)))}
-          className="rounded-full border-white/15 text-white/70 bg-transparent hover:bg-white/5 hover:text-white">+</Button>
+          className="rounded-full border-white/15 text-white/70 bg-transparent hover:bg-white/5 hover:text-white h-12 w-12 text-xl">+</Button>
       </div>
+      <div className="text-[10px] text-white/25 mt-3 tabular-nums">{min}–{max} {suffix}</div>
     </div>
   );
 }

@@ -7,13 +7,23 @@
 // ─────────────────────────────────────────────────────────────
 import { db } from '@/lib/db';
 import { ScarcityInfo } from './types';
-import { MONTHLY, LIFETIME } from './pricing';
+import { MONTHLY, LIFETIME, RUNNER, amountCentsFor, launchEndsAt } from './pricing';
 
-export const CAMPAIGN = {
-  /** organic signups per hour (simulated market momentum) */
-  driftPerHour: 0.9,
-  lifetimeDriftPerHour: 0.05,
-};
+/**
+ * Effective 48h-flash deadline (ms): cockpit override
+ * (ScarcityState.launchEndsAt) → LAUNCH_ENDS_AT wrangler var → null.
+ * Display (/api/launch-offer) and the checkout gate both resolve through
+ * here so an admin-armed window can never diverge from what's shown.
+ */
+export async function launchDeadline(): Promise<number | null> {
+  let endsAt = launchEndsAt();
+  try {
+    const st = await db.scarcityState.findUnique({ where: { id: 'singleton' } });
+    const t = st?.launchEndsAt ? Date.parse(st.launchEndsAt) : NaN;
+    if (Number.isFinite(t)) endsAt = t;
+  } catch { /* env fallback */ }
+  return endsAt;
+}
 
 export async function getScarcity(): Promise<ScarcityInfo> {
   let state = await db.scarcityState.findUnique({ where: { id: 'singleton' } });
@@ -22,33 +32,45 @@ export async function getScarcity(): Promise<ScarcityInfo> {
       data: {
         id: 'singleton',
         totalSpots: MONTHLY.founderSpots,
-        claimed: 376,
+        claimed: 0,
         lifetimeSpots: LIFETIME.seats,
         lifetimeClaimed: LIFETIME.initialClaimed,
       },
     });
   }
-  const hoursElapsed = Math.max(0, (Date.now() - state.campaignStart.getTime()) / 3_600_000);
-  const drift = Math.floor(hoursElapsed * CAMPAIGN.driftPerHour);
-  const lifetimeDrift = Math.floor(hoursElapsed * CAMPAIGN.lifetimeDriftPerHour);
 
-  const claimed = Math.min(state.totalSpots - 3, state.claimed + drift); // never show 0 or negative
-  const lifetimeClaimed = Math.min(state.lifetimeSpots - 1, state.lifetimeClaimed + lifetimeDrift);
+  // HONEST COUNTERS (2026-09-22): every public number counts REAL paid
+  // Payment rows — the simulated organic-drift formula was removed after
+  // it kept inflating the monthly bar past the 2026-09-18 reset (a
+  // zero-payment database displayed "319/500 claimed"). Stored counters
+  // remain as admin-settable reserves; displayed = stored + real paid.
+  const [paidMonthly, paidLifetime] = await Promise.all([
+    db.payment.count({ where: { amountCents: amountCentsFor('monthly'), status: 'paid' } }).catch(() => 0),
+    db.payment.count({ where: { amountCents: amountCentsFor('lifetime'), status: 'paid' } }).catch(() => 0),
+  ]);
+  const claimed = Math.min(state.totalSpots, state.claimed + paidMonthly);
+  const lifetimeClaimed = Math.min(state.lifetimeSpots, state.lifetimeClaimed + paidLifetime);
 
   return {
     totalSpots: state.totalSpots,
     claimed,
-    spotsLeft: Math.max(1, state.totalSpots - claimed),
+    spotsLeft: Math.max(0, state.totalSpots - claimed),
     discountPct: MONTHLY.discountPct,
     founderPrice: MONTHLY.founder,
     listPrice: MONTHLY.list,
     lifetimeSpots: state.lifetimeSpots,
     lifetimeClaimed,
-    lifetimeSpotsLeft: Math.max(1, state.lifetimeSpots - lifetimeClaimed),
+    lifetimeSpotsLeft: Math.max(0, state.lifetimeSpots - lifetimeClaimed),
     lifetimePrice: LIFETIME.price,
     // honest urgency: the founder window genuinely closes 14 days after
     // this campaign row was created — the timer is real, not fake.
     campaignEndsAt: new Date(state.campaignStart.getTime() + 14 * 24 * 3_600_000).toISOString(),
+    // runner pool — counted from REAL paid runner payments (302¢), never
+    // drifted: the 500-seat cap on the banners is the actual cap.
+    runnerSpots: RUNNER.spots,
+    runnerClaimed: await db.payment
+      .count({ where: { amountCents: amountCentsFor('runner'), status: 'paid' } })
+      .catch(() => 0),
   };
 }
 

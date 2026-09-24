@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import PwaRegister from "@/components/ai-diet/PwaRegister";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,27 +20,134 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
 });
 
+const SITE_URL = 'https://platearchitect.com';
+const SITE_NAME = 'Plate Architect';
+const TITLE = 'Plate Architect — AI-Audited 7-Day Meal Plans From Your Local Foods';
+const DESCRIPTION =
+  'Answer 24 questions and get a NASM-standard 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then verified by a 27-gate AI audit before you see it. Founder price $9.99/mo or $299 lifetime.';
+
 export const metadata: Metadata = {
-  title: "AI Diet Architect — AI-Audited 7-Day Meal Plans",
-  description:
-    "Answer 24 questions — including our 8-signal Deep Health Scan. Get a NASM-standard 7-day meal plan built from strictly local foods, fused with live weather, your energy dips, mood and recovery status — verified by a 27-point AI audit before delivery. Founder price $9.99/mo or a $299 lifetime seat.",
-  keywords: ["AI diet plan", "meal planner", "NASM nutrition", "macro tracker", "local foods", "personalized diet"],
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: TITLE,
+    template: `%s — ${SITE_NAME}`,
+  },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'AI diet plan', 'AI meal planner', 'personalized meal plan', '7-day meal plan',
+    'NASM nutrition', 'macro tracker', 'audited diet plan', 'local foods meal plan',
+    'weather-synced nutrition', 'meal plan app', 'AI nutrition coach',
+  ],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  manifest: '/manifest.webmanifest',
+  alternates: { canonical: '/', languages: { en: '/', 'si-LK': '/lk' } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
+    shortcut: '/icons/favicon-48.png',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Plate Architect',
   },
   openGraph: {
-    title: "AI Diet Architect — audited before you see it",
-    description: "AI meal plans from strictly local foods, fused with your Deep Health Scan signals, verified by a 27-point audit + independent AI review. Founder pricing locked for life.",
-    siteName: "AI Diet Architect",
-    type: "website",
+    type: 'website',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Plate Architect — the last diet plan you'll ever need",
+    description:
+      "AI meal plans from foods actually sold in your country — weather-synced, NASM-standard, and audited by 27 gates before you see a single meal. Founder pricing locked for life.",
+    locale: 'en_US',
+    images: [
+      {
+        url: '/og-banner.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Plate Architect — AI-audited 7-day meal plans from your local foods',
+      },
+    ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Plate Architect — AI-audited meal plans from your local foods',
+    description:
+      "NASM-standard 7-day plans, weather-synced, built from your country's foods — verified by a 27-gate AI audit before delivery.",
+    images: ['/og-banner.jpg'],
+  },
+  category: 'health',
 };
 
+/** Structured data — rich-result eligible (app offers + org + site). */
+const JSON_LD = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE_NAME,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: SITE_URL,
+    description: DESCRIPTION,
+    inLanguage: 'en',
+    offers: [
+      {
+        '@type': 'Offer',
+        name: 'Founder Membership',
+        price: '9.99',
+        priceCurrency: 'USD',
+        category: 'monthly subscription',
+        url: `${SITE_URL}/#pricing`,
+      },
+      {
+        '@type': 'Offer',
+        name: 'Lifetime Founding Architect',
+        price: '299.00',
+        priceCurrency: 'USD',
+        category: 'one-time',
+        url: `${SITE_URL}/#pricing`,
+      },
+    ],
+    featureList: [
+      '7-day AI meal plans from local foods',
+      '27-gate deterministic audit + independent AI clinical review',
+      'Live weather-synced food picks',
+      '8-signal Deep Health Scan',
+      'Meal swap with automatic re-audit',
+      'Daily coach, streaks and macro tracker',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icons/icon-512.png`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+]);
+
 export const viewport: Viewport = {
-  themeColor: "#050507",
+  themeColor: "#07180F",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -52,7 +160,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON_LD }}
+        />
         {children}
+        <PwaRegister />
         <Toaster />
       </body>
     </html>

@@ -23,8 +23,8 @@ export default function LegalShell({
       <header className="sticky top-0 z-30 border-b border-white/5 bg-black/40 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#f5c84c] to-[#a8842a] flex items-center justify-center font-display font-black text-black text-lg shadow-[0_0_25px_rgba(212,175,55,0.4)]">A</div>
-            <span className="font-display font-bold tracking-tight text-sm sm:text-base">AI Diet <span className="god-text-gold">Architect</span></span>
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#C8F169] to-[#7CB23D] flex items-center justify-center font-display font-black text-black text-lg shadow-[0_0_25px_rgba(169,217,74,0.4)]">A</div>
+            <span className="font-display font-bold tracking-tight text-sm sm:text-base">Plate <span className="god-text-gold">Architect</span></span>
           </Link>
           <Link href="/" className="flex items-center gap-1.5 text-xs text-white/45 hover:text-white transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to app
@@ -33,7 +33,7 @@ export default function LegalShell({
       </header>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#00e5ff]/30 bg-[#00e5ff]/8 px-4 py-1.5 text-xs text-[#7df3ff] font-medium mb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#8FE8B0]/30 bg-[#8FE8B0]/8 px-4 py-1.5 text-xs text-[#C9F5DB] font-medium mb-6">
           <ShieldCheck className="h-3.5 w-3.5" /> Last updated · {updated}
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight">{title}</h1>
@@ -43,7 +43,7 @@ export default function LegalShell({
           {sections.map((s, i) => (
             <section key={i}>
               <h2 className="font-semibold text-lg mb-3 flex items-baseline gap-2.5">
-                <span className="font-display text-[#f5c84c]/60 text-sm font-black">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display text-[#C8F169]/60 text-sm font-black">{String(i + 1).padStart(2, '0')}</span>
                 {s.heading}
               </h2>
               {s.paragraphs?.map((p, j) => (
@@ -53,7 +53,7 @@ export default function LegalShell({
                 <ul className="space-y-2 mt-2 mb-1">
                   {s.bullets.map((b, j) => (
                     <li key={j} className="text-white/50 text-sm leading-relaxed flex items-start gap-2.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#f5c84c]/70 mt-2 shrink-0" /> {b}
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C8F169]/70 mt-2 shrink-0" /> {b}
                     </li>
                   ))}
                 </ul>
@@ -62,15 +62,15 @@ export default function LegalShell({
           ))}
         </div>
 
-        <div className="mt-14 rounded-2xl border border-[#f5c84c]/25 bg-[#f5c84c]/5 p-5">
+        <div className="mt-14 rounded-2xl border border-[#C8F169]/25 bg-[#C8F169]/5 p-5">
           <p className="text-xs text-white/55 leading-relaxed">
-            <b className="text-[#f5c84c]">Quick health notice:</b> meal plans in AI Diet Architect are AI-generated and
+            <b className="text-[#C8F169]">Quick health notice:</b> meal plans in Plate Architect are AI-generated and
             automatically audited for internal accuracy. They provide general nutrition information only — not medical
             advice, diagnosis or treatment. Always consult a qualified healthcare professional before changing your diet.
           </p>
         </div>
 
-        <p className="mt-8 text-center text-xs text-white/25">AI Diet Architect © 2026 · legal@aidietarchitect.app</p>
+        <p className="mt-8 text-center text-xs text-white/25">Plate Architect © 2026 · legal@aidietarchitect.app</p>
       </main>
     </div>
   );

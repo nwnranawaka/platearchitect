@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { generatePlanWithAIParallel, generateDayWithAI, normalizeDay } from '@/lib/ai-engine';
 import { buildPlanFromDatabase } from '@/lib/plan-builder';
-import { runDeterministicAudit, autoRepairDays, auditAndRepairPlan, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
+import { runDeterministicAudit, autoRepairDays, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
 import { buildNutritionStrategy } from '@/lib/vital-signals';
 import { targetAdjustNotes } from '@/lib/nasm';
-import { EMPTY_DEEP_SCAN, type AuditReport, type NutritionStrategy, type OnboardingAnswers, type PlanResult, type WeatherSnapshot, type DayPlan, type DeepScanAnswers } from '@/lib/types';
+import { freshUpgradeState, rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
+import { sendEmail, welcomeEmail, alreadySent } from '@/lib/email';
+import { findCountry } from '@/lib/countries';
+import { type AuditReport, type NutritionStrategy, type PlanResult, type WeatherSnapshot, type OnboardingAnswers } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -16,50 +18,12 @@ export const maxDuration = 120;
  *   1. If a complete plan already exists  → return instantly.
  *   2. Otherwise build the deterministic DB baseline (usually < 2s),
  *      persist it, and return immediately → the client can proceed.
- *   3. Kick off the AI upgrade in the BACKGROUND: 7 parallel per-day
- *      calls (~9s each, ~15-25s wall time). When >= 4 days succeed,
- *      the stored plan is upgraded in-place to engine 'ai' (failed
- *      days keep their baseline day, so the plan is always 7 days).
- *
- * The old design awaited one giant 16k-token AI call for up to 100s —
- * mobile clients sat frozen on the loading screen and often dropped
- * the request entirely.
+ *   3. Seed the RESUMABLE AI-upgrade state on the plan. The client
+ *      polls /api/plan, and every poll advances the upgrade by one
+ *      bounded chunk (see lib/plan-upgrade.ts). Workers cancel
+ *      floating promises after the response — a state machine driven
+ *      by the existing poll loop is the serverless-correct pattern.
  */
-
-// Dedup: one in-flight AI upgrade per profile
-const inflight = new Map<string, Promise<void>>();
-
-function rehydrateAnswers(p: {
-  goal: string; country: string; city: string; diet: string; allergies: string;
-  age: number; gender: string; weightKg: number; heightCm: number;
-  workoutFreq: string; workoutType: string | null; sleepHours: number;
-  stressLevel: string; cyclePhase: string | null; macroPref: string; cookingTime: number;
-  deepScan?: string | null;
-}): OnboardingAnswers {
-  let deepScan: DeepScanAnswers = EMPTY_DEEP_SCAN;
-  try {
-    if (p.deepScan) deepScan = { ...EMPTY_DEEP_SCAN, ...(JSON.parse(p.deepScan) as DeepScanAnswers) };
-  } catch { /* corrupt JSON — treat as empty scan */ }
-  return {
-    goal: p.goal as OnboardingAnswers['goal'],
-    country: p.country,
-    city: p.city,
-    diet: p.diet as OnboardingAnswers['diet'],
-    allergies: JSON.parse(p.allergies),
-    age: p.age,
-    gender: p.gender as OnboardingAnswers['gender'],
-    weightKg: p.weightKg,
-    heightCm: p.heightCm,
-    workoutFreq: p.workoutFreq as OnboardingAnswers['workoutFreq'],
-    workoutType: (p.workoutType ?? 'mixed') as OnboardingAnswers['workoutType'],
-    sleepHours: p.sleepHours,
-    stressLevel: p.stressLevel as OnboardingAnswers['stressLevel'],
-    cyclePhase: (p.cyclePhase ?? null) as OnboardingAnswers['cyclePhase'],
-    macroPref: p.macroPref as OnboardingAnswers['macroPref'],
-    cookingTime: p.cookingTime,
-    deepScan,
-  };
-}
 
 /** Deterministic-only audit for the instant DB baseline (no AI, <10ms). */
 function auditBaseline(plan: PlanResult, answers: OnboardingAnswers, targets: { calories: number; protein: number; carbs: number; fat: number; water: number }, strategy?: NutritionStrategy | null): AuditReport {
@@ -82,70 +46,6 @@ function auditBaseline(plan: PlanResult, answers: OnboardingAnswers, targets: { 
   };
 }
 
-async function upgradeWithAI(
-  profileId: string,
-  answers: OnboardingAnswers,
-  targets: { calories: number; protein: number; carbs: number; fat: number; water: number },
-  weather: WeatherSnapshot | null,
-  baseline: PlanResult,
-): Promise<void> {
-  if (inflight.has(profileId)) return;
-  const strategy = buildNutritionStrategy(answers.deepScan, answers, weather);
-  strategy.targetAdjust = targetAdjustNotes(answers);
-  const job = (async () => {
-    try {
-      const res = await generatePlanWithAIParallel(answers, targets, weather, { strategy });
-      console.log(`[generate-plan] AI parallel done for ${profileId}: ${res.aiDayCount}/7 days`);
-
-      if (res.aiDayCount >= 4) {
-        const days: DayPlan[] = baseline.days.map((d, i) => {
-          const raw = res.dayMeals[i];
-          return raw && raw.length >= 3 ? normalizeDay(raw, i + 1, d.label) : d;
-        });
-
-        // ── AUDIT PIPELINE: nothing unverified ever reaches the client ──
-        const { days: auditedDays, audit } = await auditAndRepairPlan(days, answers, targets, {
-          correctDay: async (dayN, corrections) => {
-            const r = await generateDayWithAI(answers, targets, weather, dayN, {
-              corrections,
-              attemptTimeoutMs: 20_000,
-              deadline: Date.now() + 45_000,
-              strategy,
-            });
-            return r ? normalizeDay(r.meals, dayN, baseline.days[dayN - 1]?.label) : null;
-          },
-          fallbackDay: (dayN) => baseline.days[dayN - 1] ?? null,
-          budgetMs: 80_000,
-        }, strategy);
-        console.log(`[generate-plan] audit done for ${profileId}: score ${audit.score}, ${audit.checksPassed}/${audit.checksTotal} checks, repairs=${audit.repairs.length}`);
-
-        const aiPlan: PlanResult = {
-          engine: 'ai',
-          days: auditedDays,
-          targets,
-          weatherNote: baseline.weatherNote,
-          insight: res.insights[0] ?? baseline.insight,
-          audit,
-          strategy,
-        };
-        await db.mealPlan.upsert({
-          where: { profileId },
-          update: { planJson: JSON.stringify(aiPlan), engine: 'ai', auditJson: JSON.stringify(audit) },
-          create: { profileId, planJson: JSON.stringify(aiPlan), engine: 'ai', auditJson: JSON.stringify(audit) },
-        });
-        console.log(`[generate-plan] plan upgraded to engine=ai for ${profileId}`);
-      } else {
-        console.warn(`[generate-plan] AI upgrade insufficient (${res.aiDayCount}/7) — keeping DB plan`);
-      }
-    } catch (e) {
-      console.error('[generate-plan] AI upgrade failed:', e);
-    } finally {
-      inflight.delete(profileId);
-    }
-  })();
-  inflight.set(profileId, job);
-}
-
 export async function POST(req: NextRequest) {
   try {
     const { profileId } = (await req.json()) as { profileId?: string };
@@ -154,22 +54,31 @@ export async function POST(req: NextRequest) {
     const p = await db.profile.findUnique({ where: { id: profileId }, include: { plan: true } });
     if (!p) return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
 
-    const answers = rehydrateAnswers(p);
+    const answers = rehydrateAnswersFromProfile(p);
+    // resolve favorite ids → dish names once, for the AI day prompts
+    if (answers.likedRecipes?.length) {
+      const liked = await db.recipe.findMany({ where: { id: { in: answers.likedRecipes.slice(0, 20) } }, select: { name: true } });
+      answers.likedRecipeNames = liked.map((r) => r.name);
+    }
     const targets = {
       calories: p.targetCalories, protein: p.proteinTarget,
       carbs: p.carbTarget, fat: p.fatTarget, water: p.waterTarget,
     };
     const weather: WeatherSnapshot | null = p.weather ? JSON.parse(p.weather) : null;
 
-    // 1) Complete plan already stored? return instantly (also re-kick the
-    //    AI upgrade if it's still a DB plan and no job is running).
+    // 1) Complete plan already stored? return instantly. If it is still a
+    //    DB plan with no upgrade in progress, seed a fresh one.
     const existing: PlanResult | null = p.plan ? JSON.parse(p.plan.planJson) : null;
     if (existing && existing.days.length === 7) {
-      if (existing.engine !== 'ai') {
-        void upgradeWithAI(profileId, answers, targets, weather, existing);
-        return NextResponse.json({ ok: true, engine: existing.engine, upgrading: true });
+      if (existing.engine !== 'ai' && !existing.upgrade) {
+        existing.upgrade = freshUpgradeState();
+        await db.mealPlan.update({
+          where: { profileId },
+          data: { planJson: JSON.stringify(existing) },
+        });
       }
-      return NextResponse.json({ ok: true, engine: 'ai', upgrading: false });
+      const upgrading = existing.engine !== 'ai' && !!existing.upgrade && existing.upgrade.phase !== 'done';
+      return NextResponse.json({ ok: true, engine: existing.engine, upgrading });
     }
 
     // 2) Fast deterministic baseline (usually < 2s) — the user sees a full
@@ -178,14 +87,27 @@ export async function POST(req: NextRequest) {
     strategy.targetAdjust = targetAdjustNotes(answers);
     const baseline = await buildPlanFromDatabase(answers, targets, weather, strategy);
     baseline.audit = auditBaseline(baseline, answers, targets, strategy);
+    baseline.upgrade = freshUpgradeState();
     await db.mealPlan.upsert({
       where: { profileId },
       update: { planJson: JSON.stringify(baseline), engine: 'database', auditJson: JSON.stringify(baseline.audit) },
       create: { profileId, planJson: JSON.stringify(baseline), engine: 'database', auditJson: JSON.stringify(baseline.audit) },
     });
 
-    // 3) Fire-and-forget AI upgrade — never blocks the response
-    void upgradeWithAI(profileId, answers, targets, weather, baseline);
+    // ── welcome email with their data (deduped, never blocks delivery) ──
+    if (p.email && !p.emailOptOut && !(await alreadySent(profileId, 'welcome'))) {
+      const c = findCountry(p.country);
+      const uniqDishes = new Set(baseline.days.flatMap((d) => d.meals.map((m) => m.name))).size;
+      const tpl = welcomeEmail({
+        name: p.fullName?.split(' ')[0] ?? 'there', email: p.email, goal: p.goal,
+        city: p.city, country: c?.name ?? p.country,
+        kcal: targets.calories, protein: targets.protein, carbs: targets.carbs,
+        fat: targets.fat, water: Math.round(targets.water * 10) / 10,
+        auditPassed: baseline.audit.checksPassed, auditTotal: baseline.audit.checksTotal,
+        recipeCount: uniqDishes,
+      });
+      await sendEmail({ to: p.email, ...tpl, type: 'welcome', profileId }).catch(() => {});
+    }
 
     return NextResponse.json({ ok: true, engine: 'database', upgrading: true });
   } catch (e) {

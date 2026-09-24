@@ -110,6 +110,18 @@ export interface OnboardingAnswers {
   cookingTime: number;
   // Deep Health Scan — 8 vital signals (all optional, null-safe)
   deepScan?: DeepScanAnswers;
+  // Recipes the client marked as favorites (recipe ids). The generator locks
+  // at least one favorite per day when macros allow; the swap API ranks
+  // them first. `likedRecipeNames` is resolved server-side for AI prompts.
+  likedRecipes?: string[];
+  likedRecipeNames?: string[];
+  // Contact — collected on the final step; powers personalization,
+  // Stripe receipts and the email flows
+  fullName?: string | null;
+  email?: string | null;
+  whatsapp?: string | null;
+  // Food-style preference — local | mixed | western (plan-builder + AI prompts)
+  cuisinePref?: 'local' | 'mixed' | 'western' | null;
 }
 
 /** A nutrient/food priority derived from the Signal Interpretation Engine. */
@@ -133,6 +145,15 @@ export interface NutritionStrategy {
   coachSummary: string;                       // shown in the report
 }
 
+/** Resumable AI-upgrade state — advanced one bounded chunk per /api/plan poll. */
+export interface PlanUpgradeState {
+  phase: 'days' | 'audit' | 'done';
+  drafts: (DayPlan | null)[]; // AI drafts by day index; null = pending/failed
+  attempts: number[];         // generation attempts per day
+  lockUntil?: number;         // ms epoch — cross-poll mutex
+  startedAt: number;
+}
+
 export interface PlanResult {
   engine: 'ai' | 'database';
   days: DayPlan[];
@@ -141,6 +162,7 @@ export interface PlanResult {
   insight?: string | null;
   audit?: AuditReport | null;
   strategy?: NutritionStrategy | null;
+  upgrade?: PlanUpgradeState;
 }
 
 export interface ScarcityInfo {
@@ -156,6 +178,9 @@ export interface ScarcityInfo {
   lifetimePrice: number;
   /** ISO timestamp — the honest founder-window deadline (campaign start + 14 days) */
   campaignEndsAt?: string;
+  /** runner launch pool — real paid runner payments, no synthetic drift */
+  runnerSpots?: number;
+  runnerClaimed?: number;
 }
 
 /** AI Audit Engine report — attached to every plan before the client sees it. */

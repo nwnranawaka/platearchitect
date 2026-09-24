@@ -6,11 +6,14 @@
 // → paywall → dashboard (Daily Coach · Plan · Signals · …)
 // ═══════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import Landing from '@/components/ai-diet/Landing';
+import AccountGate from '@/components/ai-diet/AccountGate';
 import OnboardingQuestionnaire from '@/components/ai-diet/OnboardingQuestionnaire';
 import GeneratingScreen from '@/components/ai-diet/GeneratingScreen';
 import StripePaywall from '@/components/ai-diet/StripePaywall';
 import Dashboard from '@/components/ai-diet/Dashboard';
+import FreeDashboard from '@/components/ai-diet/FreeDashboard';
 import { useApp } from '@/lib/store';
 import type { OnboardingAnswers, PlanResult, ScarcityInfo, WeatherSnapshot } from '@/lib/types';
 import type { ProfileSummary } from '@/lib/store';
@@ -31,6 +34,14 @@ interface PlanPreviewPayload {
   } | null;
 }
 
+async function fetchPlanJson(pid: string): Promise<Record<string, unknown> | null> {
+  try {
+    return await fetch(`/api/plan?profileId=${pid}`, { cache: 'no-store' }).then((r) => r.json());
+  } catch {
+    return null;
+  }
+}
+
 export default function Home() {
   const { view, setView, profile, setProfile, plan, setPlan, weather, setWeather, engine, setEngine, reset } = useApp();
   const [submitting, setSubmitting] = useState(false);
@@ -38,10 +49,25 @@ export default function Home() {
   const [scarcity, setScarcity] = useState<ScarcityInfo | null>(null);
   const [preview, setPreview] = useState<PlanPreviewPayload | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [genDone, setGenDone] = useState(false); // generating screen → "plan ready" reveal beat
   const startedGeneration = useRef(false);
 
-  // zustand persist hydration guard
-  useEffect(() => { setHydrated(true); }, []);
+  // zustand persist hydration guard (deferred so the effect never sets state synchronously)
+  useEffect(() => {
+    const t = setTimeout(() => setHydrated(true), 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  // ── 0a. /?start=lk → preset the assessment to Sri Lanka (from the /lk landing) ──
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search.includes('start=lk')) return;
+    window.localStorage.setItem('pa-country-preset', 'Sri Lanka');
+    // preserve ?login=1 through this cleanup — the session-restore effect
+    // reads the URL AFTER this line and must still see it to open the
+    // account gate (2026-09-22: /?login=1&start=lk landed on the landing).
+    const keepLogin = new URLSearchParams(window.location.search).get('login') === '1';
+    window.history.replaceState({}, '', keepLogin ? '/?login=1' : '/');
+  }, []);
 
   // ── 1. onboarding complete → persist profile → generate plan ──
   const handleOnboardingComplete = async (answers: OnboardingAnswers) => {
@@ -67,10 +93,13 @@ export default function Home() {
         cyclePhase: answers.cyclePhase, macroPref: answers.macroPref, cookingTime: answers.cookingTime,
         targetCalories: j.targets.calories, proteinTarget: j.targets.protein,
         carbTarget: j.targets.carbs, fatTarget: j.targets.fat, waterTarget: j.targets.water,
+        fullName: answers.fullName ?? null,
+        email: answers.email ?? null,
         isPaid: false,
       } satisfies ProfileSummary) : null);
       setWeather(j.weather ?? null);
       startedGeneration.current = false;
+      setGenDone(false);
       setView('generating');
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : 'Something went wrong');
@@ -146,6 +175,11 @@ export default function Home() {
         await new Promise((r) => setTimeout(r, 2_000));
       }
 
+      // "plan ready" beat — progress snaps to 100, then the reveal unlocks
+      if (!cancelled) {
+        setGenDone(true);
+        await new Promise((r) => setTimeout(r, 1_700));
+      }
       if (!cancelled) setView('paywall');
     })();
     return () => { cancelled = true; };
@@ -182,20 +216,42 @@ export default function Home() {
   }, [view, profile, setEngine]);
 
   // ── 3. payment success → load full plan → dashboard ──
+  // Polls up to ~15s: the webhook can land seconds after the checkout
+  // confirmation (client-lag is normal); we never bounce the paying
+  // user back to the landing while entitlement settles.
   const handlePaid = async () => {
     const pid = profile?.id ?? window.localStorage.getItem('ai-diet-architect-profile');
     if (!pid) { setView('landing'); return; }
-    try {
-      const r = await fetch(`/api/plan?profileId=${pid}`);
-      const j = await r.json();
-      if (j.profile) setProfile({ ...j.profile } satisfies ProfileSummary);
-      if (j.plan) setPlan(j.plan satisfies PlanResult);
-      if (j.weather) setWeather(j.weather satisfies WeatherSnapshot);
-      setView('dashboard');
-    } catch {
-      setView('landing');
+    for (let attempt = 0; attempt < 6; attempt++) {
+      try {
+        const r = await fetch(`/api/plan?profileId=${pid}`);
+        const j = await r.json();
+        if (j.profile) setProfile({ ...j.profile } satisfies ProfileSummary);
+        if (j.weather) setWeather(j.weather satisfies WeatherSnapshot);
+        if (j.plan) {
+          setPlan(j.plan satisfies PlanResult);
+          setView('dashboard');
+          return;
+        }
+      } catch { /* retry */ }
+      await new Promise((r) => setTimeout(r, 2500));
     }
+    // entitlement not visible yet — stay on a preparing state, not landing
+    setView('dashboard');
   };
+
+  // ── 3b. Stripe hosted-checkout return (?session_id=…) → verify → app ──
+  useEffect(() => {
+    if (!hydrated) return;
+    const sid = new URLSearchParams(window.location.search).get('session_id');
+    if (!sid) return;
+    window.history.replaceState({}, '', '/');
+    (async () => {
+      await fetch(`/api/checkout/verify?session_id=${encodeURIComponent(sid)}`).catch(() => {});
+      await new Promise((r) => setTimeout(r, 1500)); // webhook settle beat
+      await handlePaid();
+    })();
+  }, [hydrated]);
 
   const handleResume = async () => {
     if (profile?.isPaid && plan) { setView('dashboard'); return; }
@@ -207,7 +263,7 @@ export default function Home() {
     if (j.profile) setProfile({ ...j.profile } satisfies ProfileSummary);
     if (j.weather) setWeather(j.weather);
     if (j.profile?.isPaid && j.plan) { setPlan(j.plan); setView('dashboard'); }
-    else { setPreview(j); setView('paywall'); }
+    else { setPreview(j); setView('free'); }
   };
 
   // ── 4. dashboard live-upgrade — if the AI plan lands after the client
@@ -239,6 +295,8 @@ export default function Home() {
 
   const handleSignOut = () => {
     window.localStorage.removeItem('ai-diet-architect-profile');
+    window.localStorage.removeItem('pa-pending-contact');
+    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     startedGeneration.current = false;
     watchedUpgrade.current = false;
     watchedDashboardUpgrade.current = false;
@@ -246,9 +304,114 @@ export default function Home() {
     setPreview(null);
   };
 
+  // ── 0. session restore — the SERVER session always wins over local state ──
+  // Order: bound cookie → dashboard/paywall/assessment; pending cookie →
+  // assessment with prefilled contact; no cookie → anonymous resume from
+  // localStorage; nothing → stay on the landing. A stale localStorage pid
+  // must NEVER block reading the cookie session (that looped registered
+  // users back into the login screen).
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    (async () => {
+      // surface OAuth callback failures (/?auth=error|state|unconfigured)
+      const params = new URLSearchParams(window.location.search);
+      const authParam = params.get('auth');
+      const wantLogin = params.get('login') === '1';
+      if (authParam || wantLogin) window.history.replaceState({}, '', '/');
+      if (['error', 'state', 'unconfigured'].includes(authParam ?? '')) {
+        toast.error('Sign-in failed — please try again.');
+      }
+
+      let me: { session?: { kind: string; email?: string; name?: string; profile?: NonNullable<typeof profile> & { hasPlan: boolean; engine: string | null } } | null } | null = null;
+      // retry — a transient 5xx/parse blip must never strand a signed-in
+      // user on the landing page right after a successful OAuth return
+      for (let attempt = 0; attempt < 3 && !me?.session; attempt++) {
+        try { me = await fetch('/api/auth/me', { cache: 'no-store' }).then((r) => r.json()); } catch { me = null; }
+        if (attempt < 2 && !me?.session) await new Promise((r) => setTimeout(r, 700));
+      }
+      if (cancelled) return;
+      const localPid = window.localStorage.getItem('ai-diet-architect-profile');
+      if (authParam === 'ok' && !me?.session) {
+        toast.error('Sign-in could not complete — click Continue with Google again.');
+      }
+
+      if (me?.session?.kind === 'bound') {
+        const p = me.session.profile;
+        if (!p) return;
+        window.localStorage.setItem('ai-diet-architect-profile', p.id);
+        setProfile(p);
+        setEngine(p.engine);
+        let planRes: Awaited<ReturnType<typeof fetchPlanJson>> | null = null;
+        for (let attempt = 0; attempt < 3 && !planRes?.profile; attempt++) {
+          planRes = await fetchPlanJson(p.id);
+          if (attempt < 2 && !planRes?.profile) await new Promise((r) => setTimeout(r, 700));
+        }
+        if (cancelled) return;
+        if (planRes?.weather) setWeather(planRes.weather as WeatherSnapshot);
+        if (planRes?.engine) setEngine(planRes.engine as string);
+        if (p.isPaid && planRes?.plan) {
+          setPlan(planRes.plan as PlanResult);
+          setView('dashboard');
+        } else if (planRes?.blurredPreview || planRes?.plan) {
+          setPreview(planRes);
+          setView('free'); // unpaid with a plan → their numbers + pitch
+        } else {
+          setView('onboarding'); // registered but never assessed
+        }
+        return;
+      }
+
+      if (me?.session?.kind === 'pending') {
+        window.localStorage.setItem('pa-pending-contact', JSON.stringify({ name: me.session.name, email: me.session.email }));
+        // registered but no profile yet → straight into the assessment
+        setView('onboarding');
+        return;
+      }
+
+      // no cookie session — anonymous resume from a previous assessment here
+      let routed = false;
+      if (localPid) {
+        const r = await fetch(`/api/plan?profileId=${localPid}`).then((r) => r.json()).catch(() => null);
+        if (cancelled) return;
+        if (r?.profile) {
+          routed = true;
+          setProfile(r.profile);
+          if (r.weather) setWeather(r.weather);
+          if (r.profile.isPaid && r.plan) { setPlan(r.plan); setView('dashboard'); }
+          else if (r.blurredPreview || r.plan) { setPreview(r); setView('free'); }
+        } else {
+          window.localStorage.removeItem('ai-diet-architect-profile'); // dead pid
+        }
+      }
+
+      // /?login=1 (e.g. the Sinhala landing's Log in button): a clean
+      // visitor with nothing to restore goes straight to the login/signup
+      // gate instead of the English marketing page.
+      if (wantLogin && !routed) setView('account');
+    })();
+    return () => { cancelled = true; };
+  }, [hydrated]);
+
   if (!hydrated) return <div className="god-root min-h-screen" />;
 
+  // registration gate → route by what the user already has (a paid user who
+  // ends up on the gate must never be sent back into the assessment)
+  const gateComplete = () => {
+    if (profile?.isPaid && plan) setView('dashboard');
+    else if (profile) setView('free');
+    else setView('onboarding');
+  };
+
   switch (view) {
+    case 'account':
+      return (
+        <AccountGate
+          onComplete={gateComplete}
+          onExit={() => setView('landing')}
+          preset={null}
+        />
+      );
     case 'onboarding':
       return (
         <OnboardingQuestionnaire
@@ -259,26 +422,48 @@ export default function Home() {
         />
       );
     case 'generating':
-      return <GeneratingScreen done={false} />;
+      return (
+        <GeneratingScreen
+          done={genDone}
+          stats={profile ? { kcal: profile.targetCalories, protein: profile.proteinTarget, tdee: profile.tdee, water: profile.waterTarget } : null}
+        />
+      );
     case 'paywall':
       return (
         <StripePaywall
           preview={preview?.blurredPreview ?? null}
           scarcity={scarcity}
           onPaid={handlePaid}
-          onExit={handleSignOut}
+          onExit={() => setView('free')}
+          profileId={profile?.id ?? null}
+          firstName={profile?.fullName?.split(' ')[0] ?? null}
+          country={profile?.country ?? null}
+          email={profile?.email ?? null}
         />
+      );
+    case 'free':
+      return profile ? (
+        <FreeDashboard
+          profile={profile}
+          weather={weather}
+          teaser={preview?.blurredPreview ?? null}
+          scarcity={scarcity}
+          onUpgrade={() => setView('paywall')}
+          onSignOut={handleSignOut}
+        />
+      ) : (
+        <Landing onStart={() => setView('account')} hasPaidSession={false} />
       );
     case 'dashboard':
       return profile && plan ? (
-        <Dashboard profile={profile} plan={plan} weather={weather} onSignOut={handleSignOut} />
+        <Dashboard profile={profile} plan={plan} weather={weather} onSignOut={handleSignOut} onPlanUpdate={setPlan} />
       ) : (
-        <Landing onStart={() => setView('onboarding')} hasPaidSession={false} />
+        <Landing onStart={() => setView('account')} hasPaidSession={false} />
       );
     default:
       return (
         <Landing
-          onStart={() => setView('onboarding')}
+          onStart={() => setView('account')}
           onResume={profile ? handleResume : undefined}
           hasPaidSession={!!profile?.isPaid && !!plan}
         />

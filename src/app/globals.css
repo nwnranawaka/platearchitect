@@ -85,12 +85,12 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   /* God Mode tokens (dark values also used as global default) */
-  --ink: #050507;
-  --panel: #0c0d10;
-  --gold: #d4af37;
-  --gold-light: #f5c84c;
-  --gold-dark: #a8842a;
-  --cyber: #00e5ff;
+  --ink: #07180F;
+  --panel: #0C2115;
+  --gold: #A9D94A;
+  --gold-light: #C8F169;
+  --gold-dark: #7CB23D;
+  --cyber: #8FE8B0;
   --font-display: 'Space Grotesk', 'Geist Sans', sans-serif;
 }
 
@@ -140,11 +140,11 @@
 /* ═══════════════ GOD MODE UI ═══════════════ */
 .god-root {
   background:
-    radial-gradient(1200px 800px at 80% -10%, rgba(212, 175, 55, 0.10), transparent 60%),
-    radial-gradient(1000px 700px at -10% 30%, rgba(0, 229, 255, 0.07), transparent 55%),
-    radial-gradient(900px 900px at 50% 120%, rgba(212, 175, 55, 0.05), transparent 60%),
-    #050507;
-  color: #f5f5f7;
+    radial-gradient(1200px 800px at 80% -10%, rgba(169, 217, 74, 0.10), transparent 60%),
+    radial-gradient(1000px 700px at -10% 30%, rgba(143, 232, 176, 0.07), transparent 55%),
+    radial-gradient(900px 900px at 50% 120%, rgba(169, 217, 74, 0.05), transparent 60%),
+    #07180F;
+  color: #FAF6EC;
   font-feature-settings: 'ss01' on;
 }
 
@@ -155,45 +155,45 @@
 }
 
 .god-panel-gold {
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.08), 0 12px 60px -12px rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(169, 217, 74, 0.35);
+  box-shadow: 0 0 0 1px rgba(169, 217, 74, 0.08), 0 12px 60px -12px rgba(169, 217, 74, 0.25);
 }
 
 .god-text-gold {
-  background: linear-gradient(120deg, #f7e08b 0%, #d4af37 45%, #f5c84c 80%);
+  background: linear-gradient(120deg, #E8F8BD 0%, #A9D94A 45%, #C8F169 80%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .god-text-cyan {
-  background: linear-gradient(120deg, #7df3ff 0%, #00e5ff 60%);
+  background: linear-gradient(120deg, #C9F5DB 0%, #8FE8B0 60%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .god-btn-gold {
-  background: linear-gradient(135deg, #f5c84c 0%, #d4af37 55%, #b08d2e 100%);
-  color: #0a0a0b;
-  box-shadow: 0 10px 40px -8px rgba(212, 175, 55, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #C8F169 0%, #A9D94A 55%, #86B83A 100%);
+  color: #0A2415;
+  box-shadow: 0 10px 40px -8px rgba(169, 217, 74, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .god-btn-gold:hover {
   transform: translateY(-1px);
   filter: brightness(1.06);
-  box-shadow: 0 14px 50px -8px rgba(212, 175, 55, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 14px 50px -8px rgba(169, 217, 74, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .god-btn-gold:active { transform: translateY(0); }
 
 .god-btn-ghost {
   border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e7e9ee;
+  color: #EAF0E4;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .god-btn-ghost:hover {
-  border-color: rgba(212, 175, 55, 0.5);
-  background: rgba(212, 175, 55, 0.06);
+  border-color: rgba(169, 217, 74, 0.5);
+  background: rgba(169, 217, 74, 0.06);
 }
 
 .god-option {
@@ -203,51 +203,51 @@
   cursor: pointer;
 }
 .god-option:hover {
-  border-color: rgba(212, 175, 55, 0.45);
-  background: rgba(212, 175, 55, 0.05);
+  border-color: rgba(169, 217, 74, 0.45);
+  background: rgba(169, 217, 74, 0.05);
   transform: translateY(-1px);
 }
 .god-option-selected {
-  border-color: rgba(212, 175, 55, 0.85) !important;
-  background: linear-gradient(150deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.05)) !important;
-  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 10px 40px -10px rgba(212, 175, 55, 0.4);
+  border-color: rgba(169, 217, 74, 0.85) !important;
+  background: linear-gradient(150deg, rgba(169, 217, 74, 0.16), rgba(169, 217, 74, 0.05)) !important;
+  box-shadow: 0 0 0 1px rgba(169, 217, 74, 0.35), 0 10px 40px -10px rgba(169, 217, 74, 0.4);
 }
 .god-option-cyan-selected {
-  border-color: rgba(0, 229, 255, 0.7) !important;
-  background: linear-gradient(150deg, rgba(0, 229, 255, 0.12), rgba(0, 229, 255, 0.03)) !important;
-  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.3), 0 10px 40px -10px rgba(0, 229, 255, 0.35);
+  border-color: rgba(143, 232, 176, 0.7) !important;
+  background: linear-gradient(150deg, rgba(143, 232, 176, 0.12), rgba(143, 232, 176, 0.03)) !important;
+  box-shadow: 0 0 0 1px rgba(143, 232, 176, 0.3), 0 10px 40px -10px rgba(143, 232, 176, 0.35);
 }
 
 .god-input {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f5f5f7;
+  color: #FAF6EC;
 }
 .god-input:focus {
-  border-color: rgba(212, 175, 55, 0.6);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+  border-color: rgba(169, 217, 74, 0.6);
+  box-shadow: 0 0 0 3px rgba(169, 217, 74, 0.12);
 }
 .god-input::placeholder { color: rgba(245, 245, 247, 0.35); }
-.god-input option { background: #0c0d10; color: #f5f5f7; }
+.god-input option { background: #0C2115; color: #FAF6EC; }
 
 .god-glow-pulse {
   animation: goldPulse 2.6s ease-in-out infinite;
 }
 @keyframes goldPulse {
-  0%, 100% { box-shadow: 0 0 30px -6px rgba(212, 175, 55, 0.45); }
-  50% { box-shadow: 0 0 55px -4px rgba(212, 175, 55, 0.75); }
+  0%, 100% { box-shadow: 0 0 30px -6px rgba(169, 217, 74, 0.45); }
+  50% { box-shadow: 0 0 55px -4px rgba(169, 217, 74, 0.75); }
 }
 
 .god-cyan-glow-pulse {
   animation: cyanPulse 2.2s ease-in-out infinite;
 }
 @keyframes cyanPulse {
-  0%, 100% { box-shadow: 0 0 25px -6px rgba(0, 229, 255, 0.4); }
-  50% { box-shadow: 0 0 45px -4px rgba(0, 229, 255, 0.65); }
+  0%, 100% { box-shadow: 0 0 25px -6px rgba(143, 232, 176, 0.4); }
+  50% { box-shadow: 0 0 45px -4px rgba(143, 232, 176, 0.65); }
 }
 
 .god-shimmer {
-  background: linear-gradient(110deg, rgba(212, 175, 55, 0) 33%, rgba(247, 224, 139, 0.18) 50%, rgba(212, 175, 55, 0) 66%);
+  background: linear-gradient(110deg, rgba(169, 217, 74, 0) 33%, rgba(232, 248, 189, 0.18) 50%, rgba(169, 217, 74, 0) 66%);
   background-size: 300% 100%;
   animation: shimmer 2.4s linear infinite;
 }
@@ -275,8 +275,8 @@
 
 .god-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
 .god-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.god-scrollbar::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.3); border-radius: 999px; }
-.god-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.5); }
+.god-scrollbar::-webkit-scrollbar-thumb { background: rgba(169, 217, 74, 0.3); border-radius: 999px; }
+.god-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(169, 217, 74, 0.5); }
 
 .god-stripe-badge {
   background: linear-gradient(135deg, #5469d4, #6772e5);
@@ -304,6 +304,74 @@
 }
 .god-marquee:hover { animation-play-state: paused; }
 
+/* ═══════════════ ASSESSMENT "ALIVE" LAYER ═══════════════ */
+/* drifting aurora blobs behind the assessment stepper */
+.god-aurora-blob {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+.god-aurora-gold {
+  width: 520px; height: 520px;
+  top: -180px; right: -140px;
+  background: radial-gradient(circle, rgba(169, 217, 74, 0.16), transparent 65%);
+  animation: auroraGold 18s ease-in-out infinite alternate;
+}
+.god-aurora-cyan {
+  width: 460px; height: 460px;
+  bottom: -160px; left: -120px;
+  background: radial-gradient(circle, rgba(143, 232, 176, 0.10), transparent 65%);
+  animation: auroraCyan 22s ease-in-out infinite alternate;
+}
+@keyframes auroraGold {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-60px, 50px, 0) scale(1.15); }
+}
+@keyframes auroraCyan {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(55px, -45px, 0) scale(1); }
+}
+
+/* transient milestone celebration toast */
+.god-milestone {
+  border: 1px solid rgba(169, 217, 74, 0.45);
+  background: linear-gradient(160deg, rgba(169, 217, 74, 0.14), rgba(0, 0, 0, 0.75));
+  box-shadow: 0 0 0 1px rgba(169, 217, 74, 0.1), 0 18px 70px -12px rgba(169, 217, 74, 0.45);
+  backdrop-filter: blur(18px);
+}
+
+/* live "insight flash" chip shown after answering */
+.god-insight-chip {
+  border: 1px solid rgba(143, 232, 176, 0.3);
+  background: linear-gradient(120deg, rgba(143, 232, 176, 0.09), rgba(169, 217, 74, 0.07));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* end-of-assessment spec recap strip */
+.god-spec-chip {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* conic sweep ring — generating screen orb */
+.god-conic-ring {
+  background: conic-gradient(
+    from 0deg,
+    rgba(200, 241, 105, 0) 0deg,
+    rgba(200, 241, 105, 0.85) 70deg,
+    rgba(143, 232, 176, 0.55) 170deg,
+    rgba(200, 241, 105, 0) 230deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: spin 2.8s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(200, 241, 105, 0.35));
+}
+
+
 /* ── motion safety: kill all cinema/ambient animation on request ── */
 @media (prefers-reduced-motion: reduce) {
   .god-kenburns,
@@ -312,7 +380,19 @@
   .god-glow-pulse,
   .god-cyan-glow-pulse,
   .god-shimmer,
-  .god-spin-slow {
+  .god-spin-slow,
+  .god-aurora-blob,
+  .god-conic-ring {
     animation: none !important;
   }
+}
+/* ── Mobile comfort: notches, overscroll, tap feedback ── */
+.god-root {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.god-safe-top { padding-top: env(safe-area-inset-top, 0px); }
+.god-safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (hover: none) {
+  .god-touch-min { min-height: 44px; }
 }

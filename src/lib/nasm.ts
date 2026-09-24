@@ -15,6 +15,8 @@ const ACTIVITY_FACTOR: Record<WorkoutFreq, number> = {
   athlete: 1.9,     // 2x/day or physical job
 };
 
+export { ACTIVITY_FACTOR };
+
 export const WORKOUT_FREQ_LABEL: Record<WorkoutFreq, string> = {
   sedentary: 'Sedentary · little exercise',
   '1_2': 'Light · 1–2 workouts / week',
@@ -74,7 +76,12 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   if (a.cyclePhase === 'luteal' || a.cyclePhase === 'menstrual') target += 80;
 
   // Sleep debt & high stress → protect lean mass with extra protein floor (0.2 g/kg bump)
-  const proteinFloor = a.weightKg * (a.goal === 'fat_loss' ? 1.8 : a.goal === 'muscle_gain' ? 2.0 : 1.6)
+  // Vegan whole-food reality (measured on the 147-recipe pool: plant days land
+  // ~1.2-1.7 g/kg even with the builder's protein top-up pass): floor 1.5 g/kg,
+  // cap 1.7 g/kg — still NASM/ACSM adequate — so targets match what real
+  // seitan/tofu/tempeh plates can deliver inside the audited band.
+  const perKgFloor = a.diet === 'vegan' ? 1.5 : a.goal === 'fat_loss' ? 1.8 : a.goal === 'muscle_gain' ? 2.0 : 1.6;
+  const proteinFloor = a.weightKg * perKgFloor
     + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
 
   const split = macroSplit(a.goal, a.macroPref, a.weightKg);
@@ -91,8 +98,11 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
 
   // ACSM/NASM protein ceiling: percentages alone can push protein above what
   // is useful or achievable (e.g. 40% of 2100 kcal = 212 g). Cap at g/kg and
-  // reassign the surplus calories to carbs (60%) and fat (40%).
-  const proteinCap = a.weightKg * (a.goal === 'muscle_gain' ? 2.0 : 2.2)
+  // reassign the surplus calories to carbs (60%) and fat (40%). Vegan clients
+  // cap at 1.7 g/kg — above that, whole-food plant plans cannot land inside
+  // the audited ≥90% delivery band without protein supplements (a separate
+  // coach decision, not a silent meal-plan assumption).
+  const proteinCap = a.weightKg * (a.diet === 'vegan' ? 1.7 : a.goal === 'muscle_gain' ? 2.0 : 2.2)
     + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
   if (protein > proteinCap) {
     const surplusKcal = (protein - proteinCap) * 4;
@@ -126,6 +136,26 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
     fat,
     water,
   };
+}
+
+/**
+ * Heat hydration bonus (WHO guidance: add 0.5–1 L/day in high heat; more in
+ * extreme heat waves — e.g. El Niño conditions). Applied on top of the
+ * 35 ml/kg baseline when the user's city is hot, so plans stay realistic
+ * in a Sri Lankan summer or a heat event.
+ */
+export function heatWaterBonusL(tempC: number | null | undefined): number {
+  if (tempC == null) return 0;
+  if (tempC >= 35) return 1.5;
+  if (tempC >= 33) return 1.0;
+  if (tempC >= 31) return 0.7;
+  if (tempC >= 29) return 0.4;
+  return 0;
+}
+
+/** True when the day needs the heat protocol (El Niño / heat-wave focus). */
+export function isHeatDay(tempC: number | null | undefined): boolean {
+  return typeof tempC === 'number' && tempC >= 31;
 }
 
 /** Human-readable notes about signal-driven target changes (report-facing). */

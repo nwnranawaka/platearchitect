@@ -1,8 +1,8 @@
 import LegalShell from '@/components/legal/LegalShell';
 
 export const metadata = {
-  title: 'Privacy Policy · AI Diet Architect',
-  description: 'How AI Diet Architect collects, uses and protects your data — including health data and AI processing disclosures.',
+  title: 'Privacy Policy · Plate Architect',
+  description: 'How Plate Architect collects, uses and protects your data — including health data and AI processing disclosures.',
 };
 
 export default function PrivacyPage() {
@@ -15,7 +15,13 @@ export default function PrivacyPage() {
         {
           heading: 'Who we are',
           paragraphs: [
-            'AI Diet Architect ("we", "us") operates this application and website. For the purposes of the EU General Data Protection Regulation (GDPR) and similar laws, we act as the data controller of the personal data described in this policy. You can reach us at legal@aidietarchitect.app for any privacy matter.',
+            'Plate Architect ("we", "us") operates this application and website. For the purposes of the EU General Data Protection Regulation (GDPR) and similar laws, we act as the data controller of the personal data described in this policy. You can reach us at legal@aidietarchitect.app for any privacy matter.',
+          ],
+        },
+        {
+          heading: 'Social sign-in',
+          paragraphs: [
+            'If you sign in with Google or Facebook, we receive your name, email address and a provider account identifier — nothing else from that account (no contacts, posts or friend lists). We use it solely to link your plan to your sign-in, keep you signed in, and send the emails you requested. You can disconnect at any time through your provider or by contacting us.',
           ],
         },
         {
@@ -86,7 +92,7 @@ export default function PrivacyPage() {
         {
           heading: 'Children',
           paragraphs: [
-            'AI Diet Architect is intended for adults 18 years and older. We do not knowingly collect data from minors; if you believe a minor has provided data, contact us and we will delete it promptly.',
+            'Plate Architect is intended for adults 18 years and older. We do not knowingly collect data from minors; if you believe a minor has provided data, contact us and we will delete it promptly.',
           ],
         },
         {

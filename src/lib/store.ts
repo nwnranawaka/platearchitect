@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { PlanResult, WeatherSnapshot } from './types';
 
-export type View = 'landing' | 'onboarding' | 'generating' | 'paywall' | 'dashboard';
+export type View = 'landing' | 'account' | 'onboarding' | 'generating' | 'paywall' | 'free' | 'dashboard';
 
 export interface ProfileSummary {
   id: string;
@@ -19,7 +19,10 @@ export interface ProfileSummary {
   cyclePhase?: string | null; macroPref: string; cookingTime: number;
   targetCalories: number; proteinTarget: number; carbTarget: number;
   fatTarget: number; waterTarget: number;
+  bmr?: number | null; tdee?: number | null;
   isPaid: boolean;
+  fullName?: string | null;
+  email?: string | null;
 }
 
 interface AppState {
@@ -53,7 +56,13 @@ export const useApp = create<AppState>()(
     }),
     {
       name: 'ai-diet-architect',
-      partialize: (s) => ({ profile: s.profile, plan: s.plan, weather: s.weather, engine: s.engine, view: s.view }),
+      // NOTE: `view` is deliberately NOT persisted. Persisting it made
+      // zustand's async rehydration race the session-restore effect —
+      // a `/?login=1` visitor had setView('account') clobbered back to
+      // the stored 'landing' (2026-09-22 founder-campaign blocker).
+      // The restore effect is the authoritative router on every load;
+      // profile/plan stay persisted only as a faster first paint.
+      partialize: (s) => ({ profile: s.profile, plan: s.plan, weather: s.weather, engine: s.engine }),
     },
   ),
 );

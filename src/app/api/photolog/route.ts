@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { photoVerdict } from '@/lib/coach';
+import { visionCompletion } from '@/lib/ai-client';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -21,27 +22,14 @@ interface VisionEstimate {
 
 async function analyzePlate(dataUrl: string): Promise<VisionEstimate | null> {
   try {
-    const ZAI = (await import('z-ai-web-dev-sdk')).default;
-    const zai = await ZAI.create();
-    const completion = await zai.chat.completions.createVision({
-      model: 'glm-4.5v',
-      thinking: { type: 'disabled' },
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a clinical nutrition analyst. Estimate the nutrition of the meal in the photo. Respond with ONLY compact JSON: {"summary": "<what the meal is, one sentence>", "calories": <int kcal>, "protein": <grams>, "carbs": <grams>, "fat": <grams>}. Be realistic about portion sizes and cooking oils. No markdown, no extra text.',
-        },
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: 'Estimate this meal\'s nutrition. JSON only.' },
-            { type: 'image_url', image_url: { url: dataUrl } },
-          ],
-        },
-      ],
+    const completion = await visionCompletion({
+      system:
+        'You are a clinical nutrition analyst. Estimate the nutrition of the meal in the photo. Respond with ONLY compact JSON: {"summary": "<what the meal is, one sentence>", "calories": <int kcal>, "protein": <grams>, "carbs": <grams>, "fat": <grams>}. Be realistic about portion sizes and cooking oils. No markdown, no extra text.',
+      text: "Estimate this meal's nutrition. JSON only.",
+      imageDataUrl: dataUrl,
+      timeoutMs: 45_000,
     });
-    const raw = completion?.choices?.[0]?.message?.content ?? '';
+    const raw = completion?.content ?? '';
     const m = raw.match(/\{[\s\S]*\}/);
     if (!m) return null;
     const j = JSON.parse(m[0]);

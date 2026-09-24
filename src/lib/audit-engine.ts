@@ -21,7 +21,7 @@
 // UI ("Verified by the AI Audit Engine · score") — radical
 // transparency no template app offers.
 // ─────────────────────────────────────────────────────────────
-import ZAI from 'z-ai-web-dev-sdk';
+import { chatCompletion } from './ai-client';
 import {
   AuditIssue, AuditReport, DayPlan, MacroTargets, Meal, NutritionStrategy, OnboardingAnswers, WeatherSnapshot,
 } from './types';
@@ -47,8 +47,37 @@ const DIET_VIOLATIONS: Record<string, RegExp> = {
   halal: /pork|bacon|\bham\b|gelatin|lard|prosciutto|salami|pepperoni|chorizo|alcohol|\bwine\b|\bbeer\b|\brum\b|brandy|whisk(e)?y|vodka|\bgin\b|liqueur|mirin|\bsake\b|tequila|kirsch/i,
 };
 
+/**
+ * Slot-level compliance for user-driven changes (meal swap). Returns
+ * human-readable violations — empty list means the meal is shippable.
+ * Uses the same scanners as the 27-gate audit, so a swap can never
+ * introduce a violation the audit would have caught.
+ */
+export function mealComplianceIssues(
+  m: Meal,
+  a: Pick<OnboardingAnswers, 'allergies' | 'diet'>,
+): string[] {
+  const out: string[] = [];
+  const text = mealText(m);
+  for (const al of a.allergies) {
+    const re = ALLERGEN_SYNONYMS[al.toLowerCase()];
+    const hit = re ? re.test(text) : al.length > 2 && text.toLowerCase().includes(al.toLowerCase());
+    if (hit) out.push(`May contain ${al}`);
+  }
+  const dietRe = DIET_VIOLATIONS[a.diet];
+  if (dietRe?.test(text)) out.push(`Conflicts with the ${a.diet} requirement`);
+  return out;
+}
+
+// Plant-derived dairy look-alikes ("coconut milk", "almond butter", "soy
+// yogurt") must not trip the dairy scan or the vegan gate — normalize them
+// to a neutral token before any regex testing. Honey stays flaggable.
+const PLANT_PRODUCT_RE = /(?:almond|coconut|oat|soy|cashew|hemp|flax|rice|macadamia|pistachio|walnut|pecan|sunflower|pumpkin\s?seed|tiger\s?nut)\s+(milk|butter|yog?urt|cream|kefir)/gi;
+
 const mealText = (m: Meal): string =>
-  [m.name, m.localName ?? '', ...(m.ingredients ?? []).map((i) => `${i.item} ${i.amount}`)].join(' · ');
+  [m.name, m.localName ?? '', ...(m.ingredients ?? []).map((i) => `${i.item} ${i.amount}`)]
+    .join(' · ')
+    .replace(PLANT_PRODUCT_RE, 'plant-product');
 
 // ── 2. THE 27 NAMED CHECKS ──────────────────────────────────────
 export const AUDIT_CHECK_NAMES = [
@@ -316,7 +345,7 @@ export function autoRepairDays(days: DayPlan[], a: OnboardingAnswers, t: MacroTa
 }
 
 // ── 4. AI AUDITOR — independent adversarial review ──────────────
-const AUDITOR_SYSTEM_PROMPT = `You are the CHIEF QUALITY AUDITOR at AI Diet Architect — an adversarial registered dietitian (20 years clinical practice) certified in NASM CNC, ACSM fitness nutrition and WHO dietary guidelines. Your ONLY job: find errors in AI-generated meal plans BEFORE they reach the client. You never rubber-stamp.
+const AUDITOR_SYSTEM_PROMPT = `You are the CHIEF QUALITY AUDITOR at Plate Architect — an adversarial registered dietitian (20 years clinical practice) certified in NASM CNC, ACSM fitness nutrition and WHO dietary guidelines. Your ONLY job: find errors in AI-generated meal plans BEFORE they reach the client. You never rubber-stamp.
 
 AUDIT CHECKLIST — flag ANY violation:
 1. ENERGY: daily calories within ±8% of target; no day below safe floor (women 1200 / men 1500 kcal).
@@ -370,22 +399,21 @@ export async function aiAuditPlan(
   strategy?: NutritionStrategy | null,
 ): Promise<AiAuditResult> {
   try {
-    const zai = await ZAI.create();
-    const completionPromise = zai.chat.completions.create({
+    const completionPromise = chatCompletion({
       messages: [
         { role: 'system', content: AUDITOR_SYSTEM_PROMPT },
         { role: 'user', content: buildAuditDigest(days, a, t, strategy) },
       ],
-      thinking: { type: 'disabled' },
       temperature: 0.2,
-      max_tokens: 900,
+      maxTokens: 900,
+      timeoutMs: timeoutMs + 5_000,
     });
     const completion = await Promise.race([
       completionPromise,
       new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
     ]);
     if (!completion) return { status: 'skipped', issues: [], score: null };
-    const content = completion.choices[0]?.message?.content ?? '';
+    const content = completion?.content ?? '';
     const first = content.indexOf('{');
     const last = content.lastIndexOf('}');
     if (first === -1 || last === -1) return { status: 'skipped', issues: [], score: null };

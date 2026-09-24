@@ -1,0 +1,9 @@
+# Local Cloudflare Workers dev vars (used by `npm run cf:preview`).
+# Copy to .dev.vars and fill in. Never commit real secrets.
+AI_API_KEY=""
+AI_BASE_URL="https://api.openai.com/v1"
+AI_MODEL="glm-4.6"
+AI_VISION_MODEL="glm-4.5v"
+STRIPE_SECRET_KEY=""
+STRIPE_WEBHOOK_SECRET=""
+DATABASE_URL="postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"

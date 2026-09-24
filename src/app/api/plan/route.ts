@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { advanceUpgrade, rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
+import { buildNutritionStrategy } from '@/lib/vital-signals';
 import type { PlanResult, WeatherSnapshot } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -9,6 +11,9 @@ export const runtime = 'nodejs';
  * Returns the generated plan + profile summary.
  * Unpaid users receive a blurredPreview (first 3 dishes) — the
  * full 7-day plan unlocks after checkout.
+ *
+ * While a resumable AI upgrade is in flight, each poll advances it by
+ * one bounded chunk (~20s) — see lib/plan-upgrade.ts.
  */
 export async function GET(req: NextRequest) {
   const profileId = req.nextUrl.searchParams.get('profileId');
@@ -20,6 +25,26 @@ export async function GET(req: NextRequest) {
   const plan: PlanResult | null = p.plan ? JSON.parse(p.plan.planJson) : null;
   const weather: WeatherSnapshot | null = p.weather ? JSON.parse(p.weather) : null;
 
+  // Drive the resumable AI upgrade (lock-protected, fail-open). Only after
+  // the reveal window: early polls (generating screen) must return the
+  // audited baseline instantly; the upgrade lands during paywall browsing.
+  if (plan && plan.engine !== 'ai' && plan.upgrade && plan.upgrade.phase !== 'done') {
+    if (Date.now() - plan.upgrade.startedAt > 45_000) {
+      try {
+        const answers = rehydrateAnswersFromProfile(p);
+        const targets = {
+          calories: p.targetCalories, protein: p.proteinTarget,
+          carbs: p.carbTarget, fat: p.fatTarget, water: p.waterTarget,
+        };
+        const strategy = plan.strategy ?? buildNutritionStrategy(answers.deepScan, answers, weather);
+        if (strategy && !plan.strategy) plan.strategy = strategy;
+        await advanceUpgrade({ profileId, plan, answers, targets, weather });
+      } catch (e) {
+        console.warn('[plan] upgrade advance skipped:', e instanceof Error ? e.message : e);
+      }
+    }
+  }
+
   const profileSummary = {
     id: p.id,
     goal: p.goal, country: p.country, city: p.city, diet: p.diet,
@@ -30,6 +55,7 @@ export async function GET(req: NextRequest) {
     cyclePhase: p.cyclePhase, macroPref: p.macroPref, cookingTime: p.cookingTime,
     targetCalories: p.targetCalories, proteinTarget: p.proteinTarget,
     carbTarget: p.carbTarget, fatTarget: p.fatTarget, waterTarget: p.waterTarget,
+    bmr: p.bmr, tdee: p.tdee,
     isPaid: p.isPaid,
   };
 

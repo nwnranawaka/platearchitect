@@ -3,17 +3,18 @@
 // Generates a 7-day NASM-standard meal plan using STRICTLY local
 // foods from the user's country, weather-synced, allergy-safe.
 //
-// Runtime: z-ai-web-dev-sdk (OpenAI-compatible chat completions),
+// Runtime: portable AI client (z-ai SDK in the sandbox, any
+// OpenAI-compatible endpoint via AI_API_KEY/AI_BASE_URL in prod),
 // backend only. Falls back to the database plan builder on error.
 // ─────────────────────────────────────────────────────────────
-import ZAI from 'z-ai-web-dev-sdk';
+import { chatCompletion } from './ai-client';
 import { MacroTargets, MealType, NutritionStrategy, OnboardingAnswers, PlanResult, WeatherSnapshot, DayPlan, Meal } from './types';
 import { GOAL_LABEL, DIET_LABEL, WORKOUT_FREQ_LABEL, cycleInsight } from './nasm';
 import { strategyPromptBlock } from './vital-signals';
 import { findCountry } from './countries';
 
 // ── 1. SYSTEM PROMPT — the "NASM nutritionist" contract ──────────
-export const SYSTEM_PROMPT = `You are "AI Diet Architect" — a NASM Certified Nutrition Coach (CNC) and world-class culinary database. You design 7-day meal plans that respect NASM standards and local food culture.
+export const SYSTEM_PROMPT = `You are "Plate Architect" — a NASM Certified Nutrition Coach (CNC) and world-class culinary database. You design 7-day meal plans that respect NASM standards and local food culture.
 
 NON-NEGOTIABLE RULES:
 1. LOCAL FOODS ONLY: every meal must be a real, everyday dish or ingredient combination available in supermarkets and markets of the user's country/city. Use local dish names where natural. Never suggest imported "health-food" items the user cannot find locally.
@@ -58,6 +59,12 @@ export function buildUserPrompt(
     a.gender === 'female' && a.cyclePhase ? `13. Menstrual cycle phase: ${a.cyclePhase} — sync nutrition accordingly.` : '13. Menstrual cycle: n/a',
     `14. Macro preference: ${a.macroPref.replace('_', '-')}`,
     `15. Cooking time available: ~${a.cookingTime} min per meal session.`,
+    a.likedRecipeNames?.length
+      ? `16. Client favorites (pre-locked): ${a.likedRecipeNames.join(', ')}. Include ONE of these dishes today if macros allow — keep it authentic and inside the macro bands.`
+      : '',
+    a.cuisinePref && a.cuisinePref !== 'local'
+      ? `17. FOOD STYLE preference: ${a.cuisinePref === 'mixed' ? 'MIXED — local dishes as the base with global variety mixed in' : 'WESTERN — international, western-leaning plates (ingredients still realistically available in the client\'s city)'}. Honor it.`
+      : '',
     '',
     ...strategyPromptBlock(strategy ?? null),
     '',
@@ -166,7 +173,7 @@ const DAY_THEMES = [
   'family-style sharing dishes, weekend feel',
 ];
 
-export const DAY_SYSTEM_PROMPT = `You are "AI Diet Architect" — a NASM Certified Nutrition Coach (CNC). You design ONE day of a 7-day meal plan that respects NASM standards and local food culture.
+export const DAY_SYSTEM_PROMPT = `You are "Plate Architect" — a NASM Certified Nutrition Coach (CNC). You design ONE day of a 7-day meal plan that respects NASM standards and local food culture.
 
 NON-NEGOTIABLE RULES:
 1. LOCAL FOODS ONLY: every meal must be a real, everyday dish or ingredient combination available in supermarkets and markets of the user's country/city. Use local dish names where natural. Never suggest imported "health-food" items the user cannot find locally.
@@ -210,6 +217,12 @@ export function buildDayUserPrompt(
     a.gender === 'female' && a.cyclePhase ? `13. Menstrual cycle phase: ${a.cyclePhase} — sync nutrition accordingly.` : '13. Menstrual cycle: n/a',
     `14. Macro preference: ${a.macroPref.replace('_', '-')}`,
     `15. Cooking time available: ~${a.cookingTime} min per meal session.`,
+    a.likedRecipeNames?.length
+      ? `16. Client favorites (pre-locked): ${a.likedRecipeNames.join(', ')}. Include ONE of these dishes today if macros allow — keep it authentic and inside the macro bands.`
+      : '',
+    a.cuisinePref && a.cuisinePref !== 'local'
+      ? `17. FOOD STYLE preference: ${a.cuisinePref === 'mixed' ? 'MIXED — local dishes as the base with global variety mixed in' : 'WESTERN — international, western-leaning plates (ingredients still realistically available in the client\'s city)'}. Honor it.`
+      : '',
     '',
     ...strategyPromptBlock(strategy ?? null),
     '',
@@ -250,15 +263,14 @@ export async function generateDayWithAI(
   for (let attempt = 0; attempt < 3; attempt++) {
     if (Date.now() > deadline) break;
     try {
-      const zai = await ZAI.create();
-      const completionPromise = zai.chat.completions.create({
+      const completionPromise = chatCompletion({
         messages: [
           { role: 'system', content: DAY_SYSTEM_PROMPT },
           { role: 'user', content: buildDayUserPrompt(answers, targets, weather, dayNumber, opts?.corrections, opts?.strategy) },
         ],
-        thinking: { type: 'disabled' },
         temperature: 0.8,
-        max_tokens: 4000,
+        maxTokens: 4000,
+        timeoutMs: attemptTimeoutMs + 5_000,
       });
       const completion = await Promise.race([
         completionPromise,
@@ -267,7 +279,7 @@ export async function generateDayWithAI(
       if (!completion) {
         lastErr = new Error('timeout');
       } else {
-        const content = completion.choices[0]?.message?.content ?? '';
+        const content = completion?.content ?? '';
         const parsed = parseDayJson(content);
         if (parsed) return parsed;
         lastErr = new Error(`invalid JSON (${content.length} chars)`);

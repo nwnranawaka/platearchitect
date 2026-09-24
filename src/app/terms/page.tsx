@@ -1,15 +1,15 @@
 import LegalShell from '@/components/legal/LegalShell';
 
 export const metadata = {
-  title: 'Terms of Service · AI Diet Architect',
-  description: 'The agreement between you and AI Diet Architect: subscriptions, the lifetime founder plan, refunds, and acceptable use.',
+  title: 'Terms of Service · Plate Architect',
+  description: 'The agreement between you and Plate Architect: subscriptions, the lifetime founder plan, refunds, and acceptable use.',
 };
 
 export default function TermsPage() {
   return (
     <LegalShell
       title="Terms of Service"
-      subtitle="These terms are the agreement between you and AI Diet Architect. We have written them in plain language because agreements you cannot understand protect nobody."
+      subtitle="These terms are the agreement between you and Plate Architect. We have written them in plain language because agreements you cannot understand protect nobody."
       updated="September 2026"
       sections={[
         {
@@ -21,7 +21,7 @@ export default function TermsPage() {
         {
           heading: 'What the service is',
           paragraphs: [
-            'AI Diet Architect generates personalized 7-day meal plans from your assessment answers using an AI engine built on recognized nutrition standards (WHO dietary guidelines, NASM nutrition coaching and ACSM sports-nutrition principles), then verifies each plan with an automated 27-point audit (including signal-alignment gates) and an independent AI clinical review before delivery.',
+            'Plate Architect generates personalized 7-day meal plans from your assessment answers using an AI engine built on recognized nutrition standards (WHO dietary guidelines, NASM nutrition coaching and ACSM sports-nutrition principles), then verifies each plan with an automated 27-point audit (including signal-alignment gates) and an independent AI clinical review before delivery.',
             'The service provides general nutrition and wellness information. It is not a medical device and does not provide medical advice, diagnosis or treatment. See the Medical & AI Disclaimer, which forms part of these terms.',
           ],
         },
@@ -45,7 +45,7 @@ export default function TermsPage() {
         {
           heading: 'The lifetime plan — honest definition',
           paragraphs: [
-            '"Lifetime" means for the operational life of the service: as long as AI Diet Architect exists and serves customers, your access never expires and you never pay again. If we ever have to shut the product down, we will give at least 90 days\' notice and, where technically feasible, export access to your plans.',
+            '"Lifetime" means for the operational life of the service: as long as Plate Architect exists and serves customers, your access never expires and you never pay again. If we ever have to shut the product down, we will give at least 90 days\' notice and, where technically feasible, export access to your plans.',
           ],
         },
         {

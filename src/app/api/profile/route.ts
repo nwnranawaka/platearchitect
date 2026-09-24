@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { computeTargets, bmi } from '@/lib/nasm';
-import { fetchWeather } from '@/lib/weather';
+import { computeTargets, calcBMR, ACTIVITY_FACTOR, bmi, heatWaterBonusL } from '@/lib/nasm';
+import { fetchWeatherForCity } from '@/lib/weather';
 import { findCountry } from '@/lib/countries';
 import { EMPTY_DEEP_SCAN } from '@/lib/types';
+import { readUserSession, mintUserSession, cookieOpts, USER_COOKIE } from '@/lib/social-auth';
+import { normalizeEmail } from '@/lib/email-normalize';
 import type { OnboardingAnswers } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -45,6 +47,14 @@ export async function POST(req: NextRequest) {
       cyclePhase: body.gender === 'female' ? (body.cyclePhase ?? null) : null,
       macroPref: body.macroPref!,
       cookingTime: Number(body.cookingTime),
+      likedRecipes: Array.isArray(body.likedRecipes)
+        ? body.likedRecipes.filter((x): x is string => typeof x === 'string').slice(0, 12)
+        : [],
+      // contact + personalization (validated email; whatsapp normalized to digits)
+      fullName: typeof body.fullName === 'string' && body.fullName.trim().length >= 2 ? body.fullName.trim().slice(0, 80) : null,
+      email: typeof body.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email.trim()) ? normalizeEmail(body.email).slice(0, 120) : null,
+      whatsapp: typeof body.whatsapp === 'string' && body.whatsapp.trim() ? body.whatsapp.replace(/[^\d+]/g, '').slice(0, 20) : null,
+      cuisinePref: body.cuisinePref === 'mixed' || body.cuisinePref === 'western' ? body.cuisinePref : 'local',
       // Deep Health Scan — normalize every signal defensively (all optional)
       deepScan: body.deepScan && typeof body.deepScan === 'object' ? {
         ...EMPTY_DEEP_SCAN,
@@ -63,15 +73,62 @@ export async function POST(req: NextRequest) {
 
     const targets = computeTargets(answers);
 
-    // weather snapshot for the chosen city (best effort)
-    const c = findCountry(answers.country);
-    const weather = c ? await fetchWeather(c.lat, c.lon) : null;
+    // a pending social-login session adopts this new profile (email/name
+    // from the provider win over blanks)
+    const session = await readUserSession(req);
+    let authProvider: string | null = null;
+    let rebindCookie = false; // pending identity that adopted an EXISTING profile
+    if (session?.kind === 'pending') {
+      authProvider = session.provider;
+      if (!answers.fullName && session.name) answers.fullName = session.name;
+      if (!answers.email && session.email) answers.email = session.email;
+    }
+    if (answers.email) answers.email = normalizeEmail(answers.email);
 
-    const profile = await db.profile.create({
-      data: {
-        goal: answers.goal,
-        country: answers.country,
-        city: answers.city,
+    // ── ONE HUMAN, ONE ACCOUNT ──────────────────────────────────
+    // bound session + re-assessment → UPDATE their profile (never duplicate).
+    // pending session whose (normalized) email matches an existing profile →
+    // log them into it instead of creating a second account. Verified
+    // providers (google/facebook) always match; an unverified 'email'
+    // session may only adopt profiles that were themselves created via the
+    // unverified path (email/null auth) — no silent takeover of
+    // social-verified accounts.
+    let existing: { id: string } | null = null;
+    if (session?.kind === 'bound') {
+      existing = await db.profile.findUnique({ where: { id: session.profileId }, select: { id: true } });
+    } else if (session?.kind === 'pending' && answers.email) {
+      const match = await db.profile.findFirst({
+        where: { email: answers.email },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, authProvider: true },
+      });
+      const verified = session.provider === 'google' || session.provider === 'facebook';
+      if (match && (verified || match.authProvider === null || match.authProvider === 'email')) {
+        existing = match;
+        rebindCookie = true;
+      }
+    }
+
+    // CITY-level weather (geocoded; falls back to country coords) — one
+    // retry so a transient weather-service blip never drops the heat bonus
+    const c = findCountry(answers.country);
+    let weather = c ? await fetchWeatherForCity(answers.city, answers.country, c.lat, c.lon) : null;
+    if (!weather && c) {
+      await new Promise((r) => setTimeout(r, 600));
+      weather = await fetchWeatherForCity(answers.city, answers.country, c.lat, c.lon);
+    }
+
+    // WHO heat hydration: hot city (El Niño / heat-wave days) → raise the
+    // water target above the 35 ml/kg baseline. The user sees the honest
+    // number their climate demands (e.g. 2.6 L → 3.6 L at 33 °C).
+    if (weather?.temperature != null) {
+      targets.water = Math.round((targets.water + heatWaterBonusL(weather.temperature)) * 10) / 10;
+    }
+
+    const payload = {
+      goal: answers.goal,
+      country: answers.country,
+      city: answers.city,
         diet: answers.diet,
         allergies: JSON.stringify(answers.allergies),
         age: answers.age,
@@ -86,23 +143,43 @@ export async function POST(req: NextRequest) {
         macroPref: answers.macroPref,
         cookingTime: answers.cookingTime,
         deepScan: JSON.stringify(answers.deepScan),
-        bmr: Math.round(targets.calories / (answers.goal === 'fat_loss' ? 0.8 : answers.goal === 'muscle_gain' ? 1.1 : 1)),
-        tdee: Math.round(targets.calories / (answers.goal === 'fat_loss' ? 0.8 : answers.goal === 'muscle_gain' ? 1.1 : 1)),
-        targetCalories: targets.calories,
-        proteinTarget: targets.protein,
-        carbTarget: targets.carbs,
-        fatTarget: targets.fat,
-        waterTarget: targets.water,
-        weather: weather ? JSON.stringify(weather) : null,
-      },
-    });
+        likedRecipes: JSON.stringify(answers.likedRecipes ?? []),
+        fullName: answers.fullName ?? null,
+        email: answers.email ?? null,
+        whatsapp: answers.whatsapp ?? null,
+        cuisinePref: answers.cuisinePref ?? 'local',
+        // Real NASM chain: Mifflin-St Jeor BMR → TDEE via activity factor.
+        // (Previously both columns were back-derived from the target, so
+        // `bmr` stored TDEE — flagged by the independent plan audit.)
+        bmr: calcBMR(answers.age, answers.gender, answers.weightKg, answers.heightCm),
+        tdee: Math.round(calcBMR(answers.age, answers.gender, answers.weightKg, answers.heightCm) * ACTIVITY_FACTOR[answers.workoutFreq]),
+      targetCalories: targets.calories,
+      proteinTarget: targets.protein,
+      carbTarget: targets.carbs,
+      fatTarget: targets.fat,
+      waterTarget: targets.water,
+      weather: weather ? JSON.stringify(weather) : null,
+    };
 
-    return NextResponse.json({
+    // existing identity → UPDATE their profile; new user → CREATE
+    const profile = existing
+      ? await db.profile.update({ where: { id: existing.id }, data: payload })
+      : await db.profile.create({ data: { ...payload, authProvider } });
+
+    const res = NextResponse.json({
       profileId: profile.id,
       targets,
       weather,
       bmi: bmi(answers.weightKg, answers.heightCm),
+      resumed: !!existing,
     });
+    // A pending identity just adopted this (new or existing) profile — bind
+    // the session cookie so returning visits (and cross-device logins)
+    // restore the plan instead of looping back through registration.
+    if (session?.kind === 'pending' || rebindCookie) {
+      res.cookies.set(USER_COOKIE, await mintUserSession({ profileId: profile.id }), cookieOpts(30 * 86400));
+    }
+    return res;
   } catch (e) {
     console.error('[profile] error', e);
     return NextResponse.json({ error: 'Failed to save assessment' }, { status: 500 });

@@ -1,5 +1,9 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // "client" = engine-free WASM query compiler — required on
+  // Cloudflare Workers (native engine binaries cannot load there).
+  engineType      = "client"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -32,6 +36,16 @@ model Profile {
   macroPref      String // balanced | high_protein | low_carb | keto
   cookingTime    Int // minutes per day
   deepScan       String? // JSON DeepScanAnswers — 8 vital signals from the Deep Health Scan
+  likedRecipes   String    @default("[]") // JSON string[] — recipe ids the client loves; generator locks ≥1/day, swap ranks them first
+  // ── Contact + personalization (collected on the final assessment step) ──
+  fullName       String?
+  email          String?
+  whatsapp       String? // E.164 digits
+  emailOptOut    Boolean   @default(false)
+  // Social login identity (linked on first social sign-in by verified email)
+  authProvider   String? // google | facebook | apple
+  authSubject    String? // provider user id
+  cuisinePref    String? // local | mixed | western — plan food-style preference
   // ── Computed NASM targets ──
   bmr            Float     @default(0)
   tdee           Float     @default(0)
@@ -125,7 +139,29 @@ model ScarcityState {
   lifetimeSpots   Int      @default(100)
   lifetimeClaimed Int      @default(91)
   campaignStart   DateTime @default(now())
+  // 48h founder flash deadline override (ISO) — set from the cockpit so the
+  // window can be armed/re-armed WITHOUT a redeploy. Null → LAUNCH_ENDS_AT var.
+  launchEndsAt    String?
   updatedAt       DateTime @updatedAt
+}
+
+// Campaign funnel analytics (founder-48 + future campaigns). Events are
+// allowlisted server-side; UTM captured client-side persists via pa_utm
+// cookie so server rows carry attribution across the whole funnel.
+model CampaignEvent {
+  id          String   @id @default(cuid())
+  name        String   // allowlisted: founder_page_view | founder_cta_click | …
+  profileId   String?  // set when a session cookie accompanies the event
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  path        String?  // page the event fired on
+  props       String   @default("{}") // JSON string — small, fixed keys only
+  createdAt   DateTime @default(now())
+
+  @@index([name, createdAt])
 }
 
 model Payment {
@@ -139,3 +175,29 @@ model Payment {
   sessionRef String?
   createdAt  DateTime @default(now())
 }
+
+// Outbound email log (Resend) — dedupe + cockpit visibility
+model EmailLog {
+  id         String   @id @default(cuid())
+  profileId  String?
+  to         String
+  type       String   // welcome | pitch | winback
+  status     String   // sent | failed
+  providerId String?
+  error      String?
+  createdAt  DateTime @default(now())
+}
+
+// In-app user → admin messages (support inbox in the cockpit)
+model SupportMessage {
+  id         String   @id @default(cuid())
+  profileId  String?  // set when the sender has a session
+  name       String
+  email      String?
+  whatsapp   String?
+  message    String
+  status     String   @default("new") // new | read | replied
+  adminReply String?
+  createdAt  DateTime @default(now())
+}
+

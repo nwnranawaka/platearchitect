@@ -10,8 +10,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import {
   Flame, Droplets, Camera, CheckCircle2, Circle, Quote, Sparkles,
-  Zap, RefreshCcw, TrendingUp, X, Loader2, Check,
+  Zap, RefreshCcw, TrendingUp, X, Loader2, Check, Sun,
 } from 'lucide-react';
+import GoalProgress from './GoalProgress';
 import type { CoachBrief } from '@/lib/coach';
 import { buildCoachBrief, todayLocal } from '@/lib/coach';
 import type { PlanResult, WeatherSnapshot } from '@/lib/types';
@@ -78,13 +79,17 @@ export default function CoachTab({ profile, plan, weather }: Props) {
 
   // ── load everything (client-only to avoid SSR date/timezone mismatch) ──
   useEffect(() => {
-    setBrief(buildBrief(profile, plan, weather, checkin?.streak ?? 0));
-    const mvKey = `coach-moves-${today}`;
-    const wKey = `coach-water-${today}`;
-    try {
-      setMoves(JSON.parse(localStorage.getItem(mvKey) ?? '{}'));
-      setGlasses(Math.min(waterGoal, Number(localStorage.getItem(wKey) ?? 0)));
-    } catch { /* fresh day */ }
+    // deferred one frame — sync setState in an effect cascades renders
+    const t = setTimeout(() => {
+      setBrief(buildBrief(profile, plan, weather, checkin?.streak ?? 0));
+      const mvKey = `coach-moves-${today}`;
+      const wKey = `coach-water-${today}`;
+      try {
+        setMoves(JSON.parse(localStorage.getItem(mvKey) ?? '{}'));
+        setGlasses(Math.min(waterGoal, Number(localStorage.getItem(wKey) ?? 0)));
+      } catch { /* fresh day */ }
+    }, 0);
+    return () => clearTimeout(t);
   }, [profile, plan, weather, today, waterGoal]);
 
   const loadCheckin = useCallback(async () => {
@@ -98,11 +103,16 @@ export default function CoachTab({ profile, plan, weather }: Props) {
     } catch { /* coach still works offline */ }
   }, [profile.id, today]);
 
-  useEffect(() => { loadCheckin(); }, [loadCheckin]);
+  useEffect(() => {
+    const t = setTimeout(() => { loadCheckin(); }, 0);
+    return () => clearTimeout(t);
+  }, [loadCheckin]);
 
   // rebuild the brief once the real streak lands (headline reflects it)
   useEffect(() => {
-    if (checkin) setBrief(buildBrief(profile, plan, weather, checkin.streak));
+    if (!checkin) return;
+    const t = setTimeout(() => setBrief(buildBrief(profile, plan, weather, checkin.streak)), 0);
+    return () => clearTimeout(t);
   }, [checkin?.streak]);
 
   const loadPhotos = useCallback(async () => {
@@ -116,7 +126,10 @@ export default function CoachTab({ profile, plan, weather }: Props) {
     } catch { /* non-critical */ }
   }, [profile.id]);
 
-  useEffect(() => { loadPhotos(); }, [loadPhotos]);
+  useEffect(() => {
+    const t = setTimeout(() => { loadPhotos(); }, 0);
+    return () => clearTimeout(t);
+  }, [loadPhotos]);
 
   // ── moves toggle ──
   const toggleMove = (id: string) => {
@@ -217,7 +230,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
             <StreakFlame streak={checkin?.streak ?? 0} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] uppercase tracking-[0.22em] text-[#f5c84c]/80 font-bold">
+            <div className="text-[11px] uppercase tracking-[0.22em] text-[#C8F169]/80 font-bold">
               {brief?.greeting ?? 'Your daily brief'}
             </div>
             <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug mt-1.5">
@@ -225,15 +238,15 @@ export default function CoachTab({ profile, plan, weather }: Props) {
             </h3>
             <p className="text-white/50 text-sm mt-1.5 leading-relaxed">{brief?.subline}</p>
             {brief?.milestone && (
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#f5c84c]/40 bg-[#f5c84c]/10 px-3 py-1 text-[11px] font-bold text-[#f5c84c]">
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#C8F169]/40 bg-[#C8F169]/10 px-3 py-1 text-[11px] font-bold text-[#C8F169]">
                 <Sparkles className="h-3 w-3" /> MILESTONE
               </div>
             )}
           </div>
         </div>
         {brief && (
-          <div className="mt-5 flex gap-2.5 rounded-2xl border border-[#00e5ff]/15 bg-[#00e5ff]/[0.04] p-4">
-            <Quote className="h-4 w-4 text-[#00e5ff] shrink-0 mt-0.5" />
+          <div className="mt-5 flex gap-2.5 rounded-2xl border border-[#8FE8B0]/15 bg-[#8FE8B0]/[0.04] p-4">
+            <Quote className="h-4 w-4 text-[#8FE8B0] shrink-0 mt-0.5" />
             <p className="text-sm text-white/60 italic leading-relaxed">
               {brief.quote} <span className="text-white/40 not-italic">— {brief.closer}</span>
             </p>
@@ -241,14 +254,33 @@ export default function CoachTab({ profile, plan, weather }: Props) {
         )}
       </motion.div>
 
+      {/* ── HEAT PROTOCOL (El Niño / heat-wave days) ── */}
+      {weather && weather.temperature >= 31 && (
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          className="rounded-3xl border border-red-400/25 bg-red-400/[0.06] p-5 flex gap-3.5 items-start">
+          <Sun className="h-5 w-5 text-red-300 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-semibold text-sm text-red-200">Heat day — {Math.round(weather.temperature)}°C in {profile.city}</div>
+            <p className="text-white/55 text-sm mt-1 leading-relaxed">
+              El Niño conditions: your water goal is already raised for today. Sip steadily (don&apos;t chug), add
+              electrolytes — king coconut or lime with a pinch of salt — keep the midday meal light, and move your
+              workout before 9 am or after 5 pm.
+            </p>
+          </div>
+        </motion.div>
+      )}
+
+      {/* ── GOAL PROGRESS (realistic pace) ── */}
+      <GoalProgress profile={profile} plan={plan} recent={checkin?.recent ?? []} />
+
       {/* ── TODAY'S MOVES + WATER ── */}
       <div className="grid lg:grid-cols-2 gap-4">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className={`god-panel rounded-3xl p-6 ${allMovesDone ? 'border-[#f5c84c]/40' : ''}`}>
+          className={`god-panel rounded-3xl p-6 ${allMovesDone ? 'border-[#C8F169]/40' : ''}`}>
           <div className="flex items-center justify-between mb-4">
-            <h4 className="font-semibold flex items-center gap-2"><Zap className="h-4 w-4 text-[#f5c84c]" /> Today&apos;s 3 moves</h4>
+            <h4 className="font-semibold flex items-center gap-2"><Zap className="h-4 w-4 text-[#C8F169]" /> Today&apos;s 3 moves</h4>
             {allMovesDone && (
-              <span className="rounded-full border border-[#f5c84c]/40 bg-[#f5c84c]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#f5c84c]">
+              <span className="rounded-full border border-[#C8F169]/40 bg-[#C8F169]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#C8F169]">
                 DAY COMPLETE
               </span>
             )}
@@ -259,14 +291,14 @@ export default function CoachTab({ profile, plan, weather }: Props) {
               return (
                 <button key={m.id} onClick={() => toggleMove(m.id)}
                   className={`w-full text-left rounded-2xl border p-3.5 transition-all cursor-pointer ${done
-                    ? 'border-[#f5c84c]/50 bg-[#f5c84c]/[0.07]'
-                    : 'border-white/10 bg-white/[0.03] hover:border-[#f5c84c]/30'}`}>
+                    ? 'border-[#C8F169]/50 bg-[#C8F169]/[0.07]'
+                    : 'border-white/10 bg-white/[0.03] hover:border-[#C8F169]/30'}`}>
                   <div className="flex items-start gap-3">
                     {done
-                      ? <CheckCircle2 className="h-5 w-5 text-[#f5c84c] shrink-0 mt-0.5" />
+                      ? <CheckCircle2 className="h-5 w-5 text-[#C8F169] shrink-0 mt-0.5" />
                       : <Circle className="h-5 w-5 text-white/25 shrink-0 mt-0.5" />}
                     <div className="min-w-0">
-                      <div className={`text-sm font-semibold ${done ? 'text-[#f5c84c]' : 'text-white/85'}`}>{m.label}</div>
+                      <div className={`text-sm font-semibold ${done ? 'text-[#C8F169]' : 'text-white/85'}`}>{m.label}</div>
                       <div className="text-xs text-white/40 mt-0.5 leading-relaxed">{m.detail}</div>
                     </div>
                   </div>
@@ -282,7 +314,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className="god-panel rounded-3xl p-6 flex flex-col">
           <h4 className="font-semibold flex items-center gap-2 mb-1">
-            <Droplets className="h-4 w-4 text-[#00e5ff]" /> Hydration tracker
+            <Droplets className="h-4 w-4 text-[#8FE8B0]" /> Hydration tracker
           </h4>
           <p className="text-xs text-white/35 mb-4">{profile.waterTarget}L target · {waterGoal} glasses · tap as you drink</p>
           <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
@@ -292,24 +324,24 @@ export default function CoachTab({ profile, plan, weather }: Props) {
                 aria-label={`Glass ${i + 1} of ${waterGoal}`}
                 className={`aspect-square rounded-xl flex items-center justify-center border transition-all ${
                   i < glasses
-                    ? 'border-[#00e5ff]/60 bg-gradient-to-b from-[#00e5ff]/25 to-[#00e5ff]/5 shadow-[0_0_16px_rgba(0,229,255,0.25)]'
-                    : 'border-white/10 bg-white/[0.03] hover:border-[#00e5ff]/30'
+                    ? 'border-[#8FE8B0]/60 bg-gradient-to-b from-[#8FE8B0]/25 to-[#8FE8B0]/5 shadow-[0_0_16px_rgba(143,232,176,0.25)]'
+                    : 'border-white/10 bg-white/[0.03] hover:border-[#8FE8B0]/30'
                 }`}>
-                <Droplets className={`h-4 w-4 ${i < glasses ? 'text-[#7df3ff]' : 'text-white/20'}`} />
+                <Droplets className={`h-4 w-4 ${i < glasses ? 'text-[#C9F5DB]' : 'text-white/20'}`} />
               </motion.button>
             ))}
           </div>
           <div className="mt-auto pt-4">
             <div className="flex justify-between text-xs mb-1.5">
               <span className="text-white/45">{(glasses * 0.25).toFixed(2)}L of {profile.waterTarget}L</span>
-              <span className={glasses >= waterGoal ? 'text-[#00e5ff] font-bold' : 'text-white/35'}>
+              <span className={glasses >= waterGoal ? 'text-[#8FE8B0] font-bold' : 'text-white/35'}>
                 {glasses >= waterGoal ? 'Goal hit — beautifully done' : `${Math.round((glasses / waterGoal) * 100)}%`}
               </span>
             </div>
             <div className="h-2 rounded-full bg-white/8 overflow-hidden">
               <motion.div animate={{ width: `${Math.min(100, (glasses / waterGoal) * 100)}%` }}
                 transition={{ duration: 0.5, ease: 'easeOut' }}
-                className="h-full rounded-full bg-gradient-to-r from-[#0891b2] to-[#00e5ff]" />
+                className="h-full rounded-full bg-gradient-to-r from-[#0891b2] to-[#8FE8B0]" />
             </div>
           </div>
         </motion.div>
@@ -319,9 +351,9 @@ export default function CoachTab({ profile, plan, weather }: Props) {
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
         className="god-panel rounded-3xl p-6 sm:p-7">
         <div className="flex items-center justify-between mb-1">
-          <h4 className="font-semibold flex items-center gap-2"><RefreshCcw className="h-4 w-4 text-[#f5c84c]" /> Daily check-in</h4>
+          <h4 className="font-semibold flex items-center gap-2"><RefreshCcw className="h-4 w-4 text-[#C8F169]" /> Daily check-in</h4>
           {checkin && checkin.checkedInToday && (
-            <span className="rounded-full border border-[#00e5ff]/30 bg-[#00e5ff]/8 px-2.5 py-0.5 text-[10px] font-bold text-[#7df3ff]">
+            <span className="rounded-full border border-[#8FE8B0]/30 bg-[#8FE8B0]/8 px-2.5 py-0.5 text-[10px] font-bold text-[#C9F5DB]">
               LOGGED TODAY
             </span>
           )}
@@ -339,8 +371,8 @@ export default function CoachTab({ profile, plan, weather }: Props) {
                 <button key={i} onClick={() => setEnergy(i + 1)} aria-label={`${ENERGY_LABEL[i]} (${i + 1}/5)`}
                   className={`flex-1 aspect-square max-w-[56px] rounded-2xl border text-xl flex flex-col items-center justify-center transition-all ${
                     energy === i + 1
-                      ? 'border-[#f5c84c]/70 bg-[#f5c84c]/12 shadow-[0_0_18px_rgba(212,175,55,0.3)] scale-105'
-                      : 'border-white/10 bg-white/[0.03] hover:border-[#f5c84c]/30 opacity-70 hover:opacity-100'
+                      ? 'border-[#C8F169]/70 bg-[#C8F169]/12 shadow-[0_0_18px_rgba(169,217,74,0.3)] scale-105'
+                      : 'border-white/10 bg-white/[0.03] hover:border-[#C8F169]/30 opacity-70 hover:opacity-100'
                   }`}>
                   {e}
                 </button>
@@ -356,8 +388,8 @@ export default function CoachTab({ profile, plan, weather }: Props) {
                 <button key={m.id} onClick={() => setMood(m.id)}
                   className={`rounded-xl border py-2 flex flex-col items-center gap-0.5 transition-all ${
                     mood === m.id
-                      ? 'border-[#00e5ff]/60 bg-[#00e5ff]/10 shadow-[0_0_14px_rgba(0,229,255,0.2)]'
-                      : 'border-white/10 bg-white/[0.03] hover:border-[#00e5ff]/30'
+                      ? 'border-[#8FE8B0]/60 bg-[#8FE8B0]/10 shadow-[0_0_14px_rgba(143,232,176,0.2)]'
+                      : 'border-white/10 bg-white/[0.03] hover:border-[#8FE8B0]/30'
                   }`}>
                   <span className="text-base">{m.emoji}</span>
                   <span className="text-[10px] text-white/55">{m.label}</span>
@@ -368,7 +400,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
               <input type="number" step="0.1" min="20" max="400" inputMode="decimal"
                 value={weight} onChange={(e) => setWeight(e.target.value)}
                 placeholder={`Weight (kg)${profile.weightKg ? ` · last ${profile.weightKg}` : ''}`}
-                className="god-input rounded-xl px-3 py-2 text-sm w-full outline-none" />
+                className="god-input rounded-xl px-3 py-2.5 text-base w-full outline-none" />
             </div>
           </div>
         </div>
@@ -381,7 +413,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
           <AnimatePresence>
             {checkinMsg && (
               <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="text-sm text-[#f5c84c]/90 leading-snug">{checkinMsg}</motion.p>
+                className="text-sm text-[#C8F169]/90 leading-snug">{checkinMsg}</motion.p>
             )}
           </AnimatePresence>
         </div>
@@ -391,14 +423,14 @@ export default function CoachTab({ profile, plan, weather }: Props) {
           <div className="mt-6 pt-5 border-t border-white/5">
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-xs text-white/40 uppercase tracking-widest font-bold">Last 14 days</span>
-              <span className="text-xs text-white/45">Current <b className="text-[#f5c84c]">{checkin.streak}</b> · Best <b className="text-white/70">{checkin.longest}</b></span>
+              <span className="text-xs text-white/45">Current <b className="text-[#C8F169]">{checkin.streak}</b> · Best <b className="text-white/70">{checkin.longest}</b></span>
             </div>
             <div className="flex gap-1.5">
               {checkin.history.map((h, i) => (
                 <motion.div key={h.date} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.02 }}
                   title={h.date}
                   className={`h-6 flex-1 rounded-md ${h.checked
-                    ? 'bg-gradient-to-t from-[#a8842a] to-[#f5c84c] shadow-[0_0_10px_rgba(212,175,55,0.35)]'
+                    ? 'bg-gradient-to-t from-[#7CB23D] to-[#C8F169] shadow-[0_0_10px_rgba(169,217,74,0.35)]'
                     : 'bg-white/8'}`} />
               ))}
             </div>
@@ -410,7 +442,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
         className="god-panel rounded-3xl p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
-          <h4 className="font-semibold flex items-center gap-2"><Camera className="h-4 w-4 text-[#00e5ff]" /> Photo Log — snap your plate</h4>
+          <h4 className="font-semibold flex items-center gap-2"><Camera className="h-4 w-4 text-[#8FE8B0]" /> Photo Log — snap your plate</h4>
           <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-white/50">AI VISION</span>
         </div>
         <p className="text-xs text-white/35 mb-5">
@@ -422,24 +454,24 @@ export default function CoachTab({ profile, plan, weather }: Props) {
           <button
             onClick={() => fileRef.current?.click()}
             disabled={photoBusy}
-            className="relative rounded-2xl border-2 border-dashed border-white/15 hover:border-[#00e5ff]/40 bg-white/[0.02] hover:bg-[#00e5ff]/[0.03] transition-all min-h-[180px] flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden">
+            className="relative rounded-2xl border-2 border-dashed border-white/15 hover:border-[#8FE8B0]/40 bg-white/[0.02] hover:bg-[#8FE8B0]/[0.03] transition-all min-h-[180px] flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden">
             {latestPhoto && !photoBusy ? (
               <>
                 <img src={latestPhoto.image} alt="Last logged meal" className="absolute inset-0 w-full h-full object-cover opacity-45" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="relative z-10 flex flex-col items-center gap-1">
-                  <Camera className="h-6 w-6 text-[#7df3ff]" />
+                  <Camera className="h-6 w-6 text-[#C9F5DB]" />
                   <span className="text-xs font-semibold text-white/85">Snap another plate</span>
                 </div>
               </>
             ) : photoBusy ? (
               <>
-                <Loader2 className="h-7 w-7 animate-spin text-[#00e5ff]" />
+                <Loader2 className="h-7 w-7 animate-spin text-[#8FE8B0]" />
                 <span className="text-xs text-white/60">The AI analyst is reading your plate…</span>
               </>
             ) : (
               <>
-                <Camera className="h-7 w-7 text-[#7df3ff]" />
+                <Camera className="h-7 w-7 text-[#C9F5DB]" />
                 <span className="text-xs font-semibold text-white/70">Tap to snap or upload a meal</span>
                 <span className="text-[10px] text-white/35">JPG/PNG · stays private on your profile</span>
               </>
@@ -461,20 +493,20 @@ export default function CoachTab({ profile, plan, weather }: Props) {
               </div>
             ) : latestPhoto?.aiSummary ? (
               <>
-                <div className="text-[10px] uppercase tracking-widest font-bold text-[#00e5ff] mb-1.5">AI analyst</div>
+                <div className="text-[10px] uppercase tracking-widest font-bold text-[#8FE8B0] mb-1.5">AI analyst</div>
                 <p className="text-sm text-white/75 leading-relaxed">{latestPhoto.aiSummary}</p>
                 {latestPhoto.calories != null && (
                   <div className="grid grid-cols-4 gap-1.5 mt-3 text-center">
                     {[[latestPhoto.calories, 'kcal'], [`~${Math.round(latestPhoto.protein ?? 0)}g`, 'protein'], [`~${Math.round(latestPhoto.carbs ?? 0)}g`, 'carbs'], [`~${Math.round(latestPhoto.fat ?? 0)}g`, 'fat']].map(([v, l]) => (
                       <div key={l as string} className="rounded-lg bg-white/5 border border-white/10 py-1.5">
-                        <div className="text-xs font-bold text-[#f5c84c]">{v}</div>
+                        <div className="text-xs font-bold text-[#C8F169]">{v}</div>
                         <div className="text-[9px] text-white/35 uppercase">{l}</div>
                       </div>
                     ))}
                   </div>
                 )}
                 {latestPhoto.verdict && (
-                  <p className="mt-auto pt-3 text-xs text-[#f5c84c]/90 leading-relaxed flex gap-1.5">
+                  <p className="mt-auto pt-3 text-xs text-[#C8F169]/90 leading-relaxed flex gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" /> {latestPhoto.verdict}
                   </p>
                 )}
@@ -496,7 +528,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
                 <div key={p.id} className="shrink-0 w-14 h-14 rounded-xl overflow-hidden border border-white/10 relative group">
                   <img src={p.image} alt="Logged meal" className="w-full h-full object-cover" />
                   {p.calories != null && (
-                    <div className="absolute inset-x-0 bottom-0 bg-black/70 text-[8px] text-center text-[#f5c84c] font-bold py-0.5">
+                    <div className="absolute inset-x-0 bottom-0 bg-black/70 text-[8px] text-center text-[#C8F169] font-bold py-0.5">
                       {p.calories} kcal
                     </div>
                   )}
@@ -527,6 +559,7 @@ export default function CoachTab({ profile, plan, weather }: Props) {
 
 function buildBrief(profile: ProfileSummary, plan: PlanResult, weather: WeatherSnapshot | null, streak: number): CoachBrief {
   return buildCoachBrief({
+    firstNameHint: (profile as { fullName?: string | null }).fullName ?? null,
     goal: profile.goal,
     targetCalories: profile.targetCalories,
     waterTarget: profile.waterTarget,
@@ -547,11 +580,11 @@ function StreakFlame({ streak }: { streak: number }) {
         transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
         className={`h-16 w-16 rounded-2xl flex flex-col items-center justify-center border ${
           lit
-            ? 'border-[#f5c84c]/60 bg-gradient-to-b from-[#f5c84c]/20 to-transparent shadow-[0_0_28px_rgba(212,175,55,0.4)]'
+            ? 'border-[#C8F169]/60 bg-gradient-to-b from-[#C8F169]/20 to-transparent shadow-[0_0_28px_rgba(169,217,74,0.4)]'
             : 'border-white/10 bg-white/[0.03]'
         }`}>
-        <Flame className={`h-6 w-6 ${lit ? 'text-[#f5c84c] god-float' : 'text-white/20'}`} />
-        <span className={`font-display font-black text-lg leading-none mt-0.5 ${lit ? 'text-[#f5c84c]' : 'text-white/30'}`}>
+        <Flame className={`h-6 w-6 ${lit ? 'text-[#C8F169] god-float' : 'text-white/20'}`} />
+        <span className={`font-display font-black text-lg leading-none mt-0.5 ${lit ? 'text-[#C8F169]' : 'text-white/30'}`}>
           {streak}
         </span>
       </motion.div>
@@ -562,8 +595,8 @@ function StreakFlame({ streak }: { streak: number }) {
 
 function MomentumTile({ icon, label, value, note, gold }: { icon: React.ReactNode; label: string; value: string; note: string; gold?: boolean }) {
   return (
-    <div className={`god-panel rounded-3xl p-5 ${gold ? 'border-[#f5c84c]/25' : ''}`}>
-      <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold mb-1.5 ${gold ? 'text-[#f5c84c]' : 'text-[#7df3ff]'}`}>
+    <div className={`god-panel rounded-3xl p-5 ${gold ? 'border-[#C8F169]/25' : ''}`}>
+      <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold mb-1.5 ${gold ? 'text-[#C8F169]' : 'text-[#C9F5DB]'}`}>
         {icon} {label}
       </div>
       <div className="font-display text-2xl font-black">{value}</div>
@@ -587,7 +620,7 @@ function CelebrationBurst({ trigger }: { trigger: number }) {
             initial={{ opacity: 1, x: '50vw', y: '38vh', scale: 1 }}
             animate={{ opacity: 0, x: `calc(50vw + ${Math.cos(rad) * dist}px)`, y: `calc(38vh + ${Math.sin(rad) * dist + 60}px)`, scale: 0.2 }}
             transition={{ duration: 1.4, ease: 'easeOut', delay: (i % 6) * 0.04 }}
-            className={`absolute h-1.5 w-1.5 rounded-full ${i % 3 === 0 ? 'bg-[#00e5ff]' : 'bg-[#f5c84c]'}`} />
+            className={`absolute h-1.5 w-1.5 rounded-full ${i % 3 === 0 ? 'bg-[#8FE8B0]' : 'bg-[#C8F169]'}`} />
         );
       })}
     </div>

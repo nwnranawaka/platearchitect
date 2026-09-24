@@ -6,7 +6,7 @@
 // page auto-includes Apple Pay / Google Pay), otherwise a fully-
 // featured DEMO mode so the funnel is testable.
 // ─────────────────────────────────────────────────────────────
-import { MONTHLY, LIFETIME, CheckoutPlan } from './pricing';
+import { MONTHLY, LIFETIME, RUNNER, CheckoutPlan, amountCentsFor, type Region } from './pricing';
 
 export const STRIPE_ENABLED = !!process.env.STRIPE_SECRET_KEY;
 
@@ -18,11 +18,10 @@ export interface CheckoutSession {
   amountCents: number;
 }
 
-export const amountCentsFor = (plan: CheckoutPlan): number =>
-  plan === 'lifetime' ? LIFETIME.price * 100 : Math.round(MONTHLY.founder * 100);
+export { amountCentsFor };
 
 export function isCheckoutPlan(v: unknown): v is CheckoutPlan {
-  return v === 'monthly' || v === 'lifetime';
+  return v === 'monthly' || v === 'lifetime' || v === 'runner' || v === 'launch';
 }
 
 /**
@@ -30,38 +29,56 @@ export function isCheckoutPlan(v: unknown): v is CheckoutPlan {
  * dependency). `plan` selects the offer:
  *  - "monthly": subscription at $9.99/mo
  *  - "lifetime": one-time payment at $299
+ *  - "runner": subscription at $3.02/mo (LK jogging-track launch —
+ *    only minted when the checkout route has verified the signed
+ *    pa_jog 24h offer cookie)
  */
 export async function createStripeCheckout(opts: {
   profileId: string;
   email?: string;
   origin: string;
   plan: CheckoutPlan;
+  region?: Region;
 }): Promise<CheckoutSession> {
   const key = process.env.STRIPE_SECRET_KEY;
   const sessionId = `cs_demo_${opts.plan}_${opts.profileId}`;
-  const amountCents = amountCentsFor(opts.plan);
+  const amountCents = amountCentsFor(opts.plan, opts.region ?? 'global');
   const fallback: CheckoutSession = { url: null, sessionId, mode: 'demo', plan: opts.plan, amountCents };
 
   if (!key) return fallback;
 
   const isLifetime = opts.plan === 'lifetime';
+  const isLaunch = opts.plan === 'launch';
   const body = new URLSearchParams();
-  body.set('mode', isLifetime ? 'payment' : 'subscription');
+  body.set('mode', isLifetime || isLaunch ? 'payment' : 'subscription');
   body.set('ui_mode', 'hosted');
   body.set('success_url', `${opts.origin}/?session_id={CHECKOUT_SESSION_ID}#/dashboard`);
   body.set('cancel_url', `${opts.origin}/#/paywall`);
   body.set('line_items[0][quantity]', '1');
   body.set('line_items[0][price_data][currency]', 'usd');
   body.set('line_items[0][price_data][unit_amount]', String(amountCents));
-  if (!isLifetime) {
-    body.set('line_items[0][price_data][recurring][interval]', 'month');
-    body.set('line_items[0][price_data][product_data][name]', 'AI Diet Architect — Founder Membership');
-    body.set('line_items[0][price_data][product_data][description]',
-      `Founding-member price $${MONTHLY.founder}/mo (list $${MONTHLY.list}) — locked for life`);
+  if (isLifetime || isLaunch) {
+    // one-time payments — a recurring interval here makes Stripe reject the session
+    if (isLaunch) {
+      body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Launch Lifetime');
+      body.set('line_items[0][price_data][product_data][description]',
+        `48-hour launch: one-time lifetime access (list $${LIFETIME.list}) — first 500, reverts to $${LIFETIME.price} after the window`);
+    } else {
+      body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Lifetime Founder');
+      body.set('line_items[0][price_data][product_data][description]',
+        `One-time payment. Lifetime access (list $${LIFETIME.list}) — 100 Founding Architect seats`);
+    }
   } else {
-    body.set('line_items[0][price_data][product_data][name]', 'AI Diet Architect — Lifetime Founder');
-    body.set('line_items[0][price_data][product_data][description]',
-      `One-time payment. Lifetime access (list $${LIFETIME.list}) — 100 Founding Architect seats`);
+    body.set('line_items[0][price_data][recurring][interval]', 'month');
+    if (opts.plan === 'runner') {
+      body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Runner Founder');
+      body.set('line_items[0][price_data][product_data][description]',
+        `Track-launch price $${RUNNER.usd}/mo (LK රු ${RUNNER.lkr}), list $${MONTHLY.founder}/mo — locked for life, first 500 runners`);
+    } else {
+      body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Founder Membership');
+      body.set('line_items[0][price_data][product_data][description]',
+        `Founding-member price $${MONTHLY.founder}/mo (list $${MONTHLY.list}) — locked for life`);
+    }
   }
   body.set('payment_method_types[0]', 'card');
   body.set('payment_method_types[1]', 'link'); // enables Apple Pay / Google Pay via Link

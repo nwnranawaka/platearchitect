@@ -49,3 +49,26 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherSna
     return null;
   }
 }
+
+/**
+ * CITY-level weather. The assessment used to fetch the COUNTRY centroid
+ * (Anuradhapura was reading Kandy-area temps). Open-Meteo's free geocoder
+ * resolves the actual city; falls back to the country coords on any miss.
+ */
+export async function fetchWeatherForCity(
+  city: string,
+  country: string,
+  fallbackLat: number,
+  fallbackLon: number,
+): Promise<WeatherSnapshot | null> {
+  try {
+    const q = new URLSearchParams({ name: city, count: '1', language: 'en', format: 'json' });
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${q}`, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      const j = (await r.json()) as { results?: { latitude: number; longitude: number; country?: string }[] };
+      const hit = j.results?.[0];
+      if (hit) return fetchWeather(hit.latitude, hit.longitude);
+    }
+  } catch { /* fall through to country coords */ }
+  return fetchWeather(fallbackLat, fallbackLon);
+}

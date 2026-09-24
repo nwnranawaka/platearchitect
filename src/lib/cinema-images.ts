@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // CINEMA ASSETS — AI-generated God-Mode cinematography.
 // 2880×1408 / 2048² masters, shipped as compressed JPEG in /public/cinema.
-// One art direction: black slate · gold #f5c84c · cyan #00e5ff.
+// One art direction: black slate · gold #C8F169 · cyan #8FE8B0.
 // ─────────────────────────────────────────────────────────────
 
 export const CINEMA = {

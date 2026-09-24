@@ -46,6 +46,10 @@ export interface Ingredient {
 
 export interface Meal {
   id: string;
+  /** Source recipe id when the meal was built from the verified DB
+   *  (selection-mode AI meals + builder meals). Absent/blank on legacy
+   *  free-text drafts — which are no longer shippable (ADR-0003). */
+  recipeId?: string;
   slot: MealType;
   name: string;
   localName?: string | null;

@@ -2,9 +2,10 @@
 // AI AUDIT ENGINE — the Trust Layer.
 // NOTHING reaches a client without passing this pipeline:
 //
-//   1. DETERMINISTIC AUDIT — 21 named checks executed in code
+//   1. DETERMINISTIC AUDIT — 23 named checks executed in code
 //      (energy bands, macro bands, medical safety floors, allergen
-//      synonym scan, diet-compliance scan, macro math, realism).
+//      synonym scan, diet-compliance scan, macro math, realism,
+//      portion completeness, meal-role/culture validity).
 //      Free, instant, cannot be fooled by confident prose.
 //   2. AUTO-REPAIR — deterministic fixes: portion rescaling toward
 //      targets, day replacement from the verified recipe DB for
@@ -26,6 +27,9 @@ import {
   AuditIssue, AuditReport, DayPlan, MacroTargets, Meal, NutritionStrategy, OnboardingAnswers, WeatherSnapshot,
 } from './types';
 import { calcBMR } from './nasm';
+import { classifyMealRole, slotRoleIssues } from './meal-roles';
+import type { MealSlot } from './meal-roles';
+import { culturePackFor } from './culture';
 
 // ── 1. ALLERGEN & DIET SYNONYM SCANNERS ─────────────────────────
 const ALLERGEN_SYNONYMS: Record<string, RegExp> = {
@@ -40,8 +44,32 @@ const ALLERGEN_SYNONYMS: Record<string, RegExp> = {
   sesame: /sesame|tahini|za'?atar/i,
 };
 
-const DIET_VIOLATIONS: Record<string, RegExp> = {
-  vegan: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|goat\b|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|\bmilk\b|cheese|yog?urt|ghee|(?<!peanut |cocoa |shea )\bbutter\b|whey|casein|\begg(s)?\b(?!plant)|honey|lard|tallow/i,
+/**
+ * UI allergen ids (countries.ts ALLERGENS: nuts/dairy/gluten/shellfish/
+ * fish/soy/egg/sesame) → synonym-map keys. The legacy direct lookup missed
+ * 'nuts' and 'egg' (map keys are 'peanut'/'tree nuts'/'eggs'), silently
+ * degrading those users to literal substring matching (e.g. satay slipped
+ * a nut allergy). The canonical union restores the synonym engine.
+ */
+const ALLERGEN_ID_ALIASES: Record<string, string[]> = {
+  nuts: ['peanut', 'tree nuts'],
+  egg: ['eggs'],
+  dairy: ['dairy'],
+  gluten: ['gluten'],
+  shellfish: ['shellfish'],
+  fish: ['fish'],
+  soy: ['soy'],
+  sesame: ['sesame'],
+};
+
+function allergenHit(al: string, text: string): boolean {
+  const keys = ALLERGEN_ID_ALIASES[al.toLowerCase()] ?? [al.toLowerCase()];
+  const sources = keys.map((k) => ALLERGEN_SYNONYMS[k]?.source).filter((s): s is string => !!s);
+  if (sources.length) return new RegExp(sources.join('|'), 'i').test(text);
+  return al.length > 2 && text.toLowerCase().includes(al.toLowerCase());
+}
+
+const DIET_VIOLATIONS: Record<string, RegExp> = {  vegan: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|goat\b|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|\bmilk\b|cheese|yog?urt|ghee|(?<!peanut |cocoa |shea )\bbutter\b|whey|casein|\begg(s)?\b(?!plant)|honey|lard|tallow/i,
   vegetarian: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|lard/i,
   pescatarian: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|bacon|\bham\b|sausage|steak|liver|gelatin|lard/i,
   halal: /pork|bacon|\bham\b|gelatin|lard|prosciutto|salami|pepperoni|chorizo|alcohol|\bwine\b|\bbeer\b|\brum\b|brandy|whisk(e)?y|vodka|\bgin\b|liqueur|mirin|\bsake\b|tequila|kirsch/i,
@@ -60,9 +88,7 @@ export function mealComplianceIssues(
   const out: string[] = [];
   const text = mealText(m);
   for (const al of a.allergies) {
-    const re = ALLERGEN_SYNONYMS[al.toLowerCase()];
-    const hit = re ? re.test(text) : al.length > 2 && text.toLowerCase().includes(al.toLowerCase());
-    if (hit) out.push(`May contain ${al}`);
+    if (allergenHit(al, text)) out.push(`May contain ${al}`);
   }
   const dietRe = DIET_VIOLATIONS[a.diet];
   if (dietRe?.test(text)) out.push(`Conflicts with the ${a.diet} requirement`);
@@ -109,6 +135,9 @@ export const AUDIT_CHECK_NAMES = [
   'Signal: dinner load (reflux rule)',
   'Signal: fiber ramp (gut protocol)',
   'Signal: deficit guard (long-haul recovery)',
+  // ── Phase 1 hardening gates (Nutrition V2) ──
+  'Portion completeness (quantities present)',
+  'Meal-role validity (hard matrix + culture pack)',
 ] as const;
 
 const CAL_BAND = 0.08, MACRO_BAND = 0.15, FIBER_FLOOR = 18;
@@ -181,9 +210,7 @@ export function runDeterministicAudit(
     for (const m of d.meals) {
       const text = mealText(m);
       for (const al of a.allergies) {
-        const re = ALLERGEN_SYNONYMS[al.toLowerCase()];
-        const hit = re ? re.test(text) : al.length > 2 && text.toLowerCase().includes(al.toLowerCase());
-        if (hit) push(14, 'critical', 'ALLERGEN_DETECTED', `Day ${d.day} "${m.name}" may contain ${al}`, d.day, `Rebuild the day strictly excluding ${al}.`);
+        if (allergenHit(al, text)) push(14, 'critical', 'ALLERGEN_DETECTED', `Day ${d.day} "${m.name}" may contain ${al}`, d.day, `Rebuild the day strictly excluding ${al}.`);
       }
     }
   }
@@ -227,6 +254,38 @@ export function runDeterministicAudit(
   const plantMeals = days.flatMap((d) => d.meals).filter((m) => plantRe.test(mealText(m))).length;
   if (plantMeals < Math.max(6, names.length * 0.3))
     push(20, 'minor', 'PLANT_DIVERSITY', `Only ${plantMeals} of ${names.length} meals include plant-forward ingredients`);
+
+  // ── 28 Phase 1: portion completeness — every meal must carry at least one
+  // non-blank ingredient quantity, or the nutrition cannot be cooked to.
+  for (const d of days) {
+    for (const m of d.meals) {
+      const ings = m.ingredients ?? [];
+      const hasAnyAmount = ings.some((i) => (i.amount ?? '').trim().length > 0);
+      if (ings.length === 0 || !hasAnyAmount)
+        push(27, 'major', 'PORTION_MISSING', `Day ${d.day} "${m.name}" has no ingredient quantities`, d.day,
+          'Rebuild the meal from the verified recipe database (structured portions).');
+    }
+  }
+
+  // ── 29 Phase 1: meal-role validity — hard slot×role matrix + culture-pack
+  // membership. Condiments/leafy sides/beverages can never stand alone; a
+  // staple alone cannot be a main; snack slot accepts only snack-class dishes;
+  // LOCAL users only receive culture-pack dishes.
+  const auditPack = culturePackFor(a.country);
+  const auditLocal = !!auditPack && (a.cuisinePref ?? 'local') === 'local';
+  for (const d of days) {
+    for (const m of d.meals) {
+      const role = classifyMealRole({ name: m.name, localName: m.localName, tags: m.tags });
+      for (const issue of slotRoleIssues(role, m.slot as MealSlot, m.name)) {
+        push(28, 'major', 'ROLE_SLOT_INVALID', `Day ${d.day}: ${issue.message}`, d.day,
+          'Replace with a role-appropriate dish from the verified recipe database.');
+      }
+      if (auditLocal && auditPack && !auditPack.localCountries.includes(m.country)) {
+        push(28, 'major', 'CULTURE_MEMBERSHIP', `Day ${d.day} "${m.name}" (${m.country || 'unknown origin'}) is not in the ${auditPack.id} culture pack`, d.day,
+          `Replace with a verified ${auditPack.country} dish.`);
+      }
+    }
+  }
 
   // ── 22-27: Deep Health Scan gates (only when the client supplied signals) ──
   const deep = a.deepScan;

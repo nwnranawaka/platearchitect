@@ -215,7 +215,7 @@ export function FinalCta({ onStart, footer }: { onStart: () => void; footer?: Re
         </motion.h2>
         <motion.p {...fadeUp(0.08)} className="mt-5 text-white/55 text-sm sm:text-base max-w-xl mx-auto">
           3 minutes of questions. About a minute of architecture. A week of meals from your own city —
-          a coach for every day after, verified by 27 gates and an AI auditor before you ever see any of it.
+          a coach for every day after, verified by 29 gates and an AI auditor before you ever see any of it.
         </motion.p>
         <motion.div {...fadeUp(0.16)}>
           <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold mt-9">

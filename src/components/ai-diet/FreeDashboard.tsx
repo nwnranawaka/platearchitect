@@ -158,7 +158,7 @@ export default function FreeDashboard({ profile, weather, teaser, scarcity, onUp
               </h2>
               <ul className="mt-4 space-y-2 text-sm text-white/60">
                 <li className="flex gap-2"><Sparkles className="h-4 w-4 text-[#C8F169] shrink-0 mt-0.5" /> 7 days × 4 meals from foods in {profile.city}</li>
-                <li className="flex gap-2"><ShieldCheck className="h-4 w-4 text-[#C8F169] shrink-0 mt-0.5" /> Verified by {teaser?.audit ? `${teaser.audit.checksTotal} audit checks (score ${teaser.audit.score})` : 'the 27-gate audit engine'}</li>
+                <li className="flex gap-2"><ShieldCheck className="h-4 w-4 text-[#C8F169] shrink-0 mt-0.5" /> Verified by {teaser?.audit ? `${teaser.audit.checksTotal} audit checks (score ${teaser.audit.score})` : 'the 29-gate audit engine'}</li>
                 <li className="flex gap-2"><Activity className="h-4 w-4 text-[#C8F169] shrink-0 mt-0.5" /> Weather-synced to your city, swappable meals, daily coach</li>
               </ul>
               <Button onClick={onUpgrade} className="god-btn-gold h-14 rounded-2xl px-8 text-base font-bold mt-6">

@@ -1,5 +1,35 @@
 # Worklog
 
+## 2026-09-24 — Nutrition Engine V2, Phase 0 + Phase 1 (branch feature/nutrition-engine-v2-phase1 — NOT deployed)
+
+Phase 0: forensic audit completed (docs/PLATEARCHITECT_GENERATOR_FORENSIC_AUDIT.md). Git baseline created —
+checkpoint commit 13bc8c6 / tag checkpoint-pre-phase-1-20260924 snapshots the entire production system
+(previously uncommitted since 2026-09-07; secrets + sandbox junk excluded). Local D1 snapshot:
+backups/local-d1-recipes-snapshot-2026-09-24.json (153 recipes, read-only). Continuity docs + 6 ADRs in docs/.
+
+Phase 1 (all code-level, zero schema changes, zero production writes):
+- Meal roles (10) + hard slot×role validator (src/lib/meal-roles.ts), classifier calibrated against the full
+  153-recipe pool (0 UNKNOWN for SL rows; 3 documented global salad rows dropped from snack pools).
+- Culture hard filter for cuisinePref=local (SRI_LANKA_V1, src/lib/culture.ts) — SL LOCAL plans are
+  structurally incapable of serving ceviche-class dishes (runtime-verified; was ceviche×7).
+- Cross-slot swap fallback removed; explicit exhausted state; role-valid options only (swap/route.ts).
+- Weekly repetition cap (≤2/recipe) enforced at selection time incl. protein top-up pass; rotation salt for
+  the deterministic safe-retry ladder.
+- AI upgrade switched to candidate-ID SELECTION (selectDayWithAI): unknown IDs rejected, portions/macros
+  built deterministically via recipeToMeal; free-text AI dishes can no longer ship (ADR-0003).
+- Audit expanded 27→29 gates: PORTION_COMPLETENESS + MEAL_ROLE_VALIDITY (incl. culture membership).
+- Safe-ship gate (src/lib/safe-ship.ts, ADR-0005): allergen/diet/calorie-floor/target-safety/protein-safety
+  failures trigger a 3-attempt deterministic safe ladder; unverified plans are never labeled passed.
+- Vegetarian fish-text guard (K2 mitigation, DB frozen); data-fix SQL proposed in ADR-0004, NOT executed.
+- REAL BUG FIXED (found by tests): audit allergen synonym map keys (peanut/tree nuts/eggs) never matched UI
+  ids (nuts/egg) — satay could slip a nut allergy. Canonical alias union now used in audit + swap compliance.
+- DATA BUG documented (K11): rc_t15_seitan_01/02 tags double-encoded in D1 (frozen; harness decodes).
+- Copy: 27→29 gates updated across landing/founder/paywall/generating strings (incl. Sinhala).
+
+Verification (local only): npm test **41/41 PASS** · tsc --noEmit clean · eslint src clean · npm run cf:build
+exit 0. Live 15-suite audit NOT run (suites write test profiles to production D1 — safety override; staging run
+deferred to Phase 17). Production untouched: no deploy, no D1 writes, no schema changes.
+
 ---
 Task ID: 1
 Agent: Main agent (Super Z)

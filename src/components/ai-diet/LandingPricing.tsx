@@ -70,7 +70,7 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
           <ul className="mt-6 space-y-2.5 text-sm flex-1">
             {[
               'Full 7-day AI-architected meal plan',
-              '27-point accuracy & signal audit before you see it',
+              '29-point accuracy & signal audit before you see it',
               'Live weather-synced daily food picks',
               'NASM/WHO-standard macro engine',
               'Full local recipes in your units',

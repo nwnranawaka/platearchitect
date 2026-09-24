@@ -467,7 +467,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
         {/* value stack */}
         <div className="grid sm:grid-cols-3 gap-3 mt-6">
           {[
-            { icon: BadgeCheck, t: 'Audited before delivery', d: '27 checks + AI clinical review' },
+            { icon: BadgeCheck, t: 'Audited before delivery', d: '29 checks + AI clinical review' },
             { icon: CloudSun, t: 'Daily weather picks', d: 'Cooling vs warming, auto-updated' },
             { icon: Star, t: 'Full recipe unlock', d: 'Local dishes, ingredients in your units' },
           ].map((v) => (

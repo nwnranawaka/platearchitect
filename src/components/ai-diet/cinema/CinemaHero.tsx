@@ -18,7 +18,7 @@ interface Props {
 }
 
 const FLOAT_CHIPS = [
-  { icon: ScanSearch, label: '27 audit gates', cls: 'left-[4%] top-[24%]', delay: '0s', hide: false },
+  { icon: ScanSearch, label: '29 audit gates', cls: 'left-[4%] top-[24%]', delay: '0s', hide: false },
   { icon: Activity, label: '8 vital signals', cls: 'right-[5%] top-[20%]', delay: '0.8s', hide: false },
   { icon: Globe2, label: '46 countries · 90+ cuisines', cls: 'left-[7%] bottom-[24%]', delay: '1.6s', hide: true },
   { icon: ShieldCheck, label: 'Audited before delivery', cls: 'right-[6%] bottom-[30%]', delay: '2.2s', hide: true },
@@ -102,7 +102,7 @@ export function CinemaHero({ onStart, scarcity }: Props) {
           Answer <span className="text-white font-semibold">24 questions</span> — including our 8-signal Deep Health Scan — and our AI board
           builds a <span className="god-text-cyan font-semibold">7-day plan</span> from foods actually sold in your country,
           synced to live weather, your energy dips, mood, body heat and recovery status. Then a second AI verifies every number
-          against <span className="text-white font-semibold">27 safety gates</span> before it reaches you.
+          against <span className="text-white font-semibold">29 safety gates</span> before it reaches you.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.32 }}
@@ -136,7 +136,7 @@ export function CinemaHero({ onStart, scarcity }: Props) {
           <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-[#C8F169]" /> AI-audited plans</span>
           <span className="flex items-center gap-1.5"><Dumbbell className="h-3.5 w-3.5 text-[#C8F169]" /> WHO · NASM · ACSM standards</span>
           <span className="flex items-center gap-1.5"><Globe2 className="h-3.5 w-3.5 text-[#C8F169]" /> Built for 46 countries</span>
-          <span className="flex items-center gap-1.5"><ScanSearch className="h-3.5 w-3.5 text-[#C8F169]" /> 27-gate verification on every plan</span>
+          <span className="flex items-center gap-1.5"><ScanSearch className="h-3.5 w-3.5 text-[#C8F169]" /> 29-gate verification on every plan</span>
         </motion.div>
 
         {/* scroll cue */}

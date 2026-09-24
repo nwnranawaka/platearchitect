@@ -17,6 +17,18 @@ import { Diet, MacroTargets, Meal, MealType, NutritionStrategy, OnboardingAnswer
 import { findCountry } from './countries';
 import { cycleInsight, isHeatDay } from './nasm';
 import { strategyTagBoosts } from './vital-signals';
+import { culturePackFor, passesCultureFilter, isPackLocal, MIXED_MAX_INTL_PER_DAY } from './culture';
+import { classifyMealRole, slotRoleIssues } from './meal-roles';
+import type { MealRole, MealSlot } from './meal-roles';
+
+// ── Phase 1 hardening constants (ADR-0002/0005) ─────────────────
+/** Hard weekly repetition cap per recipe — enforced at SELECTION time. */
+export const MAX_USES_PER_WEEK = 2;
+
+/** Vegetarian diets must never see fish-text ingredients (K2 mitigation —
+ *  the DB stays frozen; this mirrors the audit's vegetarian violation regex
+ *  so build-time and audit-time agree). */
+const NON_VEGETARIAN_TEXT = /\bfish\b|maldive|sprat|anchov|sardine|mackerel|\btuna\b|\bsalmon\b/i;
 
 const DIET_RANK: Record<string, string[]> = {
   vegan: ['vegan'],
@@ -62,6 +74,9 @@ export function passesFilters(r: R, a: OnboardingAnswers): boolean {
   const okDiets = DIET_RANK[a.diet] ?? DIET_RANK.omnivore;
   if (!okDiets.includes(r.diet)) return false;
   if (a.diet === 'keto' && r.carbs > 30) return false;
+  // vegetarian: fish-text guard (mirrors the audit's vegetarian violation
+  // regex — e.g. the vegetarian-tagged kiribath row with "Maldive fish")
+  if ((a.diet === 'vegetarian' || a.diet === 'vegan') && NON_VEGETARIAN_TEXT.test(`${r.name} ${r.ingredients}`)) return false;
   // halal: no pork derivatives or alcohol anywhere in the dish — the recipe
   // DB has no halal tag, so match text like the audit's diet gate does
   // (a "pork"-tagged-only filter let a bacon Cobb Salad through).
@@ -71,7 +86,21 @@ export function passesFilters(r: R, a: OnboardingAnswers): boolean {
   }
   // cooking time
   if (r.prepMinutes > a.cookingTime + 15) return false;
+  // culture hard filter (ADR-0002): cuisinePref=local + country pack →
+  // pack-local recipes only. No pack / mixed / western → unchanged.
+  const pack = culturePackFor(a.country);
+  if (!passesCultureFilter(r.country, pack, a.cuisinePref)) return false;
   return true;
+}
+
+/** Deterministic meal-role classification for a hydrated recipe. */
+export function roleOf(r: R): MealRole {
+  return classifyMealRole({ name: r.name, localName: r.localName, tags: r.tagsParsed, mealType: r.mealType, id: r.id });
+}
+
+/** True when the recipe may stand alone in the given slot (hard matrix). */
+export function roleValidForSlot(r: R, slot: MealSlot): boolean {
+  return slotRoleIssues(roleOf(r), slot, r.name).length === 0;
 }
 
 export function scoreRecipe(
@@ -174,6 +203,7 @@ export function recipeToMeal(
           : `${r.country} favorite matched to your ${a.goal.replace('_', ' ')} target and local pantry.`;
   return {
     id: `d${dayIdx + 1}-${slot}`,
+    recipeId: r.id,
     slot,
     name: r.name,
     localName: r.localName,
@@ -199,30 +229,44 @@ export async function buildPlanFromDatabase(
   targets: MacroTargets,
   weather: WeatherSnapshot | null,
   strategy?: NutritionStrategy | null,
+  opts?: { rotationSalt?: number },
 ): Promise<PlanResult> {
+  const rotationSalt = Math.abs(Math.round(opts?.rotationSalt ?? 0));
   const allRecipes = await db.recipe.findMany();
   const filtered = allRecipes.map(hydrate).filter((r) => passesFilters(r, answers));
+  const roles = new Map<string, MealRole>(filtered.map((r) => [r.id, roleOf(r)]));
+  const pack = culturePackFor(answers.country);
+  const mixedMode = !!pack && (answers.cuisinePref ?? 'local') === 'mixed';
 
+  // Role-valid pools FIRST (hard slot×role matrix, Phase 1): a condiment or
+  // leafy side can never be a slot candidate; a staple alone cannot be a main.
   const bySlot: Record<MealType, R[]> = { breakfast: [], lunch: [], dinner: [], snack: [] };
-  for (const r of filtered) (bySlot[r.mealType as MealType] ?? bySlot.lunch).push(r);
-  // guarantee every slot has candidates: relax cooking time, then borrow cross-slot
+  for (const r of filtered) {
+    if (slotRoleIssues(roles.get(r.id)!, r.mealType as MealSlot, r.name).length === 0)
+      (bySlot[r.mealType as MealType] ?? bySlot.lunch).push(r);
+  }
+  // guarantee every slot has candidates — a borrowed dish must ALSO be
+  // role-valid for the TARGET slot; never borrow a role-invalid meal.
   for (const slot of SLOT_ORDER) {
     if (bySlot[slot].length === 0) {
-      const relaxed = filtered.filter((r) => r.mealType === slot);
+      const relaxed = filtered.filter((r) => r.mealType === slot && slotRoleIssues(roles.get(r.id)!, slot, r.name).length === 0);
       if (relaxed.length) { bySlot[slot] = relaxed; continue; }
       for (const alt of BORROW_FROM[slot]) {
-        if (bySlot[alt].length) { bySlot[slot] = bySlot[alt]; break; }
+        const borrowable = bySlot[alt].filter((r) => slotRoleIssues(roles.get(r.id)!, slot, r.name).length === 0);
+        if (borrowable.length) { bySlot[slot] = borrowable; break; }
       }
     }
   }
-  // liked-favorite lookup
+  // liked-favorite lookup — a favorite that cannot validly occupy its own
+  // slot (hard role matrix) is not locked into the plan
   const likedIds = answers.likedRecipes ?? [];
   const allById = new Map(allRecipes.map((r) => [r.id, r]));
   const likedRecipes = likedIds
     .map((id) => allById.get(id))
     .filter((r): r is Recipe => !!r)
     .map(hydrate)
-    .filter((r) => passesFilters(r, answers));
+    .filter((r) => passesFilters(r, answers))
+    .filter((r) => slotRoleIssues(roleOf(r), r.mealType as MealSlot, r.name).length === 0);
 
   const usage = new Map<string, number>();
   const timesUsed = (r: R) => usage.get(r.id) ?? 0;
@@ -241,22 +285,39 @@ export async function buildPlanFromDatabase(
     }
 
     // ── rotation + macro-fit pick for the open slots ──
+    const intlCount = () => picks.filter((r) => r && !isPackLocal(r.country, pack)).length;
+    // headroom if the dish at `replacedIdx` (about to be swapped out) leaves
+    const intlHeadroom = (replacedIdx: number) =>
+      intlCount() - (picks[replacedIdx] && !isPackLocal(picks[replacedIdx]!.country, pack) ? 1 : 0) < MIXED_MAX_INTL_PER_DAY;
+    const intlAllowed = (r: R, replacedIdx: number) =>
+      !mixedMode || isPackLocal(r.country, pack) || intlHeadroom(replacedIdx);
     for (let si = 0; si < 4; si++) {
       if (picks[si]) continue;
-      const pool = bySlot[SLOT_ORDER[si]];
+      const slot = SLOT_ORDER[si];
+      const pool = bySlot[slot];
       if (pool.length === 0) continue;
-      const scored = pool
+      // repetition cap + mixed-mode international cap enforced BEFORE scoring
+      const underCap = pool.filter((r) => timesUsed(r) < MAX_USES_PER_WEEK);
+      const eligible = underCap.filter((r) => intlAllowed(r, si));
+      // degraded fallback only when the cap would empty the pool entirely
+      const finalPool = eligible.length ? eligible : (underCap.length ? underCap : pool);
+      const scored = finalPool
         .map((r) => {
           const k = scaleK(r, si, targets, answers);
           const dist = macroDistance(r, k, si, targets);
-          return { r, s: scoreRecipe(r, answers, weather, strategy ?? null) - 10 * dist };
+          const usagePenalty = 5 * timesUsed(r); // selection-time repetition pressure
+          return { r, s: scoreRecipe(r, answers, weather, strategy ?? null) - 10 * dist - usagePenalty };
         })
         .sort((x, y) => y.s - x.s);
       const topK = scored.slice(0, Math.min(6, scored.length));
+      // rotation salt (deterministic per profile) shifts tie-breaking so the
+      // safe-retry ladder produces a genuinely different, still-ordered pick
+      const shift = topK.length ? (rotationSalt + i * 7 + si) % topK.length : 0;
+      const rotated = shift ? [...topK.slice(shift), ...topK.slice(0, shift)] : topK;
       // usage-aware: least-reused among the strongest candidates — kills the
       // same-recipe-every-day pattern the old modulo rotation produced
-      const chosen = topK.reduce((best, x) => (timesUsed(x.r) < timesUsed(best.r) ? x : best), topK[0]).r;
-      const isBorrowed = chosen.mealType !== SLOT_ORDER[si];
+      const chosen = rotated.reduce((best, x) => (timesUsed(x.r) < timesUsed(best.r) ? x : best), rotated[0]).r;
+      const isBorrowed = chosen.mealType !== slot;
       picks[si] = chosen;
       borrowed[si] = isBorrowed;
     }
@@ -269,9 +330,17 @@ export async function buildPlanFromDatabase(
     if (dayProtein < targets.protein * 0.9) {
       const usageOf = (r: R) => usage.get(r.id) ?? 0;
       for (const si of [1, 2, 3]) { // lunch, dinner, snack
-        const pool = bySlot[SLOT_ORDER[si]];
+        const slot = SLOT_ORDER[si];
+        const pool = bySlot[slot];
         if (pool.length === 0 || likedPick[si]) continue;
+        // the top-up pass RESPECTS the weekly repetition cap AND the
+        // mixed-mode international cap: it may never swap in a dish that
+        // violates either
         const ranked = pool
+          .filter((r) =>
+            timesUsed(r) < MAX_USES_PER_WEEK
+            && r.id !== picks[si]?.id
+            && intlAllowed(r, si))
           .map((r) => ({ r, gain: scaleK(r, si, targets, answers) * r.protein }))
           .sort((x, y) => y.gain - x.gain);
         const bestGain = ranked[0]?.gain ?? 0;
@@ -282,7 +351,7 @@ export async function buildPlanFromDatabase(
         const currentGain = picks[si] ? scaledGain(picks[si]!, si) : 0;
         if (best && best.gain > currentGain * 1.15) {
           picks[si] = best.r;
-          borrowed[si] = best.r.mealType !== SLOT_ORDER[si];
+          borrowed[si] = best.r.mealType !== slot;
         } else if (picks[si] && picks[si]!.protein / picks[si]!.calories >= 0.075) {
           // protein-dense-for-its-diet anchor — portion up toward the band
           // (0.075 g/kcal catches seitan/tofu-class whole foods; vegan pools
@@ -306,6 +375,7 @@ export async function buildPlanFromDatabase(
         const pool = bySlot[SLOT_ORDER[si]];
         if (pool.length === 0 || likedPick[si]) continue;
         const best = pool
+          .filter((r) => timesUsed(r) < MAX_USES_PER_WEEK && r.id !== picks[si]?.id && intlAllowed(r, si))
           .map((r) => ({ r, gain: scaledCarbs(r, si) }))
           .sort((x, y) => y.gain - x.gain)[0];
         const currentGain = picks[si] ? scaledCarbs(picks[si]!, si) : 0;

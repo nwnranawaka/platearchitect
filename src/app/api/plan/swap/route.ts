@@ -10,8 +10,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
-import { loadFilteredRecipes, recipeToMeal, scoreRecipe, scaleK, macroDistance, type R } from '@/lib/plan-builder';
+import { loadFilteredRecipes, recipeToMeal, scoreRecipe, scaleK, macroDistance, roleOf, roleValidForSlot, type R } from '@/lib/plan-builder';
 import { runDeterministicAudit, autoRepairDays, mealComplianceIssues, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
+import { slotRoleIssues } from '@/lib/meal-roles';
 import type { DayPlan, MacroTargets, Meal, MealType, NutritionStrategy, PlanResult, WeatherSnapshot } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -39,12 +40,11 @@ function slotCandidates(
   slot: MealType,
   excludeNames: string[],
 ): { r: R; s: number }[] {
-  // exact-slot matches first; fall back to any usable recipe (cross-slot)
-  const exact = recipes.filter((r) => r.mealType === slot);
-  const pool = exact.length >= 3 ? exact : recipes;
+  // Phase 1 (ADR: slot/role hard constraint): options come ONLY from the
+  // requested slot AND must pass the hard role matrix. No cross-slot
+  // borrowing — an empty pool returns an explicit no-candidate state.
+  const pool = recipes.filter((r) => r.mealType === slot && roleValidForSlot(r, slot));
   const si = SLOT_ORDER.indexOf(slot);
-  const budget = { kcal: SLOT_SHARE[slot] * targets.calories };
-  void budget;
   return pool
     .filter((r) => !excludeNames.includes(r.name))
     .map((r) => {
@@ -89,7 +89,16 @@ export async function POST(req: NextRequest) {
             prepMinutes: r.prepMinutes, liked: likedIds.has(r.id),
           };
         });
-      return NextResponse.json({ ok: true, current: current ? { name: current.name, calories: current.calories } : null, candidates });
+      // explicit no-valid-option state — never silently borrow another slot's dish
+      return NextResponse.json({
+        ok: true,
+        current: current ? { name: current.name, calories: current.calories } : null,
+        candidates,
+        exhausted: candidates.length === 0,
+        note: candidates.length === 0
+          ? `No role-valid ${slot} alternatives for your profile — this dish stays until the recipe pack grows.`
+          : undefined,
+      });
     }
 
     // ── apply ──
@@ -101,10 +110,15 @@ export async function POST(req: NextRequest) {
     const si = SLOT_ORDER.indexOf(slot);
     const swapped = recipeToMeal(recipe, slot, si, ctx.targets, ctx.answers, ctx.weather, day - 1);
 
-    // fail-closed slot-level compliance (allergens + diet, same scanners as the audit)
+    // fail-closed slot-level compliance (allergens + diet, same scanners as
+    // the audit) AND the hard slot×role matrix (a condiment can never be
+    // swapped into any slot as a standalone dish)
     const violations = mealComplianceIssues(swapped, ctx.answers);
-    if (violations.length) {
-      return NextResponse.json({ error: `This swap fails the audit: ${violations.join('; ')}` }, { status: 422 });
+    const roleViolations = slotRoleIssues(roleOf(recipe), slot, recipe.name);
+    if (violations.length || roleViolations.length) {
+      return NextResponse.json({
+        error: `This swap fails the audit: ${[...violations, ...roleViolations.map((v) => v.message)].join('; ')}`,
+      }, { status: 422 });
     }
 
     // splice into the day

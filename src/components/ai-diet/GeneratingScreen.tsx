@@ -19,7 +19,7 @@ const PHASES = [
   'Balancing macros within ±5% precision…',
   'Syncing meals to sleep, stress & cycle phase…',
   'Writing your 7-day chef instructions…',
-  'Running the 27-point accuracy audit…',
+  'Running the 29-point accuracy audit…',
   'AI clinical review — WHO / NASM / ACSM gates…',
   'Correcting findings & certifying your plan…',
 ];

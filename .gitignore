@@ -52,3 +52,9 @@ prompt
 server.log
 # Skills directory
 /skills/
+# test harness transpile cache
+.tmp-tests/
+
+# Workers build artifacts (rebuildable via npm run cf:build)
+.open-next/
+.wrangler/

@@ -256,3 +256,21 @@ system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
 3. `/api/health` reports `ok:true` with `recipes:147` post-deploy.
 4. Any claim on the landing page maps to a built capability.
 5. Docs updated in the same change (this file + docs/ + worklog.md).
+
+## NUTRITION ENGINE V2 BRANCH (2026-09-24 — NOT merged, NOT deployed)
+Branch `feature/nutrition-engine-v2-phase1` (checkpoint tag `checkpoint-pre-phase-1-20260924` = commit
+13bc8c6 snapshotting the entire production tree). Phase 1 hardening, code-only (no schema/DB changes):
+meal roles + hard slot×role validator; SRI_LANKA_V1 culture hard filter for cuisinePref=local; cross-slot
+swap fallback removed (exhausted state); repetition cap ≤2/recipe at selection time incl. protein top-up;
+AI upgrade = candidate-ID selection only (free-text AI dishes cannot ship); audit 27→29 gates
+(portion completeness + meal-role/culture validity); safe-ship gate + deterministic safe-retry ladder
+(safety-critical codes block: ALLERGEN_DETECTED/DIET_VIOLATION/SAFETY_CALORIE_FLOOR/TARGET_SAFETY/
+PROTEIN_SAFETY); vegetarian fish-text guard for slk-004 (DB frozen; proposed SQL in ADR-0004).
+Tests: `npm test` (node:test, zero new deps) — 41/41 PASS over the real engine via
+tests/helpers/harness.mjs (Prisma boundary stubbed to backups/local-d1-recipes-snapshot-2026-09-24.json).
+Found+fixed pre-existing bug: allergen synonym map never matched UI ids nuts/egg. Found data bugs:
+rc_t15_seitan_01/02 double-encoded tags (K11). Verification: tsc/eslint/cf:build all clean locally.
+Docs: docs/ARCHITECT_PROTOCOL.md + PROJECT_STATE/NUTRITION_ENGINE_V2/CULTURAL_ENGINE/PORTION_ENGINE/
+FOOD_DATA_PROVENANCE/FAMILY_ARCHITECT/MIGRATION_PLAN/TEST_MATRIX/KNOWN_ISSUES/CHANGELOG/CURRENT_CHECKPOINT
++ docs/decisions/ADR-0001..0006. Phases 2-17 designed, not implemented. Do NOT deploy this branch without
+the Phase 17 release gates (incl. the 15 live audit suites on staging).

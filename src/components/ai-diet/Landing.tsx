@@ -39,14 +39,14 @@ const PAINS = [
 
 const PILLARS = [
   { icon: Brain, t: 'The Architect', d: 'A NASM-certified AI nutrition coach that computes your BMR → TDEE → goal macros, then designs every day from foods actually sold in your city.' },
-  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial clinical dietitian — checks every day against 27 safety and accuracy gates before the plan is released.' },
+  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial clinical dietitian — checks every day against 29 safety and accuracy gates before the plan is released.' },
   { icon: RefreshCcw, t: 'The Adapter', d: 'Live weather sync, sleep & stress awareness, cycle-phase nutrition, Deep-Scan signal fusion — and your plan is engineered to evolve as your body does.' },
 ];
 
 const STEPS = [
   { n: '01', t: 'The 24-signal assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, toxin load, conditions, recovery & immunity, cravings. 4 minutes that replace a $200 consult.' },
   { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets, fuses your 8 signals with live weather into one nutrition strategy, and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
-  { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 27 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
+  { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 29 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
   { n: '04', t: 'Execute with your coach', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, photo log, streaks and a daily coach brief. Cook, eat, check in, progress — repeat.' },
 ];
 
@@ -314,7 +314,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
                 Other apps <span className="text-white/40 italic">generate</span>.<br />Ours <span className="god-text-gold">testifies</span>.
               </h2>
               <p className="mt-5 text-white/50 text-sm leading-relaxed">
-                Every plan passes a 27-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
+                Every plan passes a 29-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
                 safety windows, allergen synonyms, diet compliance, macro math — then an independent AI clinical dietitian
                 reviews the week for medical logic and feasibility. Findings are corrected or the day is rebuilt from our
                 verified recipe database. You receive the audit report with your plan.
@@ -336,7 +336,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
               </div>
               <div className="space-y-3">
                 {[
-                  { t: 'Deterministic audit', d: '27 checks in pure code — instant, unbiased, impossible to charm.', c: '#C8F169' },
+                  { t: 'Deterministic audit', d: '29 checks in pure code — instant, unbiased, impossible to charm.', c: '#C8F169' },
                   { t: 'Adversarial AI review', d: 'A second AI with a clinical checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#8FE8B0' },
                   { t: 'Auto-repair & rebuild', d: 'Off-target days are rescaled to your exact macros; violating days are regenerated or replaced from the verified recipe DB.', c: '#C8F169' },
                   { t: 'Transparent report', d: 'Checks passed, score, corrections applied — visible on your plan, not buried in fine print.', c: '#8FE8B0' },
@@ -401,7 +401,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
           {[
             { icon: Zap, t: '3 pm, and you are still sharp', d: 'The afternoon wall was a blood-sugar artifact. Your protein-anchored breakfast and structured lunch flattened it — no willpower spent, no coffee IV required.' },
             { icon: TrendingUp, t: 'Your plan moved when you did', d: 'Your targets re-architect around your tracked progress — every change is computed, audited and explained. You are never stuck with a plan that stopped being yours.' },
-            { icon: CalendarCheck2, t: 'Proof in your hands', d: 'Every week ships with its audit report: 27 checks, the corrections that were made, the score. You can show your doctor exactly what you are eating and why.' },
+            { icon: CalendarCheck2, t: 'Proof in your hands', d: 'Every week ships with its audit report: 29 checks, the corrections that were made, the score. You can show your doctor exactly what you are eating and why.' },
           ].map((f, i) => (
             <motion.div key={f.t} {...fadeUp(i * 0.08)} className="god-panel rounded-3xl p-6 sm:p-7 text-left">
               <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#C8F169]/20 to-transparent border border-[#C8F169]/25 flex items-center justify-center mb-4">

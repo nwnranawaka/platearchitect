@@ -7,6 +7,7 @@ import { targetAdjustNotes } from '@/lib/nasm';
 import { freshUpgradeState, rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { sendEmail, welcomeEmail, alreadySent } from '@/lib/email';
 import { findCountry } from '@/lib/countries';
+import { BLOCKING_CODES, blockingCodesOf, rotationSaltFor } from '@/lib/safe-ship';
 import { type AuditReport, type NutritionStrategy, type PlanResult, type WeatherSnapshot, type OnboardingAnswers } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -46,6 +47,11 @@ function auditBaseline(plan: PlanResult, answers: OnboardingAnswers, targets: { 
   };
 }
 
+/**
+ * SAFE-SHIP GATE semantics live in src/lib/safe-ship.ts (ADR-0005):
+ * blocking = safety-critical codes only; the ladder retries deterministically.
+ */
+
 export async function POST(req: NextRequest) {
   try {
     const { profileId } = (await req.json()) as { profileId?: string };
@@ -82,11 +88,37 @@ export async function POST(req: NextRequest) {
     }
 
     // 2) Fast deterministic baseline (usually < 2s) — the user sees a full
-    //    plan even if the AI never finishes. Baseline is audited too.
+    //    plan even if the AI never finishes. SAFE-SHIP LADDER (ADR-0005):
+    //    up to 3 deterministic re-compositions (rotation salt) until an
+    //    attempt clears the blocking (safety-critical) audit codes. The
+    //    first clean attempt ships; otherwise the best attempt ships with
+    //    audit.passed=false and the blocking codes recorded — never silent.
     const strategy = buildNutritionStrategy(answers.deepScan, answers, weather);
     strategy.targetAdjust = targetAdjustNotes(answers);
-    const baseline = await buildPlanFromDatabase(answers, targets, weather, strategy);
-    baseline.audit = auditBaseline(baseline, answers, targets, strategy);
+
+    const salts = [0, rotationSaltFor(profileId), (rotationSaltFor(profileId) + 7919) % 104729];
+    let baseline: PlanResult | null = null;
+    let lastAttempt: { plan: PlanResult; audit: AuditReport; blocked: string[] } | null = null;
+    for (const salt of salts) {
+      const attempt = await buildPlanFromDatabase(answers, targets, weather, strategy, { rotationSalt: salt });
+      const audit = auditBaseline(attempt, answers, targets, strategy);
+      const blocked = blockingCodesOf(audit);
+      if (!lastAttempt || blocked.length < lastAttempt.blocked.length ||
+        (blocked.length === lastAttempt.blocked.length && audit.score > lastAttempt.audit.score)) {
+        lastAttempt = { plan: attempt, audit, blocked };
+      }
+      if (blocked.length === 0) { baseline = attempt; lastAttempt = { plan: attempt, audit, blocked }; break; }
+    }
+    if (!baseline && lastAttempt) {
+      // ladder exhausted — deliver the best attempt, visibly unverified
+      baseline = lastAttempt.plan;
+      lastAttempt.audit.repairs.push(
+        `Safe-ship ladder exhausted (${lastAttempt.blocked.join(', ')}) — delivered UNVERIFIED; see audit findings.`,
+      );
+    }
+    baseline = baseline!;
+    baseline.audit = lastAttempt!.audit;
+    if (lastAttempt!.blocked.length) baseline.audit.passed = false;
     baseline.upgrade = freshUpgradeState();
     await db.mealPlan.upsert({
       where: { profileId },

@@ -933,7 +933,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                     ))}
                   </div>
                   <p className="text-[11px] text-white/35 mt-3">
-                    Tap <span className="text-[#C8F169]">Generate My Plan</span> — NASM math, live weather and the 27-gate audit run in about a minute.
+                    Tap <span className="text-[#C8F169]">Generate My Plan</span> — NASM math, live weather and the 29-gate audit run in about a minute.
                   </p>
                 </motion.div>
               </>

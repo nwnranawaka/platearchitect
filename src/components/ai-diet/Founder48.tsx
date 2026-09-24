@@ -25,7 +25,7 @@ const MARQUEE = [
 
 const COMPARE: { generic: string; ours: string; oursSi: string }[] = [
   { generic: 'One PDF for everyone', ours: 'Built from your 24 answers', oursSi: 'ප්‍රශ්න 24කට උත්තර දෙන්න' },
-  { generic: 'Numbers you must trust', ours: 'Proven before delivery', oursSi: 'පරීක්ෂණ 27කින් තහවුරු කර ඇත' },
+  { generic: 'Numbers you must trust', ours: 'Proven before delivery', oursSi: 'පරීක්ෂණ 29කින් තහවුරු කර ඇත' },
   { generic: 'Imported foods you can\u2019t buy', ours: 'From your own city', oursSi: 'ඔබේ නගරයේම ආහාරවලින් සකසයි' },
   { generic: 'Static file, day one forever', ours: 'Synced to your weather', oursSi: 'සජීවී කාලගුණ සමමුහුර්තය' },
   { generic: 'Guesswork macros', ours: 'NASM-standard math', oursSi: 'NASM ප්‍රමිතියේ ගණිතයෙන්' },
@@ -34,19 +34,19 @@ const COMPARE: { generic: string; ours: string; oursSi: string }[] = [
 const STEPS = [
   { n: '01', t: 'Answer 24 questions', si: 'ප්‍රශ්න 24කට උත්තර දෙන්න', d: 'Goal, body, activity, food, preferences, routine — about 4 minutes.', siD: 'මිනිත්තු 4ක් පමණයි.' },
   { n: '02', t: 'AI architects your plan', si: 'AI ඔබේ වැඩසටහන සකසයි', d: 'Calories and macros computed to the NASM standard, synced to your city\u2019s live weather.', siD: 'NASM ප්‍රමිතියේ ගණිතයෙන්.' },
-  { n: '03', t: '27 checks before delivery', si: 'පරීක්ෂණ 27කින් තහවුරු කර ඇත', d: 'A separate auditor re-checks every day — calorie floors, protein guards, allergies. You get the report.', siD: 'විභාග වාර්තාව ඔබටම ලැබේ.' },
+  { n: '03', t: '29 checks before delivery', si: 'පරීක්ෂණ 29කින් තහවුරු කර ඇත', d: 'A separate auditor re-checks every day — calorie floors, protein guards, allergies. You get the report.', siD: 'විභාග වාර්තාව ඔබටම ලැබේ.' },
   { n: '04', t: 'Swap, track, adapt', si: 'ආහාර මාරු කිරීම + දෛනික උපදේශක', d: 'Every swap is re-audited automatically — the plan stays compliant all week.', siD: 'සෑම දිනකම.' },
 ];
 
 const WALKTHROUGH = [
   { img: CINEMA.board, t: 'Your AI nutrition board', si: 'ඔබේම AI පෝෂණ මණ්ඩලය', d: 'Architect · independent auditor · adapter — three intelligences, one plan.' },
-  { img: CINEMA.audit, t: 'The 27-gate audit engine', si: 'AI විභාග යන්ත්‍රය', d: 'Every day of the plan must pass 27 automated checks before it reaches your screen.' },
+  { img: CINEMA.audit, t: 'The 29-gate audit engine', si: 'AI විභාග යන්ත්‍රය', d: 'Every day of the plan must pass 29 automated checks before it reaches your screen.' },
   { img: CINEMA.appLife, t: 'A daily coach in your pocket', si: 'දිනපතා උපදේශකයා', d: 'Weather-synced picks, check-ins, photo logs, goal tracking.' },
 ];
 
 const FAQ = [
   { q: 'ලංකාවේදීම ගන්න පුළුවන් ආහාර විතරද?', a: 'ඔබේ කැමැත්ත අනුව — ඇගයීමේදී දේශීය (කොළ කැඳ, කිරිබත්, පරිප්පු, අම්බුල් තියල්), මිශ්‍ර හෝ බටහිර ආහාර විලාසය තෝරාගන්න. වැඩසටහන ලැබුණාට පස්සේත් ඕනෑම ආහාරයක් තව එකකට මාරු කරගන්න පුළුවන්.' },
-  { q: 'මේ වෛද්‍ය උපදෙස්ද?', a: 'නැත. සාමාන්‍ය පෝෂණ තොරතුරු පමණි — AI මගින් සකස් කර පරීක්ෂණ 27කින් තහවුරු කර ඇත. රෝගී තත්ත්වයක් ඇත්නම් වෛද්‍යවරයාගෙන් අසන්න.' },
+  { q: 'මේ වෛද්‍ය උපදෙස්ද?', a: 'නැත. සාමාන්‍ය පෝෂණ තොරතුරු පමණි — AI මගින් සකස් කර පරීක්ෂණ 29කින් තහවුරු කර ඇත. රෝගී තත්ත්වයක් ඇත්නම් වෛද්‍යවරයාගෙන් අසන්න.' },
   { q: 'ගෙවීම් කොහොමද?', a: 'ඩෙබිට් හෝ ක්‍රෙඩිට් කාඩ්පතකින් (ඩොලර් වලින්), නැත්නම් Sampath Bank බැංකු මාරුවෙන්. Stripe ආරක්ෂිත ගෙවීම් පද්ධතිය භාවිත වේ.' },
 ];
 
@@ -187,14 +187,14 @@ export default function Founder48() {
             </p>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#FAF6EC]/70 sm:text-base">
               A 7-day meal plan engineered from your body, your city&rsquo;s food and your weather —
-              audited by <b className="text-[#FAF6EC]">27 automated checks</b> before it ever reaches your plate.
+              audited by <b className="text-[#FAF6EC]">29 automated checks</b> before it ever reaches your plate.
             </p>
             <div className="mt-7">
               <PrimaryCta href={ctaHref} onCta={cta} placement="hero" />
             </div>
             <div className="mt-3.5 text-xs text-[#FAF6EC]/50">මිනිත්තු 4ක් · කාඩ්පතක් අවශ්‍ය නැත · ඇගයීම නොමිලේ</div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#FAF6EC]/45">
-              <span>✓ පරීක්ෂණ 27ක්</span>
+              <span>✓ පරීක්ෂණ 29ක්</span>
               <span>✓ NASM ප්‍රමිතිය</span>
               <span>✓ සජීවී කාලගුණ සමමුහුර්තය</span>
               <span>✓ වට්ටෝරු 147</span>

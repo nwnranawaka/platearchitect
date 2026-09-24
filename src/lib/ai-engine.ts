@@ -241,6 +241,143 @@ export function buildDayUserPrompt(
   return lines.filter(Boolean).join('\n');
 }
 
+// ── 4b. SELECTION ENGINE (production AI path, ADR-0003) ─────────
+// The model NEVER invents a production dish. It chooses from
+// server-filtered candidate IDs; unknown IDs are rejected and the
+// audited DB baseline day is kept. AI text is limited to a one-line
+// explanation (safe prose, never meal data).
+export interface CandidateDish {
+  id: string;
+  name: string;
+  slot: MealType;
+  kcal: number;
+  p: number;
+  c: number;
+  f: number;
+  tags: string[];
+  country: string;
+  liked?: boolean;
+}
+
+export interface DayPick { slot: MealType; recipeId: string; why?: string }
+
+export const SELECTION_SYSTEM_PROMPT = `You are "Plate Architect" — a NASM Certified Nutrition Coach composing ONE day of a 7-day plan. You are a SELECTOR, not a chef: you choose exclusively from the CANDIDATE list provided by the server. Never invent or rename a dish.
+
+RULES:
+1. Pick ONLY recipeIds from the CANDIDATE list, for the slot they are offered in.
+2. Cover breakfast, lunch and dinner whenever candidates exist for them; take a snack only if candidates exist.
+3. Keep the DAY's totals within ±10% of the daily targets using the per-dish kcal shown (portions are rescaled server-side; pick for BALANCE: protein, carbs and fat across the day, and respect the weather strategy and any VITAL SIGNALS block).
+4. Keep variety in mind: prefer dishes the server marks as fresh for this week.
+5. Allergy and diet compliance are already enforced server-side — never argue with the candidate list.
+
+OUTPUT — ONLY minified JSON, exactly this shape:
+{"picks":[{"slot":"breakfast|lunch|dinner|snack","recipeId":"...","why":"≤8 words"}],"insight":"one short sentence tying the day to goal/weather"}
+No markdown, no code fences, JSON only.`;
+
+export function buildSelectionUserPrompt(
+  a: OnboardingAnswers,
+  t: MacroTargets,
+  weather: WeatherSnapshot | null,
+  dayNumber: number,
+  candidates: CandidateDish[],
+  corrections?: string[],
+): string {
+  const c = findCountry(a.country);
+  const bySlot: Record<string, CandidateDish[]> = {};
+  for (const d of candidates) (bySlot[d.slot] ??= []).push(d);
+  const lines: string[] = [
+    `Compose DAY ${dayNumber} of 7.`,
+    `Day ${dayNumber} theme: ${DAY_THEMES[(dayNumber - 1) % DAY_THEMES.length]}.`,
+    `Client: ${a.age}y ${a.gender}, ${a.weightKg}kg, goal=${GOAL_LABEL[a.goal] ?? a.goal}, diet=${DIET_LABEL[a.diet] ?? a.diet}, allergies=${a.allergies.join(',') || 'none'}, country=${a.country} (${a.city})${c ? `, cuisine=${c.cuisine}` : ''}.`,
+    weather ? `Weather: ${weather.temperature}°C ${weather.description} → ${weather.foodStrategy}.` : 'Weather: unavailable — balanced.',
+    `DAILY TARGETS: ${t.calories} kcal | P${t.protein} C${t.carbs} F${t.fat}.`,
+    a.likedRecipeNames?.length ? `Favorites (prefer if offered): ${a.likedRecipeNames.join(', ')}.` : '',
+    ...(corrections?.length ? ['CONSTRAINTS FROM THE QUALITY AUDIT (mandatory):', ...corrections.map((x, i) => `${i + 1}. ${x}`)] : []),
+    'CANDIDATES (id | slot | name | kcal | P/C/F):',
+    ...candidates.map((d) => `${d.id} | ${d.slot} | ${d.name} | ${d.kcal} | ${d.p}/${d.c}/${d.f}${d.liked ? ' | FAVORITE' : ''}`),
+    '',
+    'Return the JSON picks now. JSON only.',
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+/** Validate + normalize one day's model picks against the offered set. */
+export function validatePicks(
+  raw: string,
+  offered: CandidateDish[],
+): { picks: DayPick[]; insight?: string } | null {
+  const obj = extractJsonObject(raw);
+  if (!obj) return null;
+  const byId = new Map(offered.map((d) => [d.id, d]));
+  const rawPicks = Array.isArray(obj.picks) ? obj.picks as { slot?: unknown; recipeId?: unknown; why?: unknown }[] : [];
+  const picks: DayPick[] = [];
+  const seenSlots = new Set<string>();
+  for (const p of rawPicks) {
+    const slot = String(p.slot ?? '') as MealType;
+    const id = String(p.recipeId ?? '');
+    const dish = byId.get(id);
+    if (!dish || dish.slot !== slot || seenSlots.has(slot)) continue; // unknown/wrong-slot/duplicate → REJECT the pick
+    seenSlots.add(slot);
+    picks.push({ slot, recipeId: id, why: typeof p.why === 'string' && p.why.trim() ? p.why.trim().slice(0, 120) : undefined });
+  }
+  // required coverage: mains must be covered when candidates exist
+  for (const required of ['breakfast', 'lunch', 'dinner'] as const) {
+    const hasCandidates = offered.some((d) => d.slot === required);
+    if (hasCandidates && !seenSlots.has(required)) return null;
+  }
+  if (!picks.length) return null;
+  const insight = typeof obj.insight === 'string' ? obj.insight.slice(0, 240) : undefined;
+  return { picks, insight };
+}
+
+/**
+ * One bounded selection attempt loop (3 tries, like the legacy draft path).
+ * Resolves null on failure — caller keeps the audited DB baseline day.
+ */
+export async function selectDayWithAI(
+  answers: OnboardingAnswers,
+  targets: MacroTargets,
+  weather: WeatherSnapshot | null,
+  dayNumber: number,
+  candidates: CandidateDish[],
+  opts?: { attemptTimeoutMs?: number; deadline?: number; corrections?: string[] },
+): Promise<{ picks: DayPick[]; insight?: string } | null> {
+  const attemptTimeoutMs = opts?.attemptTimeoutMs ?? 30_000;
+  const deadline = opts?.deadline ?? Date.now() + 60_000;
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (Date.now() > deadline) break;
+    try {
+      const completionPromise = chatCompletion({
+        messages: [
+          { role: 'system', content: SELECTION_SYSTEM_PROMPT },
+          { role: 'user', content: buildSelectionUserPrompt(answers, targets, weather, dayNumber, candidates, opts?.corrections) },
+        ],
+        temperature: 0.4,
+        maxTokens: 1200,
+        timeoutMs: attemptTimeoutMs + 5_000,
+      });
+      const completion = await Promise.race([
+        completionPromise,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), attemptTimeoutMs)),
+      ]);
+      if (!completion) {
+        lastErr = new Error('timeout');
+      } else {
+        const parsed = validatePicks(completion?.content ?? '', candidates);
+        if (parsed) return parsed;
+        lastErr = new Error(`invalid picks (${(completion?.content ?? '').length} chars)`);
+      }
+    } catch (e) {
+      lastErr = e;
+      if (is429(e)) await sleep(5_000);
+    }
+    if (Date.now() < deadline) await sleep(1_500);
+  }
+  console.warn(`[ai-engine] day ${dayNumber} selection failed: ${String((lastErr as Error)?.message ?? lastErr).slice(0, 90)}`);
+  return null;
+}
+
 // ── 4. ENGINE CALLS ─────────────────────────────────────────────
 // Provider rate limit: max 2 concurrent requests (measured — pool-3+ → 429).
 // Strategy: pool of 2 workers, per-day retry with backoff on 429 / bad JSON,

@@ -192,6 +192,23 @@ CREATE TABLE "MealLog" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- CreateTable
+CREATE TABLE "Household" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "ownerProfileId" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CreateTable
+CREATE TABLE "HouseholdMember" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "householdId" TEXT NOT NULL,
+    "profileId" TEXT NOT NULL,
+    "role" TEXT NOT NULL DEFAULT 'adult',
+    "addedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "CheckIn_profileId_date_key" ON "CheckIn"("profileId", "date");
 
@@ -209,4 +226,7 @@ CREATE INDEX "PlateSave_profileId_createdAt_idx" ON "PlateSave"("profileId", "cr
 
 -- CreateIndex
 CREATE INDEX "MealLog_profileId_date_idx" ON "MealLog"("profileId", "date");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "HouseholdMember_householdId_profileId_key" ON "HouseholdMember"("householdId", "profileId");
 

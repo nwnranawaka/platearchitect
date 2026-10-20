@@ -15,7 +15,7 @@ import {
   ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
   BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck,
   Activity, AlertTriangle, ArrowUpRight, MinusCircle, Clock3, ShieldAlert,
-  RefreshCw, Heart, X, MessageCircle, Send, ChefHat,
+  RefreshCw, Heart, X, MessageCircle, Send, ChefHat, Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
@@ -25,6 +25,7 @@ import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
 import { COUNTRIES } from '@/lib/countries';
 import CoachTab from './CoachTab';
 import SmartPlate from './SmartPlate';
+import FamilyKitchen from './FamilyKitchen';
 import FounderBrand from './FounderBrand';
 
 interface Props {
@@ -66,9 +67,22 @@ const DASH_TABS = [
   ['recipes', 'Recipes', BookOpen],
 ] as const;
 
+// Family Kitchen (V3 Phase 4) — appended ONLY when the server flag is on;
+// a hidden feature never ships a dead button.
+const FAMILY_TAB: [string, string, typeof Activity] = ['family', 'Family', Users];
+type DashTab = (typeof DASH_TABS)[number] | typeof FAMILY_TAB;
+
 export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpdate }: Props) {
   const [emblaRef, embla] = useEmblaCarousel({ align: 'start', loop: false });
   const [selectedDay, setSelectedDay] = useState(0);
+  const [familyOn, setFamilyOn] = useState(false);
+  useEffect(() => {
+    fetch(`/api/family?profileId=${profile.id}`)
+      .then((r) => r.json())
+      .then((j) => setFamilyOn(!!j.enabled))
+      .catch(() => setFamilyOn(false));
+  }, [profile.id]);
+  const TABS: DashTab[] = familyOn ? [...DASH_TABS, FAMILY_TAB] : [...DASH_TABS];
   const firstName = profile.fullName?.split(' ')[0]?.trim() || 'there';
   const greeting = hourGreeting;
   const [recipeMeal, setRecipeMeal] = useState<Meal | null>(null);
@@ -258,7 +272,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
 
         <Tabs defaultValue="plan" className="w-full">
           <TabsList className="hidden sm:flex bg-white/5 border border-white/10 rounded-2xl p-1 h-auto w-full justify-start overflow-x-auto god-scrollbar">
-            {DASH_TABS.map(([v, label, Icon]) => (
+            {TABS.map(([v, label, Icon]) => (
               <TabsTrigger key={v} value={v}
                 className="text-white/55 hover:text-white data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#C8F169] data-[state=active]:to-[#A9D94A] data-[state=active]:text-black data-[state=active]:hover:text-black god-touch-min rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold gap-1.5 data-[state=active]:shadow-[0_0_20px_rgba(169,217,74,0.3)] whitespace-nowrap">
                 <Icon className="h-4 w-4" /> {label}
@@ -268,10 +282,10 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
 
           {/* ── mobile app-style bottom tab bar (meal plan first) ── */}
           <TabsList
-            className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 rounded-none border-t border-white/10 bg-[#07180F]/95 backdrop-blur-md sm:hidden"
-            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+            className="fixed inset-x-0 bottom-0 z-40 grid rounded-none border-t border-white/10 bg-[#07180F]/95 backdrop-blur-md sm:hidden"
+            style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))`, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
-            {DASH_TABS.map(([v, label, Icon]) => (
+            {TABS.map(([v, label, Icon]) => (
               <TabsTrigger key={v} value={v}
                 className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-none px-0.5 py-2 text-[9px] font-semibold leading-tight text-white/50 data-[state=active]:bg-transparent data-[state=active]:text-[#C8F169] data-[state=active]:shadow-none [&>svg]:h-5 [&>svg]:w-5">
                 <Icon className="h-5 w-5" /> {label}
@@ -589,6 +603,11 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
           {/* ═══ SMART PLATE TAB (V3 flagship) ═══ */}
           <TabsContent value="plate" className="mt-6">
             <SmartPlate profile={profile} plan={plan} onPlanUpdate={onPlanUpdate} />
+          </TabsContent>
+
+          {/* ═══ FAMILY KITCHEN TAB (flag-gated, Phase 4) ═══ */}
+          <TabsContent value="family" className="mt-6">
+            <FamilyKitchen profile={profile} />
           </TabsContent>
 
           {/* ═══ RECIPES TAB ═══ */}

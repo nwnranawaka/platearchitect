@@ -226,3 +226,20 @@ model MealLog {
   createdAt     DateTime @default(now())
 @@index([profileId, date])
 }
+
+// V3 Family Kitchen — shared meals, individual servings (adults-only V1).
+model Household {
+  id             String   @id @default(cuid())
+  name           String
+  ownerProfileId String
+  createdAt      DateTime @default(now())
+}
+
+model HouseholdMember {
+  id          String   @id @default(cuid())
+  householdId String
+  profileId   String
+  role        String   @default("adult")
+  addedAt     DateTime @default(now())
+  @@unique([householdId, profileId])
+}

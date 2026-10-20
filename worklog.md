@@ -1011,3 +1011,14 @@ Stage Summary:
   top issue codes + engine split via SUM CASE); no plan bodies leave D1.
   Verified: overview 200/770ms, KPIs identical (plans=1, avgAudit=84,
   FAT_BAND/CARB_BAND top codes), /admin 200. Scales linearly now.
+
+## 2026-10-21 — V3 PROGRAM (Smart Plate)
+- Audit: 15-suite baseline 14/15 green (launch-offer = stale expectation); P0 stale-view ghost paywall fixed (store merge filter + terminal reset).
+- Claims: gate count single-sourced (audit-meta.ts, 29 everywhere incl Sinhala + metadata); medical-flavored wording softened EN+SI; 24-signal label fixed.
+- Security: SESSION_SECRET (dual-verify transition) set as Workers secret; /api/profile enum guards (NaN-targets hole closed); junk files removed; K11 seitan tags fixed remote+local+seed.
+- SMART PLATE SHIPPED: 31 SL components (cooked-weight, provenance tiers, bilingual household measures, prep variants), deterministic density-weighted optimizer, bilingual NLU, 6 APIs incl /api/plan/replace (full-week fail-closed re-audit), dashboard Build Plate tab; PlateSave+MealLog additive migration (backup taken). 16 new tests (60/60).
+- FAMILY KITCHEN (dark): Household/HouseholdMember + /api/family (shared menu → per-adult plates + shopping rollup) behind FAMILY_KITCHEN_ENABLED (prod off; verified locally with differentiated plates 656 vs 727 kcal).
+- LANDING: How-It-Works real-recording video (1:23, 16:9+9:16, EN+SI captions) + visitor plate demo — wired EN + /lk; 10/10 regression vs production.
+- VIDEOS: onboarding_full_mobile_qa.mp4 (3:53) + 4 how-it-works MP4s + srt/vtt + poster — ffmpeg-verified codecs/durations.
+- DEPLOYED: version bbfaaa16-a05f-4221-a712-edc76f103a36; prod health ok; prod plate flow green (purged); full harness re-run post-deploy.
+- Branch v3/smart-plate; commits bd1fc71 → 55f8e5e → 9eefb38 → d1454ce.

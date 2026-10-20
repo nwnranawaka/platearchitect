@@ -15,7 +15,7 @@ import {
   ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
   BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck,
   Activity, AlertTriangle, ArrowUpRight, MinusCircle, Clock3, ShieldAlert,
-  RefreshCw, Heart, X, MessageCircle, Send,
+  RefreshCw, Heart, X, MessageCircle, Send, ChefHat,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
@@ -24,6 +24,7 @@ import { foodImage, HERO_IMAGE } from '@/lib/food-images';
 import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
 import { COUNTRIES } from '@/lib/countries';
 import CoachTab from './CoachTab';
+import SmartPlate from './SmartPlate';
 import FounderBrand from './FounderBrand';
 
 interface Props {
@@ -58,6 +59,7 @@ const hourGreeting = () => {
 const DASH_TABS = [
   ['coach', 'My Day', Activity],
   ['plan', 'My Meals', UtensilsCrossed],
+  ['plate', 'Build Plate', ChefHat],
   ['signals', 'My Body', Sparkles],
   ['macros', 'My Numbers', Gauge],
   ['weather', "Today's Weather", CloudSun],
@@ -266,7 +268,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
 
           {/* ── mobile app-style bottom tab bar (meal plan first) ── */}
           <TabsList
-            className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 rounded-none border-t border-white/10 bg-[#07180F]/95 backdrop-blur-md sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 rounded-none border-t border-white/10 bg-[#07180F]/95 backdrop-blur-md sm:hidden"
             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
             {DASH_TABS.map(([v, label, Icon]) => (
@@ -582,6 +584,11 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
             ) : (
               <div className="god-panel rounded-3xl p-10 text-center text-white/40">Weather data unavailable — your plan remains fully usable.</div>
             )}
+          </TabsContent>
+
+          {/* ═══ SMART PLATE TAB (V3 flagship) ═══ */}
+          <TabsContent value="plate" className="mt-6">
+            <SmartPlate profile={profile} plan={plan} onPlanUpdate={onPlanUpdate} />
           </TabsContent>
 
           {/* ═══ RECIPES TAB ═══ */}

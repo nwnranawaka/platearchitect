@@ -201,3 +201,28 @@ model SupportMessage {
   createdAt  DateTime @default(now())
 }
 
+
+// V3 Smart Plate: saved plates (favorites) and consumed-meal logs.
+model PlateSave {
+  id            String   @id @default(cuid())
+  profileId     String
+  name          String
+  slot          String
+  componentsJson String
+  totalsJson    String?
+  engineVersion String
+  createdAt     DateTime @default(now())
+@@index([profileId, createdAt])
+}
+
+model MealLog {
+  id            String   @id @default(cuid())
+  profileId     String
+  date          String
+  slot          String
+  source        String   @default("plate")
+  componentsJson String
+  totalsJson    String?
+  createdAt     DateTime @default(now())
+@@index([profileId, date])
+}

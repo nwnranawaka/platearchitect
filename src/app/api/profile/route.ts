@@ -71,6 +71,20 @@ export async function POST(req: NextRequest) {
     if (answers.weightKg < 30 || answers.weightKg > 300) return NextResponse.json({ error: 'Weight out of range' }, { status: 400 });
     if (answers.heightCm < 120 || answers.heightCm > 230) return NextResponse.json({ error: 'Height out of range' }, { status: 400 });
 
+    // enum guards — an unknown activity level / diet / goal previously fell
+    // through to ACTIVITY_FACTOR[undefined] and stored NaN targets (V3
+    // finding, live-repro'd locally). Fail closed with a 400 instead.
+    if (!Object.prototype.hasOwnProperty.call(ACTIVITY_FACTOR, answers.workoutFreq)) {
+      return NextResponse.json({ error: `Invalid activity level: ${answers.workoutFreq}` }, { status: 400 });
+    }
+    const VALID_DIETS = new Set(['omnivore', 'vegetarian', 'vegan', 'pescatarian', 'halal', 'keto']);
+    const VALID_GOALS = new Set(['fat_loss', 'muscle_gain', 'maintenance']);
+    if (!VALID_DIETS.has(answers.diet)) return NextResponse.json({ error: `Invalid diet: ${answers.diet}` }, { status: 400 });
+    if (!VALID_GOALS.has(answers.goal)) return NextResponse.json({ error: `Invalid goal: ${answers.goal}` }, { status: 400 });
+    if (!Number.isFinite(Number(body.sleepHours)) || Number(body.sleepHours) < 3 || Number(body.sleepHours) > 12) {
+      return NextResponse.json({ error: 'Sleep hours must be 3–12' }, { status: 400 });
+    }
+
     const targets = computeTargets(answers);
 
     // a pending social-login session adopts this new profile (email/name

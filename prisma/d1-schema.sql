@@ -168,6 +168,30 @@ CREATE TABLE "SupportMessage" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- CreateTable
+CREATE TABLE "PlateSave" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "profileId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "slot" TEXT NOT NULL,
+    "componentsJson" TEXT NOT NULL,
+    "totalsJson" TEXT,
+    "engineVersion" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CreateTable
+CREATE TABLE "MealLog" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "profileId" TEXT NOT NULL,
+    "date" TEXT NOT NULL,
+    "slot" TEXT NOT NULL,
+    "source" TEXT NOT NULL DEFAULT 'plate',
+    "componentsJson" TEXT NOT NULL,
+    "totalsJson" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "CheckIn_profileId_date_key" ON "CheckIn"("profileId", "date");
 
@@ -179,4 +203,10 @@ CREATE INDEX "CampaignEvent_name_createdAt_idx" ON "CampaignEvent"("name", "crea
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Payment_profileId_key" ON "Payment"("profileId");
+
+-- CreateIndex
+CREATE INDEX "PlateSave_profileId_createdAt_idx" ON "PlateSave"("profileId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "MealLog_profileId_date_idx" ON "MealLog"("profileId", "date");
 

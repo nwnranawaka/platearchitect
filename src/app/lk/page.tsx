@@ -1,3 +1,6 @@
+// V3: recorded product video (Sinhala) + visitor plate demo
+import HowItWorksVideo from '@/components/ai-diet/HowItWorksVideo';
+import LandingPlateDemo from '@/components/ai-diet/LandingPlateDemo';
 import type { Metadata } from 'next';
 import { LK_MONTHLY, LK_LIFETIME, formatLkr, LKR_PER_USD } from '@/lib/pricing';
 import { CINEMA, GALLERY } from '@/lib/cinema-images';
@@ -378,6 +381,10 @@ export default function LkLanding() {
         </div>
         <div>AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>
       </footer>
+      {/* V3: recorded product video + visitor demo */}
+      <HowItWorksVideo si />
+      <LandingPlateDemo si />
+
       <LaunchPopup region="lk" ctaHref="/?login=1&start=lk" />
     </div>
   );

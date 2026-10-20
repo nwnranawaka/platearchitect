@@ -24,6 +24,8 @@ import {
   Timer, TrendingUp, Zap, CalendarCheck2, Activity,
 } from 'lucide-react';
 import FounderBrand from './FounderBrand';
+import HowItWorksVideo from './HowItWorksVideo';
+import LandingPlateDemo from './LandingPlateDemo';
 
 interface Props {
   onStart: () => void;
@@ -416,6 +418,10 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
       </section>
 
       {/* ── PRICING (two-tier founder offer) ── */}
+      {/* ── V3: real recorded product video + visitor plate demo ── */}
+      <HowItWorksVideo />
+      <LandingPlateDemo />
+
       <LandingPricing scarcity={scarcity} onStart={onStart} />
 
       {/* ── FAQ ── */}

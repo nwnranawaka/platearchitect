@@ -17,6 +17,7 @@ import { SignalsShowcase, FoodGallery, CoachSection, FinalCta } from './cinema/C
 import { CINEMA } from '@/lib/cinema-images';
 import type { ScarcityInfo } from '@/lib/types';
 import { MONTHLY, formatUsd } from '@/lib/pricing';
+import { AUDIT_GATE_COUNT } from '@/lib/audit-meta';
 import {
   Brain, Check, ChevronRight, Dumbbell, FileCheck2,
   Globe2, LineChart, ScanSearch, ShieldCheck, X, RefreshCcw, HeartPulse,
@@ -38,21 +39,21 @@ const PAINS = [
 ];
 
 const PILLARS = [
-  { icon: Brain, t: 'The Architect', d: 'A NASM-certified AI nutrition coach that computes your BMR → TDEE → goal macros, then designs every day from foods actually sold in your city.' },
-  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial clinical dietitian — checks every day against 29 safety and accuracy gates before the plan is released.' },
+  { icon: Brain, t: 'The Architect', d: 'A NASM-standard AI nutrition coach that computes your BMR → TDEE → goal macros, then designs every day from foods actually sold in your city.' },
+  { icon: ScanSearch, t: 'The Auditor', d: 'A second, independent AI — an adversarial nutrition auditor — checks every day against the full safety and accuracy gate set before the plan is released.' },
   { icon: RefreshCcw, t: 'The Adapter', d: 'Live weather sync, sleep & stress awareness, cycle-phase nutrition, Deep-Scan signal fusion — and your plan is engineered to evolve as your body does.' },
 ];
 
 const STEPS = [
-  { n: '01', t: 'The 24-signal assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, toxin load, conditions, recovery & immunity, cravings. 4 minutes that replace a $200 consult.' },
+  { n: '01', t: 'The 24-question assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, exposure load, conditions, recovery & immunity, cravings. 4 minutes that inform a $200-grade consult.' },
   { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets, fuses your 8 signals with live weather into one nutrition strategy, and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
-  { n: '03', t: 'Independent audit — before you see it', d: 'The Auditor runs 29 automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an AI clinical review. Failures are corrected or rebuilt automatically.' },
+  { n: '03', t: 'Independent audit — before you see it', d: `The Auditor runs ${AUDIT_GATE_COUNT} automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an adversarial AI review. Failures are corrected or rebuilt automatically.` },
   { n: '04', t: 'Execute with your coach', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, photo log, streaks and a daily coach brief. Cook, eat, check in, progress — repeat.' },
 ];
 
 const FEATURES = [
   { icon: Globe2, title: 'Strictly local foods', desc: 'Dishes, produce and market staples actually available in your country. Japanese clients get donburi, Sri Lankan clients get kola kenda — not quinoa bowls.' },
-  { icon: Activity, title: 'Deep Health Scan', desc: 'Energy dips, mood, thermal constitution, digestion, toxin load, conditions, recovery windows, cravings — 8 signals most nutritionists never ask, fused into your plan.' },
+  { icon: Activity, title: 'Deep Health Scan', desc: 'Energy dips, mood, thermal constitution, digestion, exposure load, conditions, recovery windows, cravings — 8 signals most nutritionists never ask, fused into your plan.' },
   { icon: Dumbbell, title: 'NASM-grade math', desc: 'Mifflin-St Jeor BMR, evidence-based activity scaling, protein floors and safe-deficit ceilings — the standards personal trainers charge $80/hour for.' },
   { icon: HeartPulse, title: 'Condition-aware nutrition', desc: 'PCOS goes low-GI. Cholesterol goes soluble-fiber. Recovery weeks hold maintenance calories — a deficit is the last thing a healing body needs.' },
   { icon: FileCheck2, title: 'Verified, not vibed', desc: 'Every plan ships with its audit report: checks passed, score, and every correction applied. Radical transparency, on by default.' },
@@ -72,11 +73,11 @@ const COMPARISON: [string, string, string, string][] = [
 
 const FAQS: [string, string][] = [
   ['Why is it paid-only?', 'Free plans are generic because generic is free to make. Our engine runs live weather APIs, a global local-food database, NASM-standard math, a signal-fusion engine and a second AI auditor on every single plan. Charging for it keeps the product ad-free, private and laser-focused on your results — you are the client, not the inventory.'],
-  ['How is this different from asking ChatGPT for a diet plan?', 'A chatbot gives you plausible text with nobody checking it. We run a pipeline: exact NASM math, structured generation against your 24 answers, then 27 automated safety and accuracy gates plus an independent AI clinical review — and every failure is corrected before delivery. You get the audit report, not vibes.'],
+  ['How is this different from asking ChatGPT for a diet plan?', `A chatbot gives you plausible text with nobody checking it. We run a pipeline: exact NASM math, structured generation against your 24 answers, then ${AUDIT_GATE_COUNT} automated safety and accuracy gates plus an independent adversarial AI review — and every failure is corrected before delivery. You get the audit report, not vibes.`],
   ['Will it use foods I actually know and can buy?', 'Yes — that is the core promise. The engine is instructed to use dishes, produce and market staples from your country and city, with local names included. If it cannot be found in your market, it does not belong in your plan.'],
-  ['What is the Deep Health Scan?', 'Eight signals basic apps never collect: when your energy dips (blood-sugar kinetics), how you have been feeling (gut–brain axis), whether you run hot or cold (fused with live weather), digestion, toxin load (alcohol, smoking, late screens, pollution), diagnosed conditions, recovery & immunity status — including vaccination weeks — and cravings. Each one rewires nutrient priorities, meal timing and protocols in your plan. It is optional, private, and skip-anywhere.'],
+  ['What is the Deep Health Scan?', 'Eight signals basic apps never collect: when your energy dips (blood-sugar kinetics), how you have been feeling (gut–brain axis), whether you run hot or cold (fused with live weather), digestion, exposure load (alcohol, smoking, late screens, pollution), diagnosed conditions, recovery & immunity status — including vaccination weeks — and cravings. Each one rewires nutrient priorities, meal timing and protocols in your plan. It is optional, private, and skip-anywhere.'],
   ['What does the daily coach actually do?', 'Every day it gives you a three-line brief (streak, weather, signals), three concrete moves, a hydration tracker, and a 15-second check-in that keeps your streak alive. You can also snap your plate — the AI vision layer estimates the meal and the coach tells you how it fits your day. At your monthly review, your check-in history re-architects the plan.'],
-  ['What exactly does the audit check?', 'Energy bands (±8% of your target), safe calorie floors, protein safety windows, macro consistency, allergen scans with hidden-source synonyms, diet compliance (vegan, halal, keto...), cooking-time feasibility, variety, fiber and plant diversity — plus signal-aware gates (omega-3 for mood protocols, iron for fatigue, dinner load for reflux, maintenance-calorie guard for long-haul recovery) and an AI clinical review. Every plan ships with its report.'],
+  ['What exactly does the audit check?', `Energy bands (±8% of your target), safe calorie floors, protein safety windows, macro consistency, allergen scans with hidden-source synonyms, diet compliance (vegan, halal, keto...), cooking-time feasibility, variety, fiber and plant diversity — plus signal-aware gates (omega-3 for mood protocols, iron for fatigue, dinner load for reflux, maintenance-calorie guard for long-haul recovery) and an adversarial AI review. Every plan ships with its report.`],
   ['Is this medical advice?', 'No. Plate Architect provides general nutrition and wellness information generated by AI. It is not medical advice, diagnosis or treatment, and it does not replace your doctor or registered dietitian — especially if you are pregnant, managing a medical condition or taking medication. Always consult a qualified healthcare professional before changing your diet.'],
   ['Can I cancel anytime?', 'Absolutely — one tap, no retention flows. Monthly founders keep access until the end of the billing period, and both offers carry a 7-day money-back guarantee.'],
 ];
@@ -314,13 +315,13 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
                 Other apps <span className="text-white/40 italic">generate</span>.<br />Ours <span className="god-text-gold">testifies</span>.
               </h2>
               <p className="mt-5 text-white/50 text-sm leading-relaxed">
-                Every plan passes a 29-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
-                safety windows, allergen synonyms, diet compliance, macro math — then an independent AI clinical dietitian
-                reviews the week for medical logic and feasibility. Findings are corrected or the day is rebuilt from our
+                Every plan passes a {AUDIT_GATE_COUNT}-gate deterministic audit executed in code — energy bands, safe calorie floors, protein
+                safety windows, allergen synonyms, diet compliance, macro math — then an independent adversarial AI reviewer
+                checks the week for nutritional logic and feasibility. Findings are corrected or the day is rebuilt from our
                 verified recipe database. You receive the audit report with your plan.
               </p>
               <div className="mt-6 flex flex-wrap gap-2 text-[11px]">
-                {['Safe calorie floors', 'Allergen synonym scan', 'Macro math proof', 'Diet compliance', 'Keto carb cap', 'Protein safety window', 'Cooking-time fit', 'AI clinical review'].map((chip) => (
+                {['Safe calorie floors', 'Allergen synonym scan', 'Macro math proof', 'Diet compliance', 'Keto carb cap', 'Protein safety window', 'Cooking-time fit', 'Adversarial AI review'].map((chip) => (
                   <span key={chip} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/55">{chip}</span>
                 ))}
               </div>
@@ -336,8 +337,8 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
               </div>
               <div className="space-y-3">
                 {[
-                  { t: 'Deterministic audit', d: '29 checks in pure code — instant, unbiased, impossible to charm.', c: '#C8F169' },
-                  { t: 'Adversarial AI review', d: 'A second AI with a clinical checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#8FE8B0' },
+                  { t: 'Deterministic audit', d: `${AUDIT_GATE_COUNT} checks in pure code — instant, unbiased, impossible to charm.`, c: '#C8F169' },
+                  { t: 'Adversarial AI review', d: 'A second AI with a dietitian-style checklist tries to reject your plan. If it finds real issues, they get fixed — before delivery.', c: '#8FE8B0' },
                   { t: 'Auto-repair & rebuild', d: 'Off-target days are rescaled to your exact macros; violating days are regenerated or replaced from the verified recipe DB.', c: '#C8F169' },
                   { t: 'Transparent report', d: 'Checks passed, score, corrections applied — visible on your plan, not buried in fine print.', c: '#8FE8B0' },
                 ].map((row) => (
@@ -401,7 +402,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
           {[
             { icon: Zap, t: '3 pm, and you are still sharp', d: 'The afternoon wall was a blood-sugar artifact. Your protein-anchored breakfast and structured lunch flattened it — no willpower spent, no coffee IV required.' },
             { icon: TrendingUp, t: 'Your plan moved when you did', d: 'Your targets re-architect around your tracked progress — every change is computed, audited and explained. You are never stuck with a plan that stopped being yours.' },
-            { icon: CalendarCheck2, t: 'Proof in your hands', d: 'Every week ships with its audit report: 29 checks, the corrections that were made, the score. You can show your doctor exactly what you are eating and why.' },
+            { icon: CalendarCheck2, t: 'Proof in your hands', d: `Every week ships with its audit report: ${AUDIT_GATE_COUNT} checks, the corrections that were made, the score. You can show your doctor exactly what you are eating and why.` },
           ].map((f, i) => (
             <motion.div key={f.t} {...fadeUp(i * 0.08)} className="god-panel rounded-3xl p-6 sm:p-7 text-left">
               <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#C8F169]/20 to-transparent border border-[#C8F169]/25 flex items-center justify-center mb-4">

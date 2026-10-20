@@ -26,7 +26,7 @@ const SIGNALS = [
   { icon: HeartPulse, t: 'Mood & feelings', d: 'The gut–brain axis: what you eat is chemistry for how you feel.' },
   { icon: SunMoon, t: 'Body heat', d: 'Run hot or cold? Your meals get a thermal direction — fused with live weather.' },
   { icon: Wind, t: 'Digestion', d: 'Bloating, reflux, irregularity — the gut protocol quietly fixes the plan.' },
-  { icon: ShieldAlert, t: 'Toxin load', d: 'Alcohol, late screens, pollution, ultra-processed days — biotransformation support, food-first.' },
+  { icon: ShieldAlert, t: 'Exposure load', d: 'Alcohol, late screens, pollution, ultra-processed days — biotransformation support, food-first.' },
   { icon: ClipboardCheck, t: 'Conditions', d: 'PCOS, cholesterol, thyroid, anemia — the plan bends around your body.' },
   { icon: Activity, t: 'Recovery & immunity', d: 'Post-vaccine week? Long-haul fatigue? Deficits are blocked, repair is prioritized.' },
   { icon: Sparkles, t: 'Cravings', d: 'Sweet or salty patterns get pre-empted — not punished.' },
@@ -61,7 +61,7 @@ export function SignalsShowcase() {
         {/* signal grid */}
         <div>
           <motion.div {...fadeUp()}>
-            <div className="text-[11px] uppercase tracking-[0.25em] text-[#8FE8B0]/70 font-bold mb-3">Reads your body like a clinician</div>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#8FE8B0]/70 font-bold mb-3">Reads your body like a coach</div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
               8 signals the basic apps <span className="god-text-cyan">never ask</span>
             </h2>

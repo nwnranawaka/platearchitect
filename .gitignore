@@ -58,3 +58,10 @@ server.log
 # Workers build artifacts (rebuildable via npm run cf:build)
 .open-next/
 .wrangler/
+
+# V3 program artifacts and tooling
+artifacts/
+.tools/
+.zscripts/
+backups/
+*.webm

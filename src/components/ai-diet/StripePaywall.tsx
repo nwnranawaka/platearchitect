@@ -16,6 +16,7 @@ import {
   BadgeCheck, Check, Clock, CloudSun, Crown, Flame, Infinity as InfinityIcon, Loader2,
   Lock, ShieldCheck, Sparkles, Star, Zap, Landmark,
 } from 'lucide-react';
+import { AUDIT_GATE_COUNT } from '@/lib/audit-meta';
 import type { AuditReport, MealType, ScarcityInfo } from '@/lib/types';
 import { foodImage } from '@/lib/food-images';
 import { LIFETIME, MONTHLY, OFFERS, RUNNER, LAUNCH, formatUsd, monthlyCostOverYears, offersForCountry, type CheckoutPlan } from '@/lib/pricing';
@@ -467,7 +468,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
         {/* value stack */}
         <div className="grid sm:grid-cols-3 gap-3 mt-6">
           {[
-            { icon: BadgeCheck, t: 'Audited before delivery', d: '29 checks + AI clinical review' },
+            { icon: BadgeCheck, t: 'Audited before delivery', d: '${AUDIT_GATE_COUNT} checks + adversarial AI review' },
             { icon: CloudSun, t: 'Daily weather picks', d: 'Cooling vs warming, auto-updated' },
             { icon: Star, t: 'Full recipe unlock', d: 'Local dishes, ingredients in your units' },
           ].map((v) => (

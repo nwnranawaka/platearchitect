@@ -16,7 +16,7 @@ export type Provider = 'google' | 'facebook';
 export const OAUTH_COOKIE = 'pa_oauth';
 export const USER_COOKIE = 'pa_user';
 
-const SIGNING_KEY = () => process.env.ADMIN_TOKEN ?? 'dev-only';
+const SIGNING_KEY = () => process.env.SESSION_SECRET ?? process.env.ADMIN_TOKEN ?? 'dev-only';
 
 // ── HMAC helpers (Web Crypto — Workers-safe) ──
 async function hmac(msg: string): Promise<string> {
@@ -30,6 +30,25 @@ function safeEqual(a: string, b: string): boolean {
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
+}
+
+// Verification accepts BOTH the new SESSION_SECRET signature and legacy
+// ADMIN_TOKEN signatures, so rotating the secret never logs out existing
+// users mid-session (V3 P1-4: user sessions no longer share the admin
+// token as their only signing key).
+async function hmacWith(keyStr: string, msg: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(keyStr), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return Buffer.from(sig).toString('base64url');
+}
+
+async function verifyHmac(msg: string, sig: string): Promise<boolean> {
+  const candidates = [process.env.SESSION_SECRET, process.env.ADMIN_TOKEN ?? 'dev-only'];
+  for (const k of candidates) {
+    if (!k) continue;
+    if (safeEqual(await hmacWith(k, msg), sig)) return true;
+  }
+  return false;
 }
 
 // ── provider configuration (buttons appear when configured) ──
@@ -65,7 +84,7 @@ export async function readOAuthCookie(req: NextRequest, provider: Provider): Pro
   if (idx < 1) return null;
   const value = raw.slice(0, idx);
   const sig = raw.slice(idx + 1);
-  if (!safeEqual(await hmac('oauth:' + value), sig)) return null;
+  if (!(await verifyHmac('oauth:' + value, sig))) return null;
   const [p, state, verifier, expiry] = value.split('.');
   if (p !== provider || Number(expiry) < Date.now()) return null;
   return { state, verifier };
@@ -104,7 +123,7 @@ export async function readUserSession(req: NextRequest): Promise<UserSession> {
   const idx = raw.lastIndexOf('.');
   if (idx < 1) return null;
   const value = raw.slice(0, idx);
-  if (!safeEqual(await hmac('user:' + value), raw.slice(idx + 1))) return null;
+  if (!(await verifyHmac('user:' + value, raw.slice(idx + 1)))) return null;
   const parts = value.split('.');
   const expiry = Number(parts[parts.length - 1]);
   if (expiry < Date.now()) return null;

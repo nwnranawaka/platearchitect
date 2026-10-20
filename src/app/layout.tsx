@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import PwaRegister from "@/components/ai-diet/PwaRegister";
+import { AUDIT_GATE_COUNT } from "@/lib/audit-meta";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +25,7 @@ const SITE_URL = 'https://platearchitect.com';
 const SITE_NAME = 'Plate Architect';
 const TITLE = 'Plate Architect — AI-Audited 7-Day Meal Plans From Your Local Foods';
 const DESCRIPTION =
-  'Answer 24 questions and get a NASM-standard 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then verified by a 27-gate AI audit before you see it. Founder price $9.99/mo or $299 lifetime.';
+  'Answer 24 questions and get a NASM-standard 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then verified by a 29-gate AI audit before you see it. Founder price $9.99/mo or $299 lifetime.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "Plate Architect — the last diet plan you'll ever need",
     description:
-      "AI meal plans from foods actually sold in your country — weather-synced, NASM-standard, and audited by 27 gates before you see a single meal. Founder pricing locked for life.",
+      "AI meal plans from foods actually sold in your country — weather-synced, NASM-standard, and audited by 29 gates before you see a single meal. Founder pricing locked for life.",
     locale: 'en_US',
     images: [
       {
@@ -83,7 +84,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Plate Architect — AI-audited meal plans from your local foods',
     description:
-      "NASM-standard 7-day plans, weather-synced, built from your country's foods — verified by a 27-gate AI audit before delivery.",
+      "NASM-standard 7-day plans, weather-synced, built from your country's foods — verified by a 29-gate AI audit before delivery.",
     images: ['/og-banner.jpg'],
   },
   category: 'health',
@@ -120,7 +121,7 @@ const JSON_LD = JSON.stringify([
     ],
     featureList: [
       '7-day AI meal plans from local foods',
-      '27-gate deterministic audit + independent AI clinical review',
+      `${AUDIT_GATE_COUNT}-gate deterministic audit + adversarial AI review`,
       'Live weather-synced food picks',
       '8-signal Deep Health Scan',
       'Meal swap with automatic re-audit',

@@ -772,7 +772,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 </div>
                 <p className="text-white/55 text-sm leading-relaxed">
                   Basic apps stop at height and weight. We map <b className="text-white">8 living signals</b> — energy dips, mood,
-                  thermal constitution, digestion, toxin load, conditions, recovery &amp; immunity (including vaccination windows)
+                  thermal constitution, digestion, exposure load, conditions, recovery &amp; immunity (including vaccination windows)
                   and cravings — then fuse them with live weather into one nutrition strategy.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mt-5">

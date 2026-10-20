@@ -24,7 +24,7 @@ async function analyzePlate(dataUrl: string): Promise<VisionEstimate | null> {
   try {
     const completion = await visionCompletion({
       system:
-        'You are a clinical nutrition analyst. Estimate the nutrition of the meal in the photo. Respond with ONLY compact JSON: {"summary": "<what the meal is, one sentence>", "calories": <int kcal>, "protein": <grams>, "carbs": <grams>, "fat": <grams>}. Be realistic about portion sizes and cooking oils. No markdown, no extra text.',
+        'You are a nutrition analyst. Estimate the nutrition of the meal in the photo. Respond with ONLY compact JSON: {"summary": "<what the meal is, one sentence>", "calories": <int kcal>, "protein": <grams>, "carbs": <grams>, "fat": <grams>}. Be realistic about portion sizes and cooking oils. No markdown, no extra text.',
       text: "Estimate this meal's nutrition. JSON only.",
       imageDataUrl: dataUrl,
       timeoutMs: 45_000,

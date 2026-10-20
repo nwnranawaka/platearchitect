@@ -380,9 +380,19 @@ export default function Home() {
           if (r.weather) setWeather(r.weather);
           if (r.profile.isPaid && r.plan) { setPlan(r.plan); setView('dashboard'); }
           else if (r.blurredPreview || r.plan) { setPreview(r); setView('free'); }
+          else { setView('generating'); } // registered, plan not built yet → re-kick (idempotent)
         } else {
           window.localStorage.removeItem('ai-diet-architect-profile'); // dead pid
         }
+      }
+
+      // nothing restored and no cookie session: drop any persisted leftovers
+      // (a stale profile/engine from an old device state must never strand a
+      // visitor on a ghost paywall/dashboard — V3 P0-1) and land on the
+      // marketing page (or the login gate for ?login=1).
+      if (!routed) {
+        reset();
+        setView('landing');
       }
 
       // /?login=1 (e.g. the Sinhala landing's Log in button): a clean

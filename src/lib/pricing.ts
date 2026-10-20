@@ -134,7 +134,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
     subline: 'First 500 members — the price never rises on you',
     perks: [
       'Full 7-day AI-architected meal plan',
-      '27-point accuracy & signal audit on every plan',
+      '29-point accuracy & signal audit on every plan',
       'Live weather-synced daily food picks',
       'NASM/WHO-standard macro engine',
       'Cancel anytime · 7-day money-back',
@@ -171,7 +171,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
     subline: 'Jogging-track launch price — first 500 runners, locked for life',
     perks: [
       'Full 7-day AI-architected meal plan',
-      '27-point accuracy & signal audit on every plan',
+      '29-point accuracy & signal audit on every plan',
       'Live weather-synced daily food picks',
       'NASM/WHO-standard macro engine',
       'Cancel anytime · 7-day money-back',
@@ -212,7 +212,7 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
     subline: 'පළමු සාමාජිකයින් 500 — ඔබේ මිල කිසිදා වැඩි නොවේ',
     perks: [
       'දින 7ක සම්පූර්ණ AI ආහාර වැඩසටහන',
-      'සෑම වැඩසටහනකම පරීක්ෂණ 27ක විභාගය',
+      'සෑම වැඩසටහනකම පරීක්ෂණ 29ක විභාගය',
       'කොළඹ කාලගුණයට සමමුහුර්ත ආහාර',
       'NASM/WHO ප්‍රමිතියේ කැලරි ගණනය',
       'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 7ක මුදල් ආපසු',
@@ -249,7 +249,7 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
     subline: 'පළමු දිවිගෙන 500ට — මිල ජීවිත කාලයටම අගුළු කර ඇත',
     perks: [
       'දින 7ක සම්පූර්ණ AI ආහාර වැඩසටහන',
-      'සෑම වැඩසටහනකම පරීක්ෂණ 27ක විභාගය',
+      'සෑම වැඩසටහනකම පරීක්ෂණ 29ක විභාගය',
       'ඔබේ නගරයේ කාලගුණයට සමමුහුර්ත ආහාර',
       'දිවීමට ගැලපෙන NASM/WHO කැලරි ගණනය',
       'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 7ක මුදල් ආපසු',

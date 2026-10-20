@@ -32,7 +32,7 @@ const TRANSCRIPT_SI = [
   'ඔබේ ජීවිතයට ආහාර වැඩසටහන ගැලපේ — අනෙක් පැත්තට නොවේ.',
   'ඔබ ගැන ප්‍රශ්න 24ක් — සිංහලෙන් හෝ ඉංග්‍රීසියෙන්. ඔබේ රටේම ආහාරෙන්. මිනිත්තු 4ක්.',
   'බොහෝ යෙදුම් නොඅසන සෞඛ්‍ය සංඥා 8ක්.',
-  'වැඩසටහන සැකසෙනවා — ඔබට ලැබෙන්න කලින් පරීක්ෂණ 29කින් සත්‍යාපිතයි.',
+  'වැඩසටහන සැකසෙනවා — ඔබට ලැබෙන්න කලින් පරීක්ෂණ 29කින් තහවුරු කර තිබෙනවා.',
   'දේශීය කෑමෙන් දින 7ක වැඩසටහන — සජීවී කාලගුණයට අනුව.',
   'ඔබේ පිඟම හදන්න: බත්, මාළු කරි, පරිප්පු, බෝංචි, පොල් සම්බෝල — නිවැරදි ප්‍රමාණ ගෘහ මිනුම්වලින්.',
   'සුරකින්න, සැලසුමට මාරු කරන්න. සැලසුම සහ කෑ දේ වෙන් වෙන්ව — සැමවිටම අවංකව.',
@@ -71,7 +71,7 @@ export default function HowItWorksVideo({ si = false }: Props) {
               key={l}
               onClick={() => { setLang(l); setStarted(false); }}
               aria-pressed={lang === l}
-              className={`god-touch rounded-full border px-4 py-2 text-xs font-bold transition ${
+              className={`god-touch min-h-[44px] rounded-full border px-5 py-2.5 text-xs font-bold transition ${
                 lang === l ? 'border-[#C8F169]/60 bg-[#C8F169]/15 text-[#C8F169]' : 'border-white/10 bg-white/5 text-white/50'
               }`}
             >
@@ -116,7 +116,7 @@ export default function HowItWorksVideo({ si = false }: Props) {
 
         {/* low-bandwidth transcript */}
         <details className="mx-auto mt-4 max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-          <summary className="cursor-pointer text-xs font-bold text-white/60">
+          <summary className="god-touch flex min-h-[44px] cursor-pointer list-none items-center text-xs font-bold text-white/60">
             {si ? 'අඩු වේගය සඳහා පිටපත (උපසිරැසි)' : 'Low bandwidth? Read the transcript instead'}
           </summary>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-white/50">

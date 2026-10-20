@@ -61,7 +61,7 @@ const windows = [
   { from: 4.5, to: 14.5, en: 'Answer 24 questions about YOU —', en2: 'foods sold in your country.', si: 'ඔබ ගැන ප්‍රශ්න 24ක් —', si2: 'ඔබේ රටේම ආහාරෙන්.' },
   { from: 15.0, to: 22.0, en: 'Sinhala or English.', en2: 'Takes about 4 minutes.', si: 'සිංහලෙන් හෝ ඉංග්‍රීසියෙන්.', si2: 'මිනිත්තු 4ක් පමණයි.' },
   { from: 22.5, to: 28.5, en: '8 health signals most apps never ask.', en2: '', si: 'බොහෝ යෙදුම් නොඅසන සෞඛ්‍ය සංඥා 8ක්.', si2: '' },
-  { from: 29.0, to: 40.0, en: 'Your plan is generated —', en2: 'and audited by 29 checks before you see it.', si: 'වැඩසටහන සැකසෙනවා —', si2: 'ඔබට ලැබෙන්න කලින් පරීක්ෂණ 29කින් සත්‍යාපිතයි.' },
+  { from: 29.0, to: 40.0, en: 'Your plan is generated —', en2: 'and audited by 29 checks before you see it.', si: 'වැඩසටහන සැකසෙනවා —', si2: 'ඔබට ලැබෙන්න කලින් පරීක්ෂණ 29කින් තහවුරු කර තිබෙනවා.' },
   { from: 47.5, to: 55.5, en: 'A 7-day plan from local dishes,', en2: 'synced to live weather.', si: 'දේශීය කෑමෙන් දින 7ක වැඩසටහන —', si2: 'සජීවී කාලගුණයට අනුව.' },
   { from: 56.5, to: 70.0, en: 'Build YOUR plate: rice, fish curry, dhal,', en2: 'beans, pol sambol — honest portions.', si: 'ඔබේ පිඟම හදන්න: බත්, මාළු කරි, පරිප්පු,', si2: 'බෝංචි, පොල් සම්බෝල — නිවැරදි ප්‍රමාණ.' },
   { from: 70.5, to: 76.5, en: 'Household measures you know —', en2: 'save it, swap it into your plan.', si: 'හැඳියක්, කෝප්පයක් — ඔබේ මිනුම්වලින්.', si2: 'සුරකින්න, සැලසුමට මාරු කරන්න.' },

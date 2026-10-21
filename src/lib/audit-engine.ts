@@ -69,7 +69,7 @@ function allergenHit(al: string, text: string): boolean {
   return al.length > 2 && text.toLowerCase().includes(al.toLowerCase());
 }
 
-const DIET_VIOLATIONS: Record<string, RegExp> = {  vegan: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|goat\b|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|\bmilk\b|cheese|yog?urt|ghee|(?<!peanut |cocoa |shea )\bbutter\b|whey|casein|\begg(s)?\b(?!plant)|honey|lard|tallow/i,
+const DIET_VIOLATIONS: Record<string, RegExp> = {  vegan: /(?<!soya )\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|goat\b|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|\bmilk\b|cheese|yog?urt|ghee|(?<!peanut |cocoa |shea )\bbutter\b|whey|casein|\begg(s)?\b(?!plant)|honey|lard|tallow/i,
   vegetarian: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|bacon|\bham\b|sausage|salami|pepperoni|chorizo|prosciutto|steak|liver|gelatin|\bfish\b|salmon|tuna|shrimp|anchov|sardine|mackerel|lard/i,
   pescatarian: /\bmeat\b|beef|pork|chicken|turkey|duck|veal|lamb|mutton|bacon|\bham\b|sausage|steak|liver|gelatin|lard/i,
   halal: /pork|bacon|\bham\b|gelatin|lard|prosciutto|salami|pepperoni|chorizo|alcohol|\bwine\b|\bbeer\b|\brum\b|brandy|whisk(e)?y|vodka|\bgin\b|liqueur|mirin|\bsake\b|tequila|kirsch/i,
@@ -399,8 +399,53 @@ export function autoRepairDays(days: DayPlan[], a: OnboardingAnswers, t: MacroTa
         repairs.push(`Day ${d.day}: portions rescaled ${belowFloor ? 'to meet the safe calorie floor' : 'to the daily target'} (${d.totals.calories} kcal).`);
       }
     }
+    // V3.1 protein-aware repair: calories IN BAND but protein under the
+    // delivery band → transfer energy WITHIN the day: shrink the most
+    // carb-dense meal (≤15%) and grow the most protein-dense meal by the
+    // freed kcal (anchor k ≤ 1.35, same realism bound as rescaleDay).
+    // Deterministic, bounded, logged in the repair trail; never inflates
+    // total energy, never touches days already inside the band. Two passes
+    // max — enough to close moderate deficits without portion distortion.
+    for (let pass = 0; pass < 2; pass++) {
+      const pDev = d.totals.calories > 0 ? d.totals.protein / Math.max(1, t.protein) : 1;
+      const inBand = Math.abs(d.totals.calories - t.calories) / Math.max(1, t.calories) <= CAL_BAND;
+      if (!(pDev < 0.9 && inBand && d.meals.length >= 2)) break;
+      const dens = (m: Meal) => m.protein / Math.max(1, m.calories);
+      const anchor = [...d.meals].sort((x, y) => dens(y) - dens(x))[0];
+      const carbHeavy = [...d.meals].sort((x, y) => (y.carbs / Math.max(1, y.calories)) - (x.carbs / Math.max(1, x.calories)))[0];
+      if (anchor === carbHeavy || anchor.calories <= 0 || carbHeavy.calories <= 120) break;
+      const shiftKcal = Math.min(carbHeavy.calories * 0.15, 110);
+      const anchorK = Math.min(1.35, (anchor.calories + shiftKcal) / anchor.calories);
+      const carbK = Math.max(0.75, (carbHeavy.calories - shiftKcal) / carbHeavy.calories);
+      if (Math.abs(1 - anchorK) < 0.02 && Math.abs(1 - carbK) < 0.02) break;
+      scaleMealMacros(anchor, anchorK);
+      scaleMealMacros(carbHeavy, carbK);
+      d.totals = d.meals.reduce(
+        (acc, m) => ({
+          calories: acc.calories + m.calories, protein: acc.protein + m.protein,
+          carbs: acc.carbs + m.carbs, fat: acc.fat + m.fat, fiber: acc.fiber + m.fiber,
+        }),
+        { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
+      );
+      repairs.push(`Day ${d.day}: protein repair (pass ${pass + 1}) — portion shifted from the carb-heaviest meal to the protein anchor (${d.totals.protein} g protein at ${d.totals.calories} kcal).`);
+    }
   }
   return repairs;
+}
+
+/** In-place macro+ingredient scaling shared by rescaleDay and the V3.1
+ *  protein-aware repair (identical rounding + gram-rewrite semantics). */
+function scaleMealMacros(m: Meal, k: number): void {
+  m.calories = Math.round(m.calories * k);
+  m.protein = Math.round(m.protein * k);
+  m.carbs = Math.round(m.carbs * k);
+  m.fat = Math.round(m.fat * k);
+  m.fiber = Math.round(m.fiber * k);
+  m.ingredients = (m.ingredients ?? []).map((i) => {
+    const g = i.amount.match(/^(\d+(?:\.\d+)?)\s?(g|ml|grams?|millilitre?s?)$/i);
+    if (g) return { ...i, amount: `${Math.max(5, Math.round(Number(g[1]) * k))}${g[2].toLowerCase().startsWith('m') ? 'ml' : 'g'}` };
+    return i;
+  });
 }
 
 // ── 4. AI AUDITOR — independent adversarial review ──────────────

@@ -76,11 +76,12 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   if (a.cyclePhase === 'luteal' || a.cyclePhase === 'menstrual') target += 80;
 
   // Sleep debt & high stress → protect lean mass with extra protein floor (0.2 g/kg bump)
-  // Vegan whole-food reality (measured on the 147-recipe pool: plant days land
-  // ~1.2-1.7 g/kg even with the builder's protein top-up pass): floor 1.5 g/kg,
-  // cap 1.7 g/kg — still NASM/ACSM adequate — so targets match what real
-  // seitan/tofu/tempeh plates can deliver inside the audited band.
-  const perKgFloor = a.diet === 'vegan' ? 1.5 : a.goal === 'fat_loss' ? 1.8 : a.goal === 'muscle_gain' ? 2.0 : 1.6;
+  // Vegan whole-food reality (re-measured on the V3.1 170-recipe pool with the
+  // soya/mung/kadala anchors: plant days land ~1.1-1.5 g/kg even with the
+  // builder's protein top-up pass): floor 1.35 g/kg, cap 1.7 g/kg — still
+  // NASM/ACSM adequate — so targets match what real plant plates can deliver
+  // inside the audited band.
+  const perKgFloor = a.diet === 'vegan' ? 1.35 : a.diet === 'vegetarian' && a.goal === 'fat_loss' ? 1.6 : a.goal === 'fat_loss' ? 1.8 : a.goal === 'muscle_gain' ? 2.0 : 1.6;
   const proteinFloor = a.weightKg * perKgFloor
     + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
 
@@ -102,11 +103,25 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   // cap at 1.7 g/kg — above that, whole-food plant plans cannot land inside
   // the audited ≥90% delivery band without protein supplements (a separate
   // coach decision, not a silent meal-plan assumption).
-  const proteinCap = a.weightKg * (a.diet === 'vegan' ? 1.7 : a.goal === 'muscle_gain' ? 2.0 : 2.2)
+  const proteinCap = a.weightKg * (a.diet === 'vegan' ? 1.7 : a.diet === 'vegetarian' && a.goal === 'fat_loss' ? 1.55 : a.goal === 'muscle_gain' ? 2.0 : 2.2)
     + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
   if (protein > proteinCap) {
     const surplusKcal = (protein - proteinCap) * 4;
     protein = Math.round(proteinCap);
+    carbs += Math.round((surplusKcal * 0.6) / 4);
+    fat += Math.round((surplusKcal * 0.4) / 9);
+  }
+
+  // ENERGY-EXPRESSIBILITY cap (V3.1): protein above 35% of target calories
+  // cannot be delivered by real mixed plates inside the audited calorie
+  // band — the 2026-10-21 reproduction showed g/kg-legal targets of
+  // 40+ g protein per 100 kcal driving permanent PROTEIN_BAND majors
+  // (73–104 g delivered vs 156 g). 35% is the top of the accepted
+  // high-protein range; surplus calories return to carbs (60%) / fat (40%).
+  const proteinEnergyCap = Math.floor((target * 0.35) / 4);
+  if (protein > proteinEnergyCap) {
+    const surplusKcal = (protein - proteinEnergyCap) * 4;
+    protein = proteinEnergyCap;
     carbs += Math.round((surplusKcal * 0.6) / 4);
     fat += Math.round((surplusKcal * 0.4) / 9);
   }

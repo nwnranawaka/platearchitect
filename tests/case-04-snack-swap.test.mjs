@@ -20,12 +20,13 @@ test('CASE 4: snack-slot candidate filter (as used by /api/plan/swap-options) ne
 });
 
 test('CASE 4: small keto snack pool stays exact-slot — candidates only from valid snack rows', async () => {
-  // keto SL: only 2 low-carb snack rows pass diet+carb filters. The route
-  // must offer ONLY those (exhausted state beyond), never borrow a main.
+  // keto SL: 3 low-carb snack rows pass diet+carb filters (V3.1 pool
+  // expansion added Boiled Eggs & Thambili, 8 g carbs). The route must offer
+  // ONLY those (exhausted state beyond), never borrow a main.
   const ketoAnswers = { ...PERSONAS.slFatLossOmnivore, diet: 'keto', macroPref: 'keto' };
   const filtered = await lib.planBuilder.loadFilteredRecipes(ketoAnswers);
   const snackPool = filtered.filter((r) => r.mealType === 'snack' && lib.planBuilder.roleValidForSlot(r, 'snack'));
-  assert.equal(snackPool.length, 2, `keto SL snack pool (found: ${snackPool.map((r) => r.name).join(', ')})`);
+  assert.equal(snackPool.length, 3, `keto SL snack pool (found: ${snackPool.map((r) => r.name).join(', ')})`);
   for (const r of snackPool) {
     assert.ok(r.carbs <= 30, `keto snack ${r.name} has ${r.carbs}g carbs`);
     assert.equal(r.mealType, 'snack');

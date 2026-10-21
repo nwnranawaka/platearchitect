@@ -70,7 +70,7 @@ export async function buildLib() {
  *  Prisma shape (JSON strings). */
 export function loadRecipeSnapshot() {
   const j = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
-  if (j.recipeCount !== 153) throw new Error(`snapshot drift: expected 153 recipes, got ${j.recipeCount}`);
+  if (j.recipeCount !== 171) throw new Error(`snapshot drift: expected 171 recipes, got ${j.recipeCount}`);
   const decode = (v) => {
     if (typeof v !== 'string') return JSON.stringify(v ?? []);
     let s = v;

@@ -12,9 +12,13 @@ import { Captions, Play, Volume2 } from 'lucide-react';
 
 interface Props { si?: boolean }
 
+// V3.1: versioned media path — the site embeds the CLEAN web cut with
+// selectable WebVTT captions (burned social cuts live in the same folder
+// but are never embedded, so captions cannot double-render). Rollback =
+// point these back at /media/ (v3 files remain in place).
 const SOURCES = {
-  en: { wide: '/media/how-it-works_16x9_en.mp4', tall: '/media/how-it-works_9x16_en.mp4', vtt: '/media/captions_en.vtt' },
-  si: { wide: '/media/how-it-works_16x9_si.mp4', tall: '/media/how-it-works_9x16_si.mp4', vtt: '/media/captions_si.vtt' },
+  en: { wide: '/media/v31/how-it-works_16x9_en_v31_web.mp4', vtt: '/media/v31/captions_en_v31.vtt' },
+  si: { wide: '/media/v31/how-it-works_16x9_si_v31_web.mp4', vtt: '/media/v31/captions_si_v31.vtt' },
 };
 
 const TRANSCRIPT_EN = [
@@ -88,7 +92,7 @@ export default function HowItWorksVideo({ si = false }: Props) {
             controls
             playsInline
             preload="none"
-            poster="/media/how-it-works_poster.webp"
+            poster="/media/v31/how-it-works_poster_v31.webp"
             aria-label={si ? 'Plate Architect ක්‍රියා කරන ආකාරය' : 'How Plate Architect works'}
             crossOrigin="anonymous"
           >
@@ -110,8 +114,8 @@ export default function HowItWorksVideo({ si = false }: Props) {
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] text-white/35">
           <span className="inline-flex items-center gap-1"><Volume2 className="h-3 w-3" />{si ? 'හඬක් නැත — උපසිරැසි ඇත' : 'No audio track — captioned'}</span>
-          <span className="inline-flex items-center gap-1"><Captions className="h-3 w-3" />{si ? 'උපසිරැසි දෙබසෙන්' : 'Burned-in + selectable captions'}</span>
-          <span>1:23 · H.264 · {si ? 'සත්‍ය යෙදුම් පටිගත කිරීම්' : 'real app recordings'}</span>
+          <span className="inline-flex items-center gap-1"><Captions className="h-3 w-3" />{si ? 'තෝරාගත හැකි උපසිරැසි' : 'Selectable captions'}</span>
+          <span>1:02 · H.264 · {si ? 'සත්‍ය යෙදුම් පටිගත කිරීම්' : 'real app recordings'}</span>
         </div>
 
         {/* low-bandwidth transcript */}

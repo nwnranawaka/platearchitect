@@ -14,12 +14,12 @@ await wait(4500);
 // video section
 ok('how-it-works section renders', await page.locator('#how-it-works').count() === 1);
 const video = page.locator('#how-it-works video');
-ok('video element with poster', (await video.count()) === 1 && (await video.getAttribute('poster')).includes('poster.webp'));
+ok('video element with poster', (await video.count()) === 1 && (await video.getAttribute('poster')).includes('poster'));
 ok('caption track present', await page.locator('#how-it-works track').count() >= 1);
 ok('preload none (lazy)', (await video.getAttribute('preload')) === 'none');
-const posterR = await page.request.get(`${BASE}/media/how-it-works_poster.webp`);
+const posterR = await page.request.get(`${BASE}/media/v31/how-it-works_poster_v31.webp`);
 ok('poster fetches 200', posterR.status() === 200);
-const vidHead = await page.request.fetch(`${BASE}/media/how-it-works_16x9_en.mp4`, { method: 'HEAD' });
+const vidHead = await page.request.fetch(`${BASE}/media/v31/how-it-works_16x9_en_v31_web.mp4`, { method: 'HEAD' });
 ok('video file fetches 200', vidHead.status() === 200);
 
 // visitor demo

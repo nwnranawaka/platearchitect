@@ -1022,3 +1022,11 @@ Stage Summary:
 - VIDEOS: onboarding_full_mobile_qa.mp4 (3:53) + 4 how-it-works MP4s + srt/vtt + poster — ffmpeg-verified codecs/durations.
 - DEPLOYED: version bbfaaa16-a05f-4221-a712-edc76f103a36; prod health ok; prod plate flow green (purged); full harness re-run post-deploy.
 - Branch v3/smart-plate; commits bd1fc71 → 55f8e5e → 9eefb38 → d1454ce.
+
+## 2026-10-27 — V3.1 INDEPENDENT AUDIT & REMEDIATION (deploy d324c81b)
+- P0-1 reconciled: 24/29 (video) / 26/29 (report) = named-check rollup of protein-band+carb/fat majors on a 40g-protein/100kcal-inexpressible target; fixed via 18 provenance-documented SL protein rows (remote 171 recipes), 35% energy cap, measured floors, protein-dynamic shares, 2-pass protein-aware repair, PROTEIN_SAFETY builder guarantee; soya-meat vegan regex false-positive fixed; 0 blocking findings all personas; maintenance+mixed personas pass clean.
+- P0-1b AuditStatusBanner: 3 honest states, never passed-with-failures, plain-language actions.
+- P0-2: SESSION_SECRET sole signer (fallback removed); ownership guards on plate/log/replace/undo/family; ADMIN_TOKEN rotation + git remote documented as owner-gated.
+- P1: PlanRevision history + /api/plan/undo + SmartPlate undo; EN/SI language toggle; quick-intake Deep-Scan skip; launch-offer suite mode-aware 8/8; responsive 320-1920 EN/SI 36/36 (320px overflow fixed).
+- Videos V3.1: tablet EN/SI 16:9 61.5s web(clean+VTT)+social(burned), mobile EN/SI 9:16 30.9s proof-first, poster, SRT/VTT, MANIFEST_v31.json SHA-256; served /media/v31/ with v3 rollback intact.
+- Production: harness 15/15 GREEN (first full green), health recipes:171, replace+undo verified live, test data purged (2 real customers intact). docs/v3.1/ complete 10-file set.

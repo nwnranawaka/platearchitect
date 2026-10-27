@@ -14,10 +14,20 @@ export const JOG_COOKIE = 'pa_jog';
 /** 24 hours — the price window promised on the banners. */
 export const JOG_WINDOW_MS = 24 * 3_600_000;
 
-const SIGNING_KEY = () => process.env.ADMIN_TOKEN ?? 'dev-only';
+// V3.1 rotation-safety: NEW cookies sign with SESSION_SECRET (stable across
+// ADMIN_TOKEN rotations); verification accepts BOTH keys so runner price-lock
+// cookies minted before a rotation stay valid for their full 24h window.
+const SIGNING_KEY = () => process.env.SESSION_SECRET ?? process.env.ADMIN_TOKEN ?? 'dev-only';
+const VERIFY_KEYS = () => [process.env.SESSION_SECRET, process.env.ADMIN_TOKEN ?? 'dev-only'].filter(Boolean) as string[];
 
 async function hmac(msg: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(SIGNING_KEY()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return Buffer.from(sig).toString('base64url');
+}
+
+async function hmacWith(keyStr: string, msg: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(keyStr), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
   return Buffer.from(sig).toString('base64url');
 }
@@ -54,13 +64,16 @@ export function parseJogValue(raw: string | undefined | null): JogOffer | null {
   return { exp, track };
 }
 
-/** Full verification — required before minting a runner checkout. */
+/** Full verification — required before minting a runner checkout.
+ *  Accepts signatures from either key so pre-rotation cookies survive. */
 export async function verifyJogValue(raw: string | undefined | null): Promise<JogOffer | null> {
   const parsed = parseJogValue(raw);
   if (!parsed) return null;
   const idx = raw!.lastIndexOf('.');
   const value = raw!.slice(0, idx);
   const sig = raw!.slice(idx + 1);
-  if (!safeEqual(await hmac('jog:' + value), sig)) return null;
-  return parsed;
+  for (const k of VERIFY_KEYS()) {
+    if (safeEqual(await hmacWith(k, 'jog:' + value), sig)) return parsed;
+  }
+  return null;
 }

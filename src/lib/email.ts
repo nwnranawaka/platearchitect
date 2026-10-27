@@ -53,18 +53,30 @@ export async function alreadySent(profileId: string, type: string): Promise<bool
   return !!hit;
 }
 
-/** HMAC unsubscribe token for an email (signed with ADMIN_TOKEN — server-only secret). */
-export async function unsubToken(email: string): Promise<string> {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(process.env.ADMIN_TOKEN ?? 'dev'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+/** HMAC unsubscribe token for an email.
+ *  V3.1 rotation-safety: NEW tokens sign with SESSION_SECRET (stable across
+ *  ADMIN_TOKEN rotations); verification accepts BOTH keys so links in emails
+ *  already delivered keep working forever. */
+const unsubKeys = () => [process.env.SESSION_SECRET, process.env.ADMIN_TOKEN ?? 'dev'].filter(Boolean) as string[];
+
+async function unsubHmac(keyStr: string, email: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(keyStr), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('unsub:' + email));
   return email + '.' + Buffer.from(sig).toString('base64url');
+}
+
+export async function unsubToken(email: string): Promise<string> {
+  return unsubHmac(unsubKeys()[0]!, email);
 }
 
 export async function verifyUnsubToken(token: string): Promise<string | null> {
   const idx = token.lastIndexOf('.');
   if (idx < 1) return null;
   const email = token.slice(0, idx);
-  return (await unsubToken(email)) === token ? email : null;
+  for (const k of unsubKeys()) {
+    if ((await unsubHmac(k, email)) === token) return email;
+  }
+  return null;
 }
 
 // ── BRANDED LAYOUT ──────────────────────────────────────────────

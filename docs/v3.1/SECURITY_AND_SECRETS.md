@@ -15,7 +15,7 @@
 ## Owner decisions required (NOT executed autonomously)
 | # | Item | Required owner action | Risk if deferred |
 |---|---|---|---|
-| 1 | **ADMIN_TOKEN rotation** (value previously transited chat) | run `wrangler secret put ADMIN_TOKEN` with a value supplied via a secure channel (NOT chat) | cockpit auth relies on a possibly-known value |
+| 1 | ~~ADMIN_TOKEN rotation~~ **DONE 2026-10-27**: new 256-bit value generated server-side, piped to wrangler (never in chat/repo), owner copy in `.secrets/admin-token.txt` (gitignored, mode 600); pre-rotation the email-unsub + jog HMACs were migrated to SESSION_SECRET signing with dual-key verify (deploy df794213) so old links/cookies survive. Verified 7/7 (`.zscripts/verify-token-rotation.mjs`). | none |
 | 2 | **Private git remote** (no remote configured; history local) | create owner-approved private repo; we then push verified history after a final secret scan | single-machine history loss risk |
 | 3 | **Family Kitchen go-live** | set `FAMILY_KITCHEN_ENABLED=1` + approve family pricing | none (dark by design) |
 | 4 | **Narrated video VO** | commission licensed EN/SI narration | none (captioned by design) |

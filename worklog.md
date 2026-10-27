@@ -1030,3 +1030,8 @@ Stage Summary:
 - P1: PlanRevision history + /api/plan/undo + SmartPlate undo; EN/SI language toggle; quick-intake Deep-Scan skip; launch-offer suite mode-aware 8/8; responsive 320-1920 EN/SI 36/36 (320px overflow fixed).
 - Videos V3.1: tablet EN/SI 16:9 61.5s web(clean+VTT)+social(burned), mobile EN/SI 9:16 30.9s proof-first, poster, SRT/VTT, MANIFEST_v31.json SHA-256; served /media/v31/ with v3 rollback intact.
 - Production: harness 15/15 GREEN (first full green), health recipes:171, replace+undo verified live, test data purged (2 real customers intact). docs/v3.1/ complete 10-file set.
+## 2026-10-27 — ADMIN_TOKEN ROTATED (owner-authorized)
+- Pre-rotation hardening (deploy df794213): email-unsubscribe + jog-offer HMACs migrated to SESSION_SECRET signing with dual-key verification — old links/cookies keep working; ADMIN_TOKEN is now a PURE cockpit credential.
+- Rotation: fresh 256-bit value generated locally, piped directly to wrangler secret put (never transited chat or repo); owner copy at .secrets/admin-token.txt (gitignored, mode 600); .dev.vars synced for local dev.
+- Effect: old cockpit sessions + any knowledge of the old value are dead; user sessions untouched (SESSION_SECRET sole signer since V3.1).
+- Verified 7/7 on production: new-token login 200 + session cookie + overview 200, wrong-token 401, /api/auth/me + health(171) + /jog all fine. Remaining owner items: git remote, Family Kitchen, optional VO.

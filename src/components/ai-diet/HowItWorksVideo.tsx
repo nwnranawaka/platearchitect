@@ -126,7 +126,7 @@ export default function HowItWorksVideo({ si = false }: Props) {
 
         <div className="mt-6 text-center">
           <a href="/#assessment-cta" className="inline-flex">
-            <Button className="bg-[#C8F169] px-8 py-6 text-base font-black text-black hover:bg-[#A9D94A]">
+            <Button className="bg-[#C8F169] max-w-full px-5 sm:px-8 py-5 sm:py-6 text-sm sm:text-base font-black text-black hover:bg-[#A9D94A] text-center whitespace-normal leading-snug">
               {si ? 'නොමිලේ තොරතුරු ලබා ගන්න' : 'Start Your Free Assessment'}
             </Button>
           </a>

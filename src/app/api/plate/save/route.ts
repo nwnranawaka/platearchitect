@@ -5,6 +5,7 @@
 // Stores the NORMALIZED components (foodId+grams+variant) with the engine
 // version and data-source versions — never raw prompts, never PII.
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { db } from '@/lib/db';
 import { FOODS_BY_ID, SMART_PLATE_ENGINE_VERSION } from '@/lib/smart-plate/foods';
 
@@ -19,6 +20,10 @@ interface SaveBody {
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as SaveBody;
+
+    if (!(await sessionOwnsProfile(req, String(body.profileId ?? "")))) {
+      return NextResponse.json({ error: 'Not your profile' }, { status: 403 });
+    }
     if (!body.profileId || !body.name || !body.slot) {
       return NextResponse.json({ error: 'profileId, name and slot are required' }, { status: 400 });
     }

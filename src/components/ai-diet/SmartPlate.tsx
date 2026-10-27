@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import {
   Calculator, ChefHat, Check, Clock3, Info, Lock, LockOpen, Plus, Save,
-  ArrowLeftRight, Trash2, UtensilsCrossed, AlertTriangle, Sparkles,
+  ArrowLeftRight, Trash2, UtensilsCrossed, AlertTriangle, Sparkles, Undo2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ProfileSummary } from '@/lib/store';
@@ -77,7 +77,16 @@ function defaultSlot(): string {
 }
 
 export default function SmartPlate({ profile, plan, onPlanUpdate }: Props) {
-  const si = profile.country === 'Sri Lanka';
+  // V3.1: explicit language preference — the interface language no longer
+  // follows the profile COUNTRY (that produced mixed-language demos: an
+  // English-language user with a Sri Lanka profile saw Sinhala labels).
+  const [lang, setLang] = useState<'en' | 'si'>(() => {
+    if (typeof window === 'undefined') return profile.country === 'Sri Lanka' ? 'si' : 'en';
+    const stored = window.localStorage.getItem('pa-plate-lang');
+    if (stored === 'en' || stored === 'si') return stored;
+    return profile.country === 'Sri Lanka' ? 'si' : 'en';
+  });
+  const si = lang === 'si';
   const L = (en: string, siTxt: string) => (si ? siTxt : en);
 
   const [foods, setFoods] = useState<FoodItem[]>([]);
@@ -182,6 +191,25 @@ export default function SmartPlate({ profile, plan, onPlanUpdate }: Props) {
       setBusy(false);
     }
   }, [slot, selected, profile.id]);
+
+  // V3.1: undo the last swap/replace (restores the audited prior plan)
+  const undoLast = async () => {
+    setBusy(true);
+    try {
+      const r = await fetch('/api/plan/undo', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId: profile.id }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? 'Nothing to undo');
+      if (onPlanUpdate) onPlanUpdate(j.plan);
+      toast.success(L('Restored the previous meal.', 'පෙර කෑම නැවත පිහිටුවාන්.'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Undo failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const savePlate = async () => {
     if (!result || !selected.length) return;
@@ -541,6 +569,10 @@ export default function SmartPlate({ profile, plan, onPlanUpdate }: Props) {
               <Button onClick={logEaten} disabled={busy} variant="outline"
                 className="god-touch flex-1 border-white/15 font-bold text-white/80">
                 <Clock3 className="mr-1.5 h-4 w-4" />{L('Log as eaten today', 'අද කෑ ලෙස සටහන් කරන්න')}
+              </Button>
+            <Button onClick={undoLast} disabled={busy} variant="outline"
+                className="god-touch w-full border-white/15 text-white/60">
+                <Undo2 className="mr-1.5 h-4 w-4" />{L('Undo last meal change', 'අවසාන කෑම වෙනස අහෝසි කරන්න')}
               </Button>
             </div>
             <p className="text-[10px] leading-relaxed text-white/30">

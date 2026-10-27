@@ -209,6 +209,15 @@ CREATE TABLE "HouseholdMember" (
     "addedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- CreateTable
+CREATE TABLE "PlanRevision" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "profileId" TEXT NOT NULL,
+    "planJson" TEXT NOT NULL,
+    "reason" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "CheckIn_profileId_date_key" ON "CheckIn"("profileId", "date");
 
@@ -229,4 +238,7 @@ CREATE INDEX "MealLog_profileId_date_idx" ON "MealLog"("profileId", "date");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "HouseholdMember_householdId_profileId_key" ON "HouseholdMember"("householdId", "profileId");
+
+-- CreateIndex
+CREATE INDEX "PlanRevision_profileId_createdAt_idx" ON "PlanRevision"("profileId", "createdAt");
 

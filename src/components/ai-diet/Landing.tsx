@@ -184,10 +184,10 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
             <FounderBrand variant="dark" />
           </div>
           <nav className="hidden md:flex items-center gap-6 text-sm text-white/50">
-            <a href="#how" className="hover:text-white transition-colors">How it works</a>
-            <a href="#audit" className="hover:text-white transition-colors">The Audit</a>
-            <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
-            <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
+            <a href="#how" className="inline-flex min-h-[28px] items-center hover:text-white transition-colors">How it works</a>
+            <a href="#audit" className="inline-flex min-h-[28px] items-center hover:text-white transition-colors">The Audit</a>
+            <a href="#pricing" className="inline-flex min-h-[28px] items-center hover:text-white transition-colors">Pricing</a>
+            <a href="#faq" className="inline-flex min-h-[28px] items-center hover:text-white transition-colors">FAQ</a>
           </nav>
           <div className="flex items-center gap-3">
             {hasPaidSession && onResume && (

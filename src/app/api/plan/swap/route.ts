@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { snapshotPlanRevision } from '@/lib/plan-revisions';
 import { rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { loadFilteredRecipes, recipeToMeal, scoreRecipe, scaleK, macroDistance, roleOf, roleValidForSlot, type R } from '@/lib/plan-builder';
 import { runDeterministicAudit, autoRepairDays, mealComplianceIssues, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
@@ -165,7 +166,9 @@ export async function POST(req: NextRequest) {
       auditedAt: new Date().toISOString(),
     };
 
-    await db.mealPlan.update({
+    // V3.1: version history — snapshot the prior plan, then mutate
+    await snapshotPlanRevision(profileId, ctx.plan ? JSON.stringify(ctx.plan) : '', `swap:${slot}`);
+        await db.mealPlan.update({
       where: { profileId },
       data: { planJson: JSON.stringify(newPlan), auditJson: JSON.stringify(newPlan.audit) },
     });

@@ -785,6 +785,18 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 <p className="text-[11px] text-white/30 mt-4">
                   ~90 seconds · every question optional · answers stay private (see our <a href="/privacy" className="underline hover:text-white/50">privacy policy</a>).
                 </p>
+                {/* V3.1 quick intake — the honest fast path: the 16 core
+                    questions are done; the Deep Scan is OPTIONAL and can be
+                    completed later from the dashboard. No constraints are
+                    weakened (all skipped fields default to "not shared"). */}
+                <button
+                  onClick={() => setStep(24)}
+                  className="god-touch mt-4 w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-white/70 transition hover:border-[#C8F169]/40 hover:text-[#C8F169]">
+                  Short on time? Skip the Deep Scan — finish with the 16 core questions (~2 min total)
+                </button>
+                <p className="text-[10px] text-white/25 mt-2">
+                  Your plan is complete and fully audited either way — the Scan adds signal-tuned refinements you can add later.
+                </p>
               </div>
             )}
 

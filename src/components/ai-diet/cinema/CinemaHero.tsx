@@ -84,7 +84,7 @@ export function CinemaHero({ onStart, scarcity }: Props) {
 
       {/* ── copy layer ── */}
       <motion.div style={{ opacity: fgOpacity, y: fgY }}
-        className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-20 sm:pt-32 sm:pb-28 text-center">
+        className="relative max-w-6xl mx-auto px-3 sm:px-6 pt-24 pb-20 sm:pt-32 sm:pb-28 text-center">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#C8F169]/30 bg-black/40 backdrop-blur-sm px-4 py-1.5 text-xs text-[#C8F169] font-medium tracking-wide god-glow-pulse">
             <Crown /> Founding offer · $299 lifetime seats · {scarcity ? scarcity.lifetimeSpotsLeft : '9'} left
@@ -107,7 +107,7 @@ export function CinemaHero({ onStart, scarcity }: Props) {
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.32 }}
           className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Button onClick={onStart} className="god-btn-gold h-14 px-10 rounded-2xl text-base font-bold">
+          <Button onClick={onStart} className="god-btn-gold h-14 max-w-full px-5 sm:px-10 rounded-2xl text-sm sm:text-base font-bold text-center whitespace-normal leading-snug">
             Architect My Plan — Free Assessment <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
           <div className="text-xs text-white/45">

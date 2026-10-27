@@ -243,3 +243,13 @@ model HouseholdMember {
   addedAt     DateTime @default(now())
   @@unique([householdId, profileId])
 }
+
+// V3.1 — plan version history: every swap/replace snapshots the prior plan.
+model PlanRevision {
+  id        String   @id @default(cuid())
+  profileId String
+  planJson  String
+  reason    String
+  createdAt DateTime @default(now())
+  @@index([profileId, createdAt])
+}

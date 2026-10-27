@@ -26,6 +26,7 @@ import { COUNTRIES } from '@/lib/countries';
 import CoachTab from './CoachTab';
 import SmartPlate from './SmartPlate';
 import FamilyKitchen from './FamilyKitchen';
+import AuditStatusBanner from './AuditStatusBanner';
 import FounderBrand from './FounderBrand';
 
 interface Props {
@@ -630,28 +631,10 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
           </TabsContent>
         </Tabs>
 
-        {/* ── below the plan: safety check + coach note + targets ── */}
-        {plan.audit && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="god-panel rounded-2xl p-4 sm:p-5 mt-6 flex gap-3 items-start border-[#8FE8B0]/20">
-            <BadgeCheck className="h-5 w-5 text-[#8FE8B0] shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <div className="text-sm font-semibold mb-0.5 flex flex-wrap items-center gap-2">
-                Your plan was checked for safety before it reached you
-                <span className="rounded-full border border-[#8FE8B0]/30 bg-[#8FE8B0]/8 px-2 py-0.5 text-[10px] font-bold text-[#C9F5DB]">
-                  {plan.audit.checksPassed} of {plan.audit.checksTotal} checks passed
-                </span>
-                {plan.audit.aiAudit === 'passed' && (
-                  <span className="rounded-full border border-[#C8F169]/30 bg-[#C8F169]/8 px-2 py-0.5 text-[10px] font-bold text-[#C8F169]">EXTRA REVIEW DONE ✓</span>
-                )}
-              </div>
-              <p className="text-white/55 text-xs leading-relaxed">
-                We check every day for the right calories, enough protein, your allergies and your food choices
-                {plan.audit.repairs.length > 0 ? ` — and we quietly improved ${plan.audit.repairs.length} meal${plan.audit.repairs.length > 1 ? 's' : ''} for you before showing this.` : ' — everything was good on the first try.'}
-              </p>
-            </div>
-          </motion.div>
-        )}
+        {/* ── below the plan: honest audit status (V3.1: three states — a plan
+            with failed checks is never presented as fully verified; quality
+            warnings are disclosed with a concrete next action) ── */}
+        {plan.audit && <AuditStatusBanner audit={plan.audit} />}
         {plan.insight && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
             className="god-panel rounded-2xl p-4 sm:p-5 mt-4 flex gap-3 items-start">

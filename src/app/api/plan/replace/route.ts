@@ -5,9 +5,11 @@
 // and persists planJson+auditJson. Planned meals only — consumption logs are
 // a separate store (MealLog) and are never overwritten to satisfy targets.
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { db } from '@/lib/db';
 import { rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { runDeterministicAudit, autoRepairDays, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
+import { snapshotPlanRevision } from '@/lib/plan-revisions';
 import { calculatePlate, type PlateComponentInput, type PlateSlot } from '@/lib/smart-plate/engine';
 import type { DayPlan, MacroTargets, Meal, NutritionStrategy, PlanResult, WeatherSnapshot } from '@/lib/types';
 
@@ -21,6 +23,9 @@ export async function POST(req: NextRequest) {
       profileId?: string; day?: number; slot?: string; name?: string;
       components?: PlateComponentInput[]; lockFoodIds?: string[];
     };
+    if (!(await sessionOwnsProfile(req, String(body.profileId ?? "")))) {
+      return NextResponse.json({ error: 'Not your profile' }, { status: 403 });
+    }
     const profileId = body.profileId;
     const day = Number(body.day);
     const slot = body.slot as PlateSlot;
@@ -128,7 +133,9 @@ export async function POST(req: NextRequest) {
       auditedAt: new Date().toISOString(),
     };
 
-    await db.mealPlan.update({
+    // V3.1: version history — snapshot the prior plan, then mutate
+    await snapshotPlanRevision(profileId, p.plan.planJson, `smart-plate:${slot}`);
+        await db.mealPlan.update({
       where: { profileId },
       data: { planJson: JSON.stringify(newPlan), auditJson: JSON.stringify(newPlan.audit) },
     });

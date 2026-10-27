@@ -38,7 +38,7 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
   const y5 = monthlyCostOverYears(5);
 
   return (
-    <section id="pricing" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+    <section id="pricing" className="max-w-6xl mx-auto px-3 sm:px-6 py-16 sm:py-24">
       <div className="text-center mb-12">
         <div className="text-[11px] uppercase tracking-[0.25em] text-[#C8F169]/80 font-bold mb-3">Founding member pricing</div>
         <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight">
@@ -54,12 +54,12 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
         {/* ── MONTHLY FOUNDER ── */}
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55 }}
-          className="god-panel rounded-3xl p-7 sm:p-8 flex flex-col">
+          className="god-panel rounded-3xl p-5 sm:p-7 sm:p-8 flex flex-col min-w-0">
           <div className="flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#C9F5DB] uppercase">
             <Zap className="h-4 w-4" /> Founder Membership
           </div>
           <div className="mt-5 flex items-baseline gap-3">
-            <span className="font-display text-6xl font-black god-text-cyan">{formatUsd(MONTHLY.founder)}</span>
+            <span className="font-display text-5xl sm:text-6xl font-black god-text-cyan">{formatUsd(MONTHLY.founder)}</span>
             <span className="text-white/40">/month</span>
             <span className="ml-auto text-white/30 line-through text-xl">{formatUsd(MONTHLY.list)}</span>
           </div>
@@ -97,7 +97,7 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
         {/* ── LIFETIME FOUNDER — hero offer ── */}
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, delay: 0.12 }}
-          className="god-panel god-panel-gold rounded-3xl p-7 sm:p-8 relative overflow-hidden flex flex-col">
+          className="god-panel god-panel-gold rounded-3xl p-5 sm:p-7 sm:p-8 relative overflow-hidden flex flex-col min-w-0">
           <div className="absolute inset-x-0 top-0 h-1 god-shimmer" />
           {/* black-gold founding card art rising from the base */}
           <img src={CINEMA.founding} alt="" aria-hidden loading="lazy"
@@ -110,7 +110,7 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
           </div>
 
           <div className="mt-5 flex items-baseline gap-3">
-            <span className="font-display text-6xl font-black god-text-gold">{formatUsd(LIFETIME.price)}</span>
+            <span className="font-display text-5xl sm:text-6xl font-black god-text-gold">{formatUsd(LIFETIME.price)}</span>
             <span className="text-white/45 text-sm">once</span>
             <span className="ml-auto text-white/30 line-through text-xl">{formatUsd(LIFETIME.list)}</span>
           </div>

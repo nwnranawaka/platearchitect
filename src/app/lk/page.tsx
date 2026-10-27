@@ -73,7 +73,7 @@ export default function LkLanding() {
           </div>
           <div className="flex items-center gap-3">
             <a href="/?geo=global" className="text-xs text-white/40 hover:text-white transition-colors inline-block py-3.5">English</a>
-            <a href="/?login=1&start=lk" className="text-xs text-white/55 hover:text-white transition-colors hidden sm:inline">පිවිසෙන්න · Log in</a>
+            <a href="/?login=1&start=lk" className="hidden sm:inline-flex min-h-[24px] sm:min-h-[36px] items-center text-xs text-white/55 hover:text-white transition-colors">පිවිසෙන්න · Log in</a>
             <a href="/?start=lk" className="god-btn-gold rounded-lg h-11 px-4 flex items-center text-sm font-semibold">ආරම්භ කරන්න</a>
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function LkLanding() {
               මිනිත්තු 4ක් ඇසූ විට — පරීක්ෂණ 29කින් තහවුරු කළ සති 7ක්, ඔබේ නගරයේම ආහාරවලින්,
               දිනපතා උපදේශකයෙක් සමඟ.
             </p>
-            <a href="/?start=lk" className="god-btn-gold inline-flex mt-8 rounded-2xl h-14 px-10 items-center font-bold text-base">ඇගයීම ආරම්භ කරන්න →</a>
+            <a href="/?start=lk" className="god-btn-gold inline-flex mt-8 rounded-2xl h-14 px-6 sm:px-10 items-center font-bold text-sm sm:text-base text-center max-w-full">ඇගයීම ආරම්භ කරන්න →</a>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-white/40">
               <span>✓ ඇගයීම නොමිලේ</span>
               <span>✓ දින 7ක මුදල් ආපසු ලබා දේ</span>

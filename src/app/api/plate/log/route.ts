@@ -3,6 +3,7 @@
 //   GET  /api/plate/log?profileId=…&date=YYYY-MM-DD
 // A log row never overwrites plan data and never mutates targets.
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { db } from '@/lib/db';
 import { FOODS_BY_ID } from '@/lib/smart-plate/foods';
 
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest) {
       components?: { foodId: string; grams: number; variantId?: string | null }[];
       totals?: Record<string, number>;
     };
+    if (!(await sessionOwnsProfile(req, String(body.profileId ?? "")))) {
+      return NextResponse.json({ error: 'Not your profile' }, { status: 403 });
+    }
     if (!body.profileId || !SLOTS.includes(body.slot ?? '')) {
       return NextResponse.json({ error: 'profileId and slot are required' }, { status: 400 });
     }

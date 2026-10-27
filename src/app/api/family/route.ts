@@ -10,6 +10,7 @@
 //       deterministic Smart Plate engine (per-member hard constraints
 //       honored: allergies/diet rejects are reported, never forced).
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { db } from '@/lib/db';
 import { calculatePlate, type PlateComponentInput, type PlateSlot } from '@/lib/smart-plate/engine';
 
@@ -59,6 +60,10 @@ async function householdFor(profileId: string) {
 export async function GET(req: NextRequest) {
   const profileId = new URL(req.url).searchParams.get('profileId');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // GET guard
+  if (!(await sessionOwnsProfile(req, profileId))) {
+    return NextResponse.json({ error: 'Not your profile' }, { status: 403 });
+  }
   if (!flagOn()) return NextResponse.json({ ok: true, enabled: false, household: null });
   const data = await householdFor(profileId);
   return NextResponse.json({ ok: true, enabled: true, ...data });
@@ -73,6 +78,9 @@ export async function POST(req: NextRequest) {
       action?: string; profileId?: string; name?: string; code?: string;
       slot?: PlateSlot; components?: PlateComponentInput[];
     };
+    if (!(await sessionOwnsProfile(req, String(body.profileId ?? "")))) {
+      return NextResponse.json({ error: 'Not your profile' }, { status: 403 });
+    }
     if (!body.profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
 
     switch (body.action) {

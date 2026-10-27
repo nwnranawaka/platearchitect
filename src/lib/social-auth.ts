@@ -43,12 +43,11 @@ async function hmacWith(keyStr: string, msg: string): Promise<string> {
 }
 
 async function verifyHmac(msg: string, sig: string): Promise<boolean> {
-  const candidates = [process.env.SESSION_SECRET, process.env.ADMIN_TOKEN ?? 'dev-only'];
-  for (const k of candidates) {
-    if (!k) continue;
-    if (safeEqual(await hmacWith(k, msg), sig)) return true;
-  }
-  return false;
+  // V3.1: SESSION_SECRET is the sole user-session signer — the ADMIN_TOKEN
+  // fallback is REMOVED (it was a shared-secret transition path; keeping it
+  // would leave a persistent second verification key).
+  const key = process.env.SESSION_SECRET ?? 'dev-only';
+  return safeEqual(await hmacWith(key, msg), sig);
 }
 
 // ── provider configuration (buttons appear when configured) ──
@@ -116,6 +115,16 @@ export async function mintEmailSession(email: string, name: string): Promise<str
 export interface BoundSession { kind: 'bound'; profileId: string }
 export interface PendingSession { kind: 'pending'; provider: string; email: string; name: string }
 export type UserSession = BoundSession | PendingSession | null;
+
+/** V3.1 ownership guard: a BOUND session may only act on its own profile.
+ *  Anonymous callers (no cookie) keep the existing unguessable-id pattern —
+ *  but the moment a session exists, cross-profile writes are rejected. */
+export async function sessionOwnsProfile(req: NextRequest, profileId: string): Promise<boolean> {
+  const s = await readUserSession(req);
+  if (!s) return true;
+  if (s.kind === 'bound') return s.profileId === profileId;
+  return true; // pending identity has no profile yet
+}
 
 export async function readUserSession(req: NextRequest): Promise<UserSession> {
   const raw = req.cookies.get(USER_COOKIE)?.value;

@@ -1035,3 +1035,7 @@ Stage Summary:
 - Rotation: fresh 256-bit value generated locally, piped directly to wrangler secret put (never transited chat or repo); owner copy at .secrets/admin-token.txt (gitignored, mode 600); .dev.vars synced for local dev.
 - Effect: old cockpit sessions + any knowledge of the old value are dead; user sessions untouched (SESSION_SECRET sole signer since V3.1).
 - Verified 7/7 on production: new-token login 200 + session cookie + overview 200, wrong-token 401, /api/auth/me + health(171) + /jog all fine. Remaining owner items: git remote, Family Kitchen, optional VO.
+## 2026-10-27 — FOUNDER FLASH RE-ARMED (owner-authorized)
+- ScarcityState.launchEndsAt set to now+48h (=2026-10-29T13:10Z approx) via the documented no-redeploy override; /api/launch-offer active:true, seats 500/500 (real paid-4543 count = 0).
+- Verified: verify-launch-offer ACTIVE mode 9/9 (incl. live cs_live session mint, amount gate 4543c, unpaid grants nothing, popups on / and /lk with 48px CTA) + founder-48 page 4/4 (countdown live, රු14,900, LKR popup). Test profile purged.
+- Checkout fail-closed gate + popup suppression automatically follow the same launchDeadline() helper — expiry reverts everything with zero action.

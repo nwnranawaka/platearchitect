@@ -23,6 +23,8 @@ CREATE TABLE "Profile" (
     "email" TEXT,
     "whatsapp" TEXT,
     "emailOptOut" BOOLEAN NOT NULL DEFAULT false,
+    "consentAt" DATETIME,
+    "pregnancy" TEXT,
     "authProvider" TEXT,
     "authSubject" TEXT,
     "cuisinePref" TEXT,
@@ -107,11 +109,12 @@ CREATE TABLE "Recipe" (
 CREATE TABLE "ScarcityState" (
     "id" TEXT NOT NULL PRIMARY KEY DEFAULT 'singleton',
     "totalSpots" INTEGER NOT NULL DEFAULT 500,
-    "claimed" INTEGER NOT NULL DEFAULT 376,
+    "claimed" INTEGER NOT NULL DEFAULT 0,
     "lifetimeSpots" INTEGER NOT NULL DEFAULT 100,
-    "lifetimeClaimed" INTEGER NOT NULL DEFAULT 91,
+    "lifetimeClaimed" INTEGER NOT NULL DEFAULT 0,
     "campaignStart" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "launchEndsAt" TEXT,
+    "launchStartsAt" TEXT,
     "updatedAt" DATETIME NOT NULL
 );
 
@@ -139,6 +142,8 @@ CREATE TABLE "Payment" (
     "currency" TEXT NOT NULL DEFAULT 'usd',
     "status" TEXT NOT NULL DEFAULT 'pending',
     "sessionRef" TEXT,
+    "paymentIntentId" TEXT,
+    "method" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "Payment_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "Profile" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );

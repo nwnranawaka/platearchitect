@@ -23,5 +23,9 @@ export async function GET(req: NextRequest) {
     return page('Invalid link', 'This unsubscribe link is invalid or expired. Reply to any email with STOP and we will remove you.');
   }
   await db.profile.updateMany({ where: { email }, data: { emailOptOut: true } });
-  return page('You\'re unsubscribed', `We won't email <strong style="color:#fff;">${email}</strong> again. Your plan and account are unaffected — you can still use the app.`);
+  // Audit 2026-11 (XSS): the address is attacker-influenced via the token
+  // payload — HTML-escape before it enters the page (defence-in-depth on
+  // top of the stricter EMAIL_RE validation at signup).
+  const safeEmail = email.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return page('You\'re unsubscribed', `We won't email <strong style="color:#fff;">${safeEmail}</strong> again. Your plan and account are unaffected — you can still use the app.`);
 }

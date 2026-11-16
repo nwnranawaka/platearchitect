@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 import { db } from '@/lib/db';
 import { ScarcityInfo } from './types';
-import { MONTHLY, LIFETIME, RUNNER, amountCentsFor, launchEndsAt } from './pricing';
+import { MONTHLY, LIFETIME, RUNNER, LAUNCH, amountCentsFor, launchEndsAt, launchStartsAt } from './pricing';
 
 /**
  * Effective 48h-flash deadline (ms): cockpit override
@@ -23,6 +23,50 @@ export async function launchDeadline(): Promise<number | null> {
     if (Number.isFinite(t)) endsAt = t;
   } catch { /* env fallback */ }
   return endsAt;
+}
+
+/** AUDIT 2026-11 (P1-9): the full campaign window. Each boundary merges
+ *  cockpit override → env var → null independently, so the owner can arm
+ *  [start, end) from the cockpit without a redeploy. */
+export async function launchWindow(): Promise<{ startsAt: number | null; endsAt: number | null }> {
+  let startsAt = launchStartsAt();
+  let endsAt = launchEndsAt();
+  try {
+    const st = await db.scarcityState.findUnique({ where: { id: 'singleton' } });
+    const s = st?.launchStartsAt ? Date.parse(st.launchStartsAt) : NaN;
+    if (Number.isFinite(s)) startsAt = s;
+    const e = st?.launchEndsAt ? Date.parse(st.launchEndsAt) : NaN;
+    if (Number.isFinite(e)) endsAt = e;
+  } catch { /* env fallback */ }
+  return { startsAt, endsAt };
+}
+
+export interface LaunchOfferState {
+  live: boolean;          // window open AND seats remain
+  scheduled: boolean;     // startsAt set and in the future
+  startsAt: number | null;
+  endsAt: number | null;
+  seatsLeft: number;
+}
+
+/** Single source for /api/launch-offer, the /lk pricing card, and the
+ *  checkout gate — display and enforcement can never diverge. */
+export async function launchOfferState(): Promise<LaunchOfferState> {
+  const { startsAt, endsAt } = await launchWindow();
+  const now = Date.now();
+  let seatsLeft: number = LAUNCH.spots;
+  try {
+    const paid = await db.payment.count({ where: { amountCents: amountCentsFor('launch'), status: 'paid' } });
+    seatsLeft = Math.max(0, LAUNCH.spots - paid);
+  } catch { /* transient DB hiccup — display the full pool; checkout re-checks */ }
+  const inWindow = !!endsAt && now < endsAt && (!startsAt || now >= startsAt);
+  return {
+    live: inWindow && seatsLeft > 0,
+    scheduled: !!startsAt && now < startsAt && !!endsAt,
+    startsAt,
+    endsAt,
+    seatsLeft,
+  };
 }
 
 export async function getScarcity(): Promise<ScarcityInfo> {

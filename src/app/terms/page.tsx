@@ -21,7 +21,7 @@ export default function TermsPage() {
         {
           heading: 'What the service is',
           paragraphs: [
-            'Plate Architect generates personalized 7-day meal plans from your assessment answers using an AI engine built on recognized nutrition standards (WHO dietary guidelines, NASM nutrition coaching and ACSM sports-nutrition principles), then verifies each plan with an automated 27-point audit (including signal-alignment gates) and an independent AI clinical review before delivery.',
+            'Plate Architect generates personalized 7-day meal plans from your assessment answers using an AI engine built on recognized nutrition standards (WHO dietary guidelines, NASM nutrition coaching and ACSM sports-nutrition principles), then verifies each plan with an automated 29-point audit (including signal-alignment gates) and an independent AI clinical review before delivery.',
             'The service provides general nutrition and wellness information. It is not a medical device and does not provide medical advice, diagnosis or treatment. See the Medical & AI Disclaimer, which forms part of these terms.',
           ],
         },

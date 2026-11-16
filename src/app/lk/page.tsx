@@ -1,20 +1,48 @@
 // V3: recorded product video (Sinhala) + visitor plate demo
 import HowItWorksVideo from '@/components/ai-diet/HowItWorksVideo';
 import LandingPlateDemo from '@/components/ai-diet/LandingPlateDemo';
+import SiLang from '@/components/ai-diet/SiLang';
 import type { Metadata } from 'next';
-import { LK_MONTHLY, LK_LIFETIME, formatLkr, LKR_PER_USD } from '@/lib/pricing';
+import { LK_MONTHLY, LK_LIFETIME, LAUNCH, formatLkr, LKR_PER_USD, colomboStamp } from '@/lib/pricing';
+import { launchOfferState } from '@/lib/scarcity';
+import { RECIPE_COUNT } from '@/lib/audit-meta';
 import { CINEMA, GALLERY } from '@/lib/cinema-images';
 import LkScarcityBar from './scarcity-bar';
+import LkStickyCta from './sticky-cta';
 import LaunchPopup from '@/components/ai-diet/LaunchPopup';
 import FounderBrand from '@/components/ai-diet/FounderBrand';
 
+// The founder-flash pricing card reads the SERVER window state per request.
+export const dynamic = 'force-dynamic';
+
+const OG_TITLE = 'Plate Architect — ඔබේ රටේ ආහාරවලින්ම AI ආහාර වැඩසටහන';
+const OG_DESC =
+  'ප්‍රශ්න 24කට උත්තර දී මිනිත්තු හතරකින් — AI ඔබට ගැළපෙන කැලරි සහ ප්‍රෝටීන් ඉලක්ක ගණනය කර, කොළ කැඳේ සිට අම්බුල් තියල් දක්වා දේශීය හෝ බටහිර ආහාරවලින් දින 7ක වැඩසටහනක් සකසයි. ඔබ බලන්නට කලින් පරීක්ෂණ 29කින් තහවුරු. ආරම්භක මිල රු 3,280/මාසය.';
+
 export const metadata: Metadata = {
-  title: { absolute: 'Plate Architect — ඔබේ රටේ ආහාරවලින්ම AI ආහාර වැඩසටහන' },
-  description:
-    'මිනිත්තු 4ක ප්‍රශ්න ඇසූ පසු, AI ඔබට ගැළපෙන කැලරි සහ ප්‍රෝටීන් ඉලක්ක ගණනය කර, කොළ කැඳේ සිට අම්බුල් තියල් දක්වා දේශීය හෝ බටහිර ආහාරවලින් සති 7ක වැඩසටහනක් සකසයි — ඔබ බලන්නට කලින් පරීක්ෂණ 29කින් තහවුරු කර ඇත. ආරම්භක මිල රු 3,280/මාසය.',
+  title: { absolute: OG_TITLE },
+  description: OG_DESC,
   alternates: {
     canonical: '/lk',
     languages: { en: '/', 'si-LK': '/lk' },
+  },
+  // AUDIT 2026-11 (Phase 3.6): /lk previously inherited the ENGLISH root
+  // og:* tags (og:locale en_US, og:url /) — now localized for si-LK.
+  openGraph: {
+    type: 'website',
+    url: '/lk',
+    siteName: 'Plate Architect',
+    locale: 'si_LK',
+    alternateLocale: ['en_US'],
+    title: OG_TITLE,
+    description: OG_DESC,
+    images: [{ url: '/og-banner.jpg', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: OG_TITLE,
+    description: OG_DESC,
+    images: ['/og-banner.jpg'],
   },
 };
 
@@ -59,9 +87,14 @@ const MARQUEE = [
   'වඩේ කුරුලු මස්', 'පිට්ටු', 'කොත්තු', 'දිවුල්', 'බත් ඇට', 'තිබ්බටු', 'කොස්', 'වටක්කා', 'ලුණු මීරිස්',
 ];
 
-export default function LkLanding() {
+export default async function LkLanding() {
+  // Server-truth founder-flash state — the pricing card below switches to
+  // the රු 14,900 campaign price ONLY when the window is genuinely open,
+  // and reverts automatically. No client trust, no fake timers.
+  const offer = await launchOfferState().catch(() => ({ live: false, scheduled: false, startsAt: null, endsAt: null, seatsLeft: LAUNCH.spots }));
   return (
     <div className="god-root min-h-[100dvh]" lang="si" style={{ fontFamily: "'Noto Sans Sinhala', 'Nirmala UI', 'Iskoola Pota', system-ui, sans-serif" }}>
+      <SiLang />
       <LkScarcityBar />
 
       {/* header */}
@@ -94,11 +127,11 @@ export default function LkLanding() {
             ඔබේ ශරීරයට ගැළපෙන<br /><span className="god-text-gold">ආහාර වැඩසටහන</span> — තහවුරු කර ඇත
           </h1>
           <p className="mt-6 text-white/60 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            මිනිත්තු 4ක ප්‍රශ්නවලට උත්තර දෙන්න. AI ඔබේ කැලරි සහ ප්‍රෝටීන් ඉලක්ක NASM ප්‍රමිතියෙන් ගණනය කර,
-            ඔබේ නගරයේ කාලගුණයට සමමුහුර්තව — ඔබේ කැමැත්තට ගැළපෙන, දේශීය හෝ බටහිර ආහාරවලින් සති 7ක වැඩසටහනක් සකසයි.
+            මිනිත්තු හතරක කෙටි ප්‍රශ්නාවලියකට උත්තර දෙන්න. AI ඔබේ කැලරි සහ ප්‍රෝටීන් ඉලක්ක NASM ප්‍රමිතියෙන් ගණනය කර,
+            ඔබේ නගරයේ කාලගුණයට සමමුහුර්තව — ඔබේ කැමැත්තට ගැළපෙන, දේශීය හෝ බටහිර ආහාරවලින් දින 7ක වැඩසටහනක් සකසයි.
             ඔබ බලන්නට කලින් පරීක්ෂණ <b className="text-white/85">29කින්</b> එය තහවුරු කර ඇත.
           </p>
-          <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div id="assessment-cta" className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="/?start=lk" className="god-btn-gold rounded-2xl h-14 px-10 flex items-center font-bold text-base">
               නොමිලේ ඇගයීම ආරම්භ කරන්න →
             </a>
@@ -108,7 +141,7 @@ export default function LkLanding() {
             <span>✓ පරීක්ෂණ 29ක්</span>
             <span>✓ NASM ප්‍රමිතිය</span>
             <span>✓ සජීවී කාලගුණ සමමුහුර්තය</span>
-            <span>✓ තහවුරු කළ වට්ටෝරු 90+</span>
+            <span>✓ වට්ටෝරු {RECIPE_COUNT}ක් — දේශීය + ජාත්‍යන්තර</span>
           </div>
         </div>
         {/* ඔබේ නගරයම මෙනුවේ — cuisine marquee */}
@@ -267,6 +300,12 @@ export default function LkLanding() {
           </div>
         </section>
 
+        {/* ── AUDIT Phase 3.14: recorded demo + interactive calculator now sit
+           BEFORE pricing (mirrors the EN landing order) instead of trailing
+           after the footer ── */}
+        <HowItWorksVideo si />
+        <LandingPlateDemo si />
+
         {/* pricing */}
         <section className="py-12 border-t border-white/5" id="pricing">
           <div className="text-center mb-10">
@@ -274,6 +313,11 @@ export default function LkLanding() {
             <h2 className="font-display text-2xl sm:text-3xl font-bold">ශ්‍රී ලාංකිකයන් සඳහා විශේෂ මිල</h2>
             <p className="text-sm text-white/40 mt-2">ආරම්භක ස්ථාන නිම වූ පසු මෙම මිලෙන් නැවත නොලැබේ — මිල ජීවිත කාලයටම අගුළු කර ඇත.</p>
           </div>
+          {offer.scheduled && (
+            <div className="god-panel rounded-2xl p-4 max-w-3xl mx-auto mb-4 text-center text-sm text-white/70">
+              🎬 ආරම්භක ෆ්ලෑෂ් — ජීවන කාලීන මිල <b className="text-[#C8F169]">{formatLkr(LAUNCH.lkr)}</b> (පළමු {LAUNCH.spots}ට) {offer.startsAt ? colomboStamp(offer.startsAt) : ''} ට ආරම්භ වේ.
+            </div>
+          )}
           <div className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
             <div className="god-panel rounded-3xl p-6 border-[#8FE8B0]/30">
               <div className="text-xs font-bold text-[#C9F5DB] uppercase">ආරම්භක සාමාජිකත්වය</div>
@@ -290,24 +334,52 @@ export default function LkLanding() {
               </ul>
               <a href="/?start=lk" className="mt-5 block text-center rounded-xl border border-[#8FE8B0]/40 bg-[#8FE8B0]/10 py-3 font-semibold text-[#C9F5DB] hover:bg-[#8FE8B0]/20 transition-colors">ආරම්භ කරන්න</a>
             </div>
-            <div className="god-panel god-panel-gold rounded-3xl p-6 relative overflow-hidden">
-              <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
-              <div className="flex items-center gap-2 text-xs font-bold text-[#C8F169] uppercase">
-                ජීවිත කාලිකය
-                <span className="ml-auto normal-case tracking-normal text-[10px] font-semibold text-white/50">හොඳම අගය</span>
+            {offer.live ? (
+              // AUDIT Phase 2/3.1: while the founder flash is genuinely open,
+              // the lifetime card shows the CAMPAIGN price (රු 14,900) with
+              // the real deadline — never the රු 98,150 standard price.
+              <div className="god-panel god-panel-gold rounded-3xl p-6 relative overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
+                <div className="flex items-center gap-2 text-xs font-bold text-[#C8F169] uppercase">
+                  පැය 48 · ආරම්භක ෆ්ලෑෂ්
+                  <span className="ml-auto normal-case tracking-normal text-[10px] font-semibold text-white/50">පළමු {LAUNCH.spots}ට පමණයි</span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-display text-4xl font-black god-text-gold">{formatLkr(LAUNCH.lkr)}</span>
+                  <span className="text-white/35 text-sm">එක් වරක්</span>
+                  <span className="ml-auto text-white/25 line-through text-sm">{formatLkr(LK_LIFETIME.lkr)}</span>
+                </div>
+                <ul className="mt-4 space-y-2 text-sm text-white/60">
+                  <li>✓ ජීවන කාලීන සම්පූර්ණ ප්‍රවේශය — නැවත ගෙවීම් නැත</li>
+                  <li>✓ අනාගත සියලු අංග නොමිලේ</li>
+                  <li>✓ දින 7ක මුදල් ආපසු</li>
+                </ul>
+                <p className="mt-3 text-[11px] text-white/40 leading-relaxed">
+                  ඉතිරි ස්ථාන {offer.seatsLeft}/{LAUNCH.spots} · අවසන්: {offer.endsAt ? colomboStamp(offer.endsAt) : '—'}
+                  <br />ෆ්ලෑෂ් අවසන් වූ පසු මිල නැවත {formatLkr(LK_LIFETIME.lkr)} වේ.
+                </p>
+                <a href="/?start=lk&offer=launch" className="god-btn-gold mt-4 block text-center rounded-xl py-3 font-bold">ආරම්භක මිල අගුළු ගන්න</a>
               </div>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="font-display text-4xl font-black god-text-gold">{formatLkr(LK_LIFETIME.lkr)}</span>
-                <span className="text-white/35 text-sm">එක් වරක්</span>
-                <span className="ml-auto text-white/25 line-through text-sm">{formatLkr(LK_LIFETIME.listLkr)}</span>
+            ) : (
+              <div className="god-panel god-panel-gold rounded-3xl p-6 relative overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
+                <div className="flex items-center gap-2 text-xs font-bold text-[#C8F169] uppercase">
+                  ජීවිත කාලිකය
+                  <span className="ml-auto normal-case tracking-normal text-[10px] font-semibold text-white/50">හොඳම අගය</span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-display text-4xl font-black god-text-gold">{formatLkr(LK_LIFETIME.lkr)}</span>
+                  <span className="text-white/35 text-sm">එක් වරක්</span>
+                  <span className="ml-auto text-white/25 line-through text-sm">{formatLkr(LK_LIFETIME.listLkr)}</span>
+                </div>
+                <ul className="mt-4 space-y-2 text-sm text-white/60">
+                  <li>✓ සියල්ල ඉහත — සදාකාලිකවම</li>
+                  <li>✓ අනාගත සියලු අංග නොමිලේ</li>
+                  <li>✓ නැවත ගෙවීම් නැත</li>
+                </ul>
+                <a href="/?start=lk" className="god-btn-gold mt-5 block text-center rounded-xl py-3 font-bold">ජීවිත කාලික සාමාජිකත්වය ලබා ගන්න</a>
               </div>
-              <ul className="mt-4 space-y-2 text-sm text-white/60">
-                <li>✓ සියල්ල ඉහත — සදාකාලිකවම</li>
-                <li>✓ අනාගත සියලු අංග නොමිලේ</li>
-                <li>✓ නැවත ගෙවීම් නැත</li>
-              </ul>
-              <a href="/?start=lk" className="god-btn-gold mt-5 block text-center rounded-xl py-3 font-bold">ජීවිත කාලික සාමාජිකත්වය ලබා ගන්න</a>
-            </div>
+            )}
           </div>
           <p className="text-center text-[11px] text-white/30 mt-4">
             * ගෙවීම් ඩොලර් වලින් සිදු වේ (රු 3,280 ≈ US$9.99 · රු 98,150 ≈ US$299 — 1 USD ≈ රු {LKR_PER_USD}). ඩෙබිට් හෝ ජාත්‍යන්තර කාඩ්පත් භාවිත කළ හැක. දින 7ක මුදල් ආපසු ලබා දේ.
@@ -333,7 +405,7 @@ export default function LkLanding() {
 
         {/* faq */}
         <section className="py-12 border-t border-white/5" id="faq">
-          <h2 className="text-center font-display text-2xl font-bold mb-8">ප්‍රශ්න ඇතුළත්</h2>
+          <h2 className="text-center font-display text-2xl font-bold mb-8">නිතර අසන්නා ප්‍රශ්න</h2>
           <div className="max-w-3xl mx-auto space-y-3">
             {FAQ.map((f) => (
               <details key={f.q} className="god-panel rounded-2xl p-4 group">
@@ -357,7 +429,7 @@ export default function LkLanding() {
               ඔබේ ශරීරය අද්විතීයයි.<br />ඔබේ වැඩසටහනත් <span className="god-text-gold">ඔප්පු කළ</span> එකක් විය යුතුයි.
             </h2>
             <p className="mt-5 text-white/55 text-sm leading-relaxed max-w-xl mx-auto">
-              මිනිත්තු 4ක් ඇසූ විට — පරීක්ෂණ 29කින් තහවුරු කළ සති 7ක්, ඔබේ නගරයේම ආහාරවලින්,
+              මිනිත්තු හතරක ප්‍රශ්නාවලියකින් පසු — පරීක්ෂණ 29කින් තහවුරු කළ දින 7ක වැඩසටහනක්, ඔබේ නගරයේම ආහාරවලින්,
               දිනපතා උපදේශකයෙක් සමඟ.
             </p>
             <a href="/?start=lk" className="god-btn-gold inline-flex mt-8 rounded-2xl h-14 px-6 sm:px-10 items-center font-bold text-sm sm:text-base text-center max-w-full">ඇගයීම ආරම්භ කරන්න →</a>
@@ -376,16 +448,14 @@ export default function LkLanding() {
         <div className="flex justify-center gap-4">
           <a href="/privacy" className="hover:text-white/60 inline-block py-3.5">රහස්‍යතා ප්‍රතිපත්තිය</a>
           <a href="/terms" className="hover:text-white/60 inline-block py-3.5">සේවා කොන්දේසි</a>
-          <a href="/disclaimer" className="hover:text-white/60 inline-block py-3.5">වෛද්‍යමය නිදහස් කිරීම</a>
+          <a href="/disclaimer" className="hover:text-white/60 inline-block py-3.5">වෛද්‍ය හා AI දැනුම්දීම</a>
           <a href="/?geo=global" className="hover:text-white/60 inline-block py-3.5">English</a>
         </div>
         <div>AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>
       </footer>
-      {/* V3: recorded product video + visitor demo */}
-      <HowItWorksVideo si />
-      <LandingPlateDemo si />
 
       <LaunchPopup region="lk" ctaHref="/?login=1&start=lk" />
+      <LkStickyCta />
     </div>
   );
 }

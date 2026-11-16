@@ -58,6 +58,8 @@ export async function GET(req: NextRequest) {
   const profileId = url.searchParams.get('profileId');
   const date = url.searchParams.get('date');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // AUDIT P0-2: reads are ownership-guarded like the POST.
+  if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   const logs = await db.mealLog.findMany({
     where: { profileId, ...(date ? { date } : {}) },
     orderBy: { createdAt: 'desc' },

@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Crown, Flame, X } from 'lucide-react';
-import { LAUNCH, LIFETIME, LKR_PER_USD, formatLkr, formatUsd } from '@/lib/pricing';
+import { LAUNCH, LIFETIME, LK_LIFETIME, formatLkr, formatUsd } from '@/lib/pricing';
 
 interface Props {
   region?: 'global' | 'lk';
@@ -97,7 +97,10 @@ export default function LaunchPopup({ region = 'global', onCta, ctaHref }: Props
   const ss = String(Math.floor((leftMs % 60_000) / 1000)).padStart(2, '0');
   const lk = region === 'lk';
   const priceLabel = lk ? formatLkr(LAUNCH.lkr) : formatUsd(LAUNCH.usd);
-  const anchorLabel = lk ? formatLkr(Math.round(LIFETIME.price * LKR_PER_USD)) : formatUsd(LIFETIME.price);
+  // AUDIT 2026-11: derive the anchor from the SAME constant the /lk page
+  // prints (LK_LIFETIME.lkr = රු 98,150) — the old live computation
+  // (299 × 328 = රු 98,092) disagreed with the page by 58 rupees.
+  const anchorLabel = lk ? formatLkr(LK_LIFETIME.lkr) : formatUsd(LIFETIME.price);
 
   const cta = () => {
     setOpen(false);

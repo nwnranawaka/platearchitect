@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { boundSessionOwnsProfile } from '@/lib/social-auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,12 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const profileId = req.nextUrl.searchParams.get('profileId');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // AUDIT P0-2 (crown jewel): the full GDPR dump (health answers, deep
+  // scan, check-ins, payments) requires a BOUND session that owns the
+  // profile — anonymous knowledge of a profileId no longer exports data.
+  if (!(await boundSessionOwnsProfile(req, profileId))) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
 
   const profile = await db.profile.findUnique({
     where: { id: profileId },

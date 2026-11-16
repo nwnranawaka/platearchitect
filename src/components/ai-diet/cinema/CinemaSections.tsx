@@ -67,7 +67,7 @@ export function SignalsShowcase() {
             </h2>
             <p className="mt-4 text-white/50 text-sm sm:text-base leading-relaxed">
               This is where a template app ends and a nutritionist begins. Every signal rewires nutrient
-              priorities, meal timing and protocols in your plan — mood food, metabolism food, detox food,
+              priorities, meal timing and protocols in your plan — mood food, metabolism food, reset food,
               repair food.
             </p>
           </motion.div>
@@ -214,7 +214,7 @@ export function FinalCta({ onStart, footer }: { onStart: () => void; footer?: Re
           Your body is unique.<br />Your plan should be <span className="god-text-gold">proven</span>.
         </motion.h2>
         <motion.p {...fadeUp(0.08)} className="mt-5 text-white/55 text-sm sm:text-base max-w-xl mx-auto">
-          3 minutes of questions. About a minute of architecture. A week of meals from your own city —
+          About 4 minutes of questions. About a minute of architecture. A week of meals from your own city —
           a coach for every day after, verified by 29 gates and an AI auditor before you ever see any of it.
         </motion.p>
         <motion.div {...fadeUp(0.16)}>

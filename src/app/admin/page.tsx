@@ -52,7 +52,7 @@ export default function AdminPage() {
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [payments, setPayments] = useState<{ payments: Record<string, unknown>[]; total: number; page: number; pages: number } | null>(null);
   const [payPage, setPayPage] = useState(1);
-  const [scarcityForm, setScarcityForm] = useState<{ claimed: number; lifetimeClaimed: number; launchEndsAt: string } | null>(null);
+  const [scarcityForm, setScarcityForm] = useState<{ claimed: number; lifetimeClaimed: number; launchEndsAt: string; launchStartsAt: string } | null>(null);
   const [funnel, setFunnel] = useState<{ events: Record<string, number>; paidLaunch: number; launchSpots: number; countries?: { country: string | null; events: number }[]; sources: { source: string | null; campaign: string | null; events: number }[] } | null>(null);
   const [support, setSupport] = useState<{ messages: SupportMsg[]; counts: { new: number; total: number } } | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -88,7 +88,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!(authed && tab === 'campaign')) return;
     const t = setTimeout(() => {
-      api('/api/admin/scarcity').then((j) => setScarcityForm({ claimed: j.state.claimed, lifetimeClaimed: j.state.lifetimeClaimed, launchEndsAt: j.state.launchEndsAt ?? '' })).catch(() => {});
+      api('/api/admin/scarcity').then((j) => setScarcityForm({ claimed: j.state.claimed, lifetimeClaimed: j.state.lifetimeClaimed, launchEndsAt: j.state.launchEndsAt ?? '', launchStartsAt: j.state.launchStartsAt ?? '' })).catch(() => {});
       api('/api/admin/campaign-funnel').then(setFunnel).catch(() => {});
     }, 0);
     return () => clearTimeout(t);
@@ -103,10 +103,19 @@ export default function AdminPage() {
   }, [authed, tab, loadSupport]);
 
   const notify = (m: string) => { setFlash(m); setTimeout(() => setFlash(null), 2600); };
-  const userAction = async (id: string, action: string) => {
+  const userAction = async (id: string, action: string, plan?: string) => {
     if (action === 'delete' && !confirm('Delete this user permanently? Cascades to plan, payments, check-ins and photo logs.')) return;
-    await api(`/api/admin/users/${id}`, { method: 'POST', body: JSON.stringify({ action }) });
-    notify(action === 'delete' ? 'User deleted' : action === 'grant_paid' ? 'Access granted' : 'Access revoked');
+    await api(`/api/admin/users/${id}`, { method: 'POST', body: JSON.stringify(plan ? { action, plan } : { action }) });
+    const msg: Record<string, string> = {
+      delete: 'User deleted',
+      grant_paid: 'Paid access granted (Payment row recorded)',
+      bank_pending: 'Bank transfer marked PENDING',
+      bank_approve: 'Bank transfer APPROVED — receipt emailed, seats claimed',
+      bank_reject: 'Bank transfer REJECTED — entitlement revoked',
+      refund_paid: 'Refund recorded — entitlement revoked',
+      revoke_paid: 'Access revoked',
+    };
+    notify(msg[action] ?? 'Done');
     loadUsers();
   };
 
@@ -216,7 +225,7 @@ export default function AdminPage() {
               <div className="grid lg:grid-cols-2 gap-4">
               <div className="god-panel rounded-2xl p-5">
                 <h3 className="font-bold mb-1 flex items-center gap-2"><Megaphone className="h-4 w-4 text-[#C8F169]" /> Founder campaign</h3>
-                <p className="text-xs text-white/40 mb-4">Server-authoritative counters (stored values; the public API adds the designed organic drift).</p>
+                <p className="text-xs text-white/40 mb-4">Server-authoritative reserves (displayed counters = stored reserve + REAL paid Payment rows — no drift, no seeding).</p>
                 <label className="block text-[11px] uppercase tracking-wider text-white/40 mb-1">Monthly claimed (of {overview.scarcity.totalSpots})</label>
                 <Input type="number" value={scarcityForm.claimed} onChange={e => setScarcityForm({ ...scarcityForm, claimed: Number(e.target.value) })} className="bg-white/5 border-white/10 rounded-xl mb-4" />
                 <label className="block text-[11px] uppercase tracking-wider text-white/40 mb-1">Lifetime claimed (of {overview.scarcity.lifetimeSpots})</label>
@@ -229,39 +238,73 @@ export default function AdminPage() {
                   <div className="mt-4 text-xs text-white/40">Founder window ends <span className="text-white/70">{new Date(overview.scarcity.campaignEndsAt).toLocaleString()}</span></div>
                 )}
                 <div className="mt-6 border-t border-white/10 pt-4">
-                  <h4 className="mb-1 text-xs font-bold uppercase tracking-wider text-white/50">48h founder flash — deadline</h4>
-                  <p className="mb-2 text-[11px] leading-relaxed text-white/35">Arm/re-arm the රු14,900 lifetime window without a redeploy. Empty = fall back to the LAUNCH_ENDS_AT deploy var. Checkout fails closed the moment this passes.</p>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <Input
-                      type="datetime-local"
-                      value={scarcityForm.launchEndsAt ? new Date(scarcityForm.launchEndsAt).toISOString().slice(0, 16) : ''}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        setScarcityForm({ ...scarcityForm, launchEndsAt: v ? new Date(v).toISOString() : '' });
-                      }}
-                      className="bg-white/5 border-white/10 rounded-xl"
-                    />
-                    <Button
-                      onClick={async () => {
-                        const { launchEndsAt } = scarcityForm;
-                        const body = launchEndsAt === '' ? { launchEndsAt: null } : { launchEndsAt };
-                        await api('/api/admin/scarcity', { method: 'POST', body: JSON.stringify(body) });
-                        notify(launchEndsAt === '' ? 'Override cleared' : `Window armed → ${new Date(launchEndsAt).toLocaleString()}`);
-                        api('/api/admin/campaign-funnel').then(setFunnel).catch(() => {});
-                      }}
-                      className="god-btn-gold font-semibold rounded-xl h-11 px-6 whitespace-nowrap"
-                    >
-                      {scarcityForm.launchEndsAt ? 'Set deadline' : 'Clear override'}
-                    </Button>
+                  <h4 className="mb-1 text-xs font-bold uppercase tracking-wider text-white/50">Founder flash window — start & deadline (Asia/Colombo clock)</h4>
+                  <p className="mb-2 text-[11px] leading-relaxed text-white/35">Arm/re-arm the රු14,900 lifetime window WITHOUT a redeploy. Both boundaries gate display AND checkout fail-closed. Empty = fall back to the LAUNCH_STARTS_AT / LAUNCH_ENDS_AT deploy vars (absent = no window).</p>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Input
+                        type="datetime-local"
+                        aria-label="Campaign start"
+                        value={scarcityForm.launchStartsAt ? new Date(scarcityForm.launchStartsAt).toISOString().slice(0, 16) : ''}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setScarcityForm({ ...scarcityForm, launchStartsAt: v ? new Date(v).toISOString() : '' });
+                        }}
+                        className="bg-white/5 border-white/10 rounded-xl"
+                      />
+                      <Button
+                        onClick={async () => {
+                          const { launchStartsAt } = scarcityForm;
+                          const body = launchStartsAt === '' ? { launchStartsAt: null } : { launchStartsAt };
+                          await api('/api/admin/scarcity', { method: 'POST', body: JSON.stringify(body) });
+                          notify(launchStartsAt === '' ? 'Start override cleared' : `Window opens → ${new Date(launchStartsAt).toLocaleString()}`);
+                        }}
+                        className="god-btn-gold font-semibold rounded-xl h-11 px-6 whitespace-nowrap"
+                      >
+                        {scarcityForm.launchStartsAt ? 'Set start' : 'Clear start'}
+                      </Button>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Input
+                        type="datetime-local"
+                        aria-label="Campaign deadline"
+                        value={scarcityForm.launchEndsAt ? new Date(scarcityForm.launchEndsAt).toISOString().slice(0, 16) : ''}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setScarcityForm({ ...scarcityForm, launchEndsAt: v ? new Date(v).toISOString() : '' });
+                        }}
+                        className="bg-white/5 border-white/10 rounded-xl"
+                      />
+                      <Button
+                        onClick={async () => {
+                          const { launchEndsAt } = scarcityForm;
+                          const body = launchEndsAt === '' ? { launchEndsAt: null } : { launchEndsAt };
+                          await api('/api/admin/scarcity', { method: 'POST', body: JSON.stringify(body) });
+                          notify(launchEndsAt === '' ? 'Override cleared' : `Window armed → ${new Date(launchEndsAt).toLocaleString()}`);
+                          api('/api/admin/campaign-funnel').then(setFunnel).catch(() => {});
+                        }}
+                        className="god-btn-gold font-semibold rounded-xl h-11 px-6 whitespace-nowrap"
+                      >
+                        {scarcityForm.launchEndsAt ? 'Set deadline' : 'Clear override'}
+                      </Button>
+                    </div>
                   </div>
                   <div className="mt-2 flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setScarcityForm({ ...scarcityForm, launchStartsAt: new Date().toISOString(), launchEndsAt: new Date(Date.now() + 48 * 3600_000).toISOString() })}
+                      className="god-btn-ghost text-xs"
+                    >
+                      Launch now · +48h
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setScarcityForm({ ...scarcityForm, launchEndsAt: new Date(Date.now() + 48 * 3600_000).toISOString() })}
                       className="god-btn-ghost text-xs"
                     >
-                      +48h from now
+                      End +48h from now
                     </Button>
                   </div>
                 </div>
@@ -269,9 +312,9 @@ export default function AdminPage() {
               <div className="god-panel rounded-2xl p-5">
                 <h3 className="font-bold mb-3 flex items-center gap-2"><Eye className="h-4 w-4 text-[#8FE8B0]" /> What users see now</h3>
                 <div className="space-y-3 text-sm">
-                  <div className="flex justify-between"><span className="text-white/50">Monthly (with drift)</span><span className="font-bold text-[#C8F169]">{overview.scarcity.claimed}/{overview.scarcity.totalSpots}</span></div>
+                  <div className="flex justify-between"><span className="text-white/50">Monthly (real claimed)</span><span className="font-bold text-[#C8F169]">{overview.scarcity.claimed}/{overview.scarcity.totalSpots}</span></div>
                   <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-gradient-to-r from-[#C8F169] to-[#A9D94A]" style={{ width: `${(overview.scarcity.claimed / overview.scarcity.totalSpots) * 100}%` }} /></div>
-                  <div className="flex justify-between"><span className="text-white/50">Lifetime (with drift)</span><span className="font-bold text-[#C8F169]">{overview.scarcity.lifetimeClaimed}/{overview.scarcity.lifetimeSpots}</span></div>
+                  <div className="flex justify-between"><span className="text-white/50">Lifetime (real claimed)</span><span className="font-bold text-[#C8F169]">{overview.scarcity.lifetimeClaimed}/{overview.scarcity.lifetimeSpots}</span></div>
                   <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-gradient-to-r from-[#8FE8B0] to-[#5FC493]" style={{ width: `${(overview.scarcity.lifetimeClaimed / overview.scarcity.lifetimeSpots) * 100}%` }} /></div>
                 </div>
               </div>
@@ -489,7 +532,7 @@ function OverviewTab({ o }: { o: Overview }) {
   );
 }
 
-function UserTable({ users, onInspect, onAction }: { users: UserRow[]; onInspect: (id: string) => void; onAction: (id: string, action: string) => void }) {
+function UserTable({ users, onInspect, onAction }: { users: UserRow[]; onInspect: (id: string) => void; onAction: (id: string, action: string, plan?: string) => void }) {
   return (
     <div className="god-panel rounded-2xl overflow-x-auto">
       <table className="w-full text-xs min-w-[760px]">
@@ -553,11 +596,13 @@ function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (
   );
 }
 
-function UserDrawer({ d, onClose, onAction }: { d: Record<string, unknown>; onClose: () => void; onAction: (id: string, action: string) => void }) {
+function UserDrawer({ d, onClose, onAction }: { d: Record<string, unknown>; onClose: () => void; onAction: (id: string, action: string, plan?: string) => void }) {
   const p = d.profile as Record<string, unknown> | undefined;
   const plan = d.planSummary as Record<string, unknown> | null;
   const audit = d.audit as { score?: number; checksPassed?: number; checksTotal?: number; repairs?: string[]; deterministic?: { issues?: { severity: string; code: string; message: string }[] } } | null;
+  const payment = d.payment as { provider?: string; status?: string; amountCents?: number; sessionRef?: string } | null;
   const id = String(p?.id ?? '');
+  const [bankPlan, setBankPlan] = useState('launch');
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6" onClick={onClose}>
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} onClick={e => e.stopPropagation()}
@@ -621,8 +666,45 @@ function UserDrawer({ d, onClose, onAction }: { d: Record<string, unknown>; onCl
           {' '}{hasDeepScan(p) ? 'deep scan on file' : 'no deep scan'}
         </div>
 
+        {/* ── payment state + bank-transfer lifecycle (audit P1-4/Phase 10) ── */}
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 mb-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="text-[10px] uppercase tracking-wider text-white/35 font-bold">Payment lifecycle</div>
+            {payment && (
+              <div className="text-xs">
+                <span className="text-white/50">{payment.provider ?? '—'} · </span>
+                <span className={`font-bold ${payment.status === 'paid' ? 'text-[#C8F169]' : payment.status === 'pending' ? 'text-amber-300' : payment.status === 'rejected' || payment.status === 'refunded' || payment.status === 'cancelled' ? 'text-red-300' : 'text-white/60'}`}>
+                  {payment.status ?? '—'} · {(payment.amountCents ?? 0)}¢ · {payment.sessionRef?.slice(0, 24) ?? '—'}
+                </span>
+              </div>
+            )}
+          </div>
+          <p className="text-[11px] text-white/35 mb-2 leading-relaxed">
+            Bank transfers arrive as WhatsApp slips. Record the outcome HERE — approvals create a REAL Payment row (counts toward the 500-seat pool + revenue) and email the receipt.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select value={bankPlan} onChange={(e) => setBankPlan(e.target.value)} aria-label="Bank plan"
+              className="h-9 rounded-xl bg-white/5 border border-white/10 px-2 text-xs">
+              <option value="launch">launch · 4543¢ (රු14,900)</option>
+              <option value="lifetime">lifetime · 29900¢ ($299)</option>
+              <option value="monthly">monthly · 999¢ ($9.99)</option>
+              <option value="runner">runner · 302¢ (රු990)</option>
+            </select>
+            <Button variant="outline" onClick={() => { onAction(id, 'bank_pending', bankPlan); }}
+              className="rounded-xl h-9 px-4 text-xs border-white/15 text-white/70">Mark pending</Button>
+            <Button onClick={() => { onAction(id, 'bank_approve', bankPlan); }}
+              className={`rounded-xl h-9 px-4 text-xs font-bold ${p?.isPaid ? '' : 'god-btn-gold'}`} variant={p?.isPaid ? 'outline' : 'default'}>
+              Approve transfer
+            </Button>
+            <Button variant="outline" onClick={() => { if (confirm('Reject this bank transfer? Entitlement is revoked.')) { onAction(id, 'bank_reject', bankPlan); } }}
+              className="rounded-xl h-9 px-4 text-xs border-red-400/30 text-red-300 hover:bg-red-400/10">Reject</Button>
+            <Button variant="outline" onClick={() => { if (confirm('Record refund? Paid access is revoked immediately (7-day policy).')) { onAction(id, 'refund_paid', bankPlan); } }}
+              className="rounded-xl h-9 px-4 text-xs border-amber-400/30 text-amber-300 hover:bg-amber-400/10">Refund</Button>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => { onAction(id, p?.isPaid ? 'revoke_paid' : 'grant_paid'); onClose(); }}
+          <Button onClick={() => { onAction(id, p?.isPaid ? 'revoke_paid' : 'grant_paid', bankPlan); }}
             className={`font-semibold rounded-xl h-10 px-5 text-xs ${p?.isPaid ? '' : 'god-btn-gold'}`} variant={p?.isPaid ? 'outline' : 'default'}>
             <KeyRound className="h-3.5 w-3.5 mr-1.5" /> {p?.isPaid ? 'Revoke access' : 'Grant paid access'}
           </Button>

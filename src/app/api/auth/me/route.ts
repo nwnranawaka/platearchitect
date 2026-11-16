@@ -28,7 +28,23 @@ export async function GET(req: NextRequest) {
     if (!profile) {
       return NextResponse.json({
         ok: true,
-        session: { kind: 'pending', provider: session.provider, email: session.email, name: session.name },
+        session: { kind: 'pending', provider: session.provider, email: session.email, name: session.name, verified: session.verified },
+      }, { headers: NO_STORE });
+    }
+    // AUDIT 2026-11 P0-1 — provider-aware binding. A pending session binds
+    // onto an EXISTING profile only when the identity is proven:
+    //   · google/facebook → the provider verified the email, OR
+    //   · email-native    → the mailbox 6-digit code was verified AND the
+    //     target profile is itself email-native (never a social account).
+    // Anything else stays pending with NO profile payload (no data leak).
+    const canBind =
+      session.provider === 'google' ||
+      session.provider === 'facebook' ||
+      (session.provider === 'email' && session.verified === true && (profile.authProvider === 'email' || profile.authProvider === null));
+    if (!canBind) {
+      return NextResponse.json({
+        ok: true,
+        session: { kind: 'pending', provider: session.provider, email: session.email, name: session.name, verified: session.verified },
       }, { headers: NO_STORE });
     }
     // identity now maps to a profile — bind the session cookie

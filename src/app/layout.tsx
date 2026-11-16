@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "Plate Architect — the last diet plan you'll ever need",
+    title: 'Plate Architect — AI-audited meal plans from your local foods',
     description:
       "AI meal plans from foods actually sold in your country — weather-synced, NASM-standard, and audited by 29 gates before you see a single meal. Founder pricing locked for life.",
     locale: 'en_US',

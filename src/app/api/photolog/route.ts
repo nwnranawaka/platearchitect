@@ -6,8 +6,10 @@
 // ─────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { boundSessionOwnsProfile } from '@/lib/social-auth';
 import { photoVerdict } from '@/lib/coach';
 import { visionCompletion } from '@/lib/ai-client';
+import { clientKey, rateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -49,6 +51,8 @@ async function analyzePlate(dataUrl: string): Promise<VisionEstimate | null> {
 export async function GET(req: NextRequest) {
   const profileId = req.nextUrl.searchParams.get('profileId');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // AUDIT P0-2 (crown jewel): meal photos are personal data — bound owner only.
+  if (!(await boundSessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
   const logs = await db.photoLog.findMany({
     where: { profileId },
@@ -66,6 +70,12 @@ export async function POST(req: NextRequest) {
     const image = typeof body?.image === 'string' ? body.image : '';
     if (!profileId || !image.startsWith('data:image/')) {
       return NextResponse.json({ error: 'profileId and image data URL required' }, { status: 400 });
+    }
+    // AUDIT P0-2 + P1: photos require a bound owner; uploads are cost-
+    // limited (each one triggers a paid vision-model call).
+    if (!(await boundSessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    if (!rateLimit(clientKey(req, 'photolog'), 20, 60 * 60_000)) {
+      return NextResponse.json({ error: 'Too many photo uploads this hour' }, { status: 429 });
     }
     if (image.length > 900_000) {
       return NextResponse.json({ error: 'Image too large — please retake' }, { status: 413 });

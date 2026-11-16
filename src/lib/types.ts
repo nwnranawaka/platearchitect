@@ -17,7 +17,7 @@ export type MoodSign = 'stressed' | 'anxious' | 'low_flat' | 'irritable_hungry' 
 export type BodyHeat = 'runs_hot' | 'runs_cold' | 'balanced' | 'fluctuates';
 export type DigestSign = 'bloating' | 'irregular' | 'sensitive_stomach' | 'heartburn' | 'none';
 export type ExposureSign = 'alcohol_weekly' | 'smoker_vape' | 'late_screens' | 'processed_heavy' | 'low_sun' | 'city_pollution' | 'none_minimal';
-export type ConditionSign = 'pcos' | 'diabetes' | 'high_cholesterol' | 'high_bp' | 'thyroid' | 'anemia' | 'ibs_gerd' | 'migraines' | 'fatty_liver' | 'none' | 'prefer_not_say';
+export type ConditionSign = 'pcos' | 'diabetes' | 'high_cholesterol' | 'high_bp' | 'thyroid' | 'anemia' | 'ibs_gerd' | 'migraines' | 'fatty_liver' | 'kidney_disease' | 'none' | 'prefer_not_say';
 export type RecoveryStatus = 'healthy' | 'post_vaccine_week' | 'covid_recovering' | 'long_haul' | 'prefer_not_say';
 export type CravingPattern = 'sweets' | 'salty' | 'both' | 'minimal';
 
@@ -124,6 +124,11 @@ export interface OnboardingAnswers {
   fullName?: string | null;
   email?: string | null;
   whatsapp?: string | null;
+  // AUDIT 2026-11 (Phase 4 — vulnerable-population guards): pregnancy /
+  // breastfeeding status forces maintenance-only targets; `consent` is the
+  // explicit health-data acknowledgement captured before generation.
+  pregnancy?: 'no' | 'pregnant' | 'breastfeeding' | null;
+  consent?: boolean;
   // Food-style preference — local | mixed | western (plan-builder + AI prompts)
   cuisinePref?: 'local' | 'mixed' | 'western' | null;
 }

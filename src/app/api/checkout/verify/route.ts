@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { claimSpot, claimLifetimeSeat } from '@/lib/scarcity';
 import { amountCentsFor } from '@/lib/pricing';
 import { isCheckoutPlan } from '@/lib/stripe';
+import { emitFounderActivationOnce, sendReceiptForPlan } from '@/lib/stripe-webhook';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,9 @@ export async function GET(req: NextRequest) {
     }).then(r => r.json());
 
     const profileId = s?.metadata?.profileId || s?.client_reference_id;
-    const paid = s?.payment_status === 'paid' || s?.status === 'complete';
+    // AUDIT P2-3: `status === 'complete'` alone is NOT proof of payment
+    // (async payment methods settle later) — only payment_status answers it.
+    const paid = s?.payment_status === 'paid';
     if (!profileId || !paid) return NextResponse.json({ ok: false, paid: false });
 
     // Amount gate — only a session minted by our checkout route (exact
@@ -44,16 +47,18 @@ export async function GET(req: NextRequest) {
       await db.profile.update({ where: { id: profileId }, data: { isPaid: true } });
       await db.payment.updateMany({
         where: { profileId, sessionRef: sid },
-        data: { status: 'paid' },
+        data: {
+          status: 'paid',
+          paymentIntentId: typeof s?.payment_intent === 'string' ? s.payment_intent : undefined,
+          method: Array.isArray(s?.payment_method_types) && s.payment_method_types.length > 0 ? String(s.payment_method_types[0]) : undefined,
+        },
       }).catch(() => {});
       if (plan === 'lifetime') await claimLifetimeSeat().catch(() => {});
       else if (plan === 'monthly') await claimSpot().catch(() => {});
-      // founder-48 activation analytics (additive; webhook also records it)
-      if (plan === 'launch') {
-        await db.campaignEvent
-          .create({ data: { name: 'founder_activation', profileId, props: JSON.stringify({ plan: 'launch', via: 'verify' }) } })
-          .catch(() => {});
-      }
+      // founder-48 activation analytics — deduped against the webhook path
+      if (plan === 'launch') await emitFounderActivationOnce(profileId);
+      // receipt (P1-5) — guarded by the same isPaid flip, so exactly once
+      await sendReceiptForPlan(profileId, plan);
     }
     return NextResponse.json({ ok: true, paid: true, profileId, amountTotal: s?.amount_total ?? null });
   } catch (e) {

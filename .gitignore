@@ -67,3 +67,12 @@ backups/
 *.webm
 
 .secrets/
+
+# local secrets & audit dumps (never commit)
+.dev.vars
+.env
+.audit-profiles.json
+.audit-plans.json
+tail*.log
+dev.log
+server.log

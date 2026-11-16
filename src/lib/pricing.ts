@@ -89,6 +89,22 @@ export function launchEndsAt(): number | null {
   return Number.isFinite(t) ? t : null;
 }
 
+/** AUDIT 2026-11 (P1-9): configurable campaign START (LAUNCH_STARTS_AT var,
+ *  ISO). Invalid/absent → null (= already started). Both boundaries are
+ *  merged with the cockpit ScarcityState overrides in scarcity.ts and gate
+ *  DISPLAY and CHECKOUT from the same source. */
+export function launchStartsAt(): number | null {
+  const raw = process.env.LAUNCH_STARTS_AT;
+  if (!raw) return null;
+  const t = Date.parse(raw);
+  return Number.isFinite(t) ? t : null;
+}
+
+/** Human-readable stamp in the campaign market timezone (Asia/Colombo). */
+export function colomboStamp(ms: number): string {
+  return `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Colombo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms))} (Asia/Colombo)`;
+}
+
 export type Region = 'global' | 'lk';
 
 export function regionForCountry(country?: string | null): Region {

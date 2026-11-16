@@ -55,6 +55,8 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const profileId = new URL(req.url).searchParams.get('profileId');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // AUDIT P0-2: reads are ownership-guarded like the POST.
+  if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   const saves = await db.plateSave.findMany({
     where: { profileId },
     orderBy: { createdAt: 'desc' },
@@ -77,6 +79,8 @@ export async function DELETE(req: NextRequest) {
   const id = url.searchParams.get('id');
   const profileId = url.searchParams.get('profileId');
   if (!id || !profileId) return NextResponse.json({ error: 'id and profileId required' }, { status: 400 });
+  // AUDIT P0-2: deletes are ownership-guarded like the POST.
+  if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   await db.plateSave.deleteMany({ where: { id, profileId } });
   return NextResponse.json({ ok: true });
 }

@@ -16,3 +16,10 @@ export function normalizeEmail(email: string): string {
   }
   return e;
 }
+
+// AUDIT 2026-11 (XSS hardening): the old `/[^\s@]+@[^\s@]+\./` pattern
+// accepted `<`, `>`, quotes and spaces in the local part — an
+// "email" like `"<img src=x onerror=…>@a.b"` flowed into the unsubscribe
+// HTML page unescaped. Strict ASCII shape; any legacy address that fails
+// this simply re-enters it at signup.
+export const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;

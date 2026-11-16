@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { createStripeCheckout, STRIPE_ENABLED, isCheckoutPlan } from '@/lib/stripe';
-import { amountCentsFor, RUNNER, LAUNCH, regionForCountry } from '@/lib/pricing';
-import { claimSpot, claimLifetimeSeat, launchDeadline } from '@/lib/scarcity';
+import { amountCentsFor, RUNNER, regionForCountry } from '@/lib/pricing';
+import { clientKey, rateLimit } from '@/lib/rate-limit';
+import { claimSpot, claimLifetimeSeat, launchOfferState } from '@/lib/scarcity';
 import { JOG_COOKIE, verifyJogValue } from '@/lib/jog-offer';
 
 export const runtime = 'nodejs';
@@ -18,6 +20,12 @@ export async function POST(req: NextRequest) {
   try {
     const { profileId, plan } = (await req.json()) as { profileId?: string; plan?: string };
     if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+    // AUDIT P0-2 + P1: a session may only open checkout for its own
+    // profile; session minting is IP-rate-limited.
+    if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    if (!rateLimit(clientKey(req, 'checkout'), 10, 60 * 60_000)) {
+      return NextResponse.json({ error: 'Too many checkout attempts — try again shortly' }, { status: 429 });
+    }
     const offer = isCheckoutPlan(plan) ? plan : 'monthly';
 
     // ── runner gate: signed 24h offer cookie + real 500-seat pool ──
@@ -40,21 +48,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // ── launch gate: server-authoritative 48h deadline + real 500-seat pool ──
+    // ── launch gate: server-authoritative [start, end) window + real 500-seat pool ──
     if (offer === 'launch') {
-      const endsAt = await launchDeadline();
-      if (!endsAt || Date.now() >= endsAt) {
+      const state = await launchOfferState();
+      if (!state.live) {
+        const reason = state.scheduled ? 'not started yet' : 'expired';
         return NextResponse.json(
-          { error: 'The 48-hour launch offer has ended — the standard founding offers are still available. දියත් කිරීමේ විශේෂ මිල අවසන් වී ඇත.' },
-          { status: 410 },
-        );
-      }
-      const paidLaunch = await db.payment.count({
-        where: { amountCents: amountCentsFor('launch'), status: 'paid' },
-      });
-      if (paidLaunch >= LAUNCH.spots) {
-        return NextResponse.json(
-          { error: 'Launch pool is full (500) — the standard founding offers are still available. දියත් කිරීමේ ස්ථාන 500 සම්පූර්ණයි.' },
+          { error: `The 48-hour launch offer is ${reason} — the standard founding offers are still available. දියත් කිරීමේ විශේෂ මිල දැනට ක්‍රියාත්මක නැත.` },
           { status: 410 },
         );
       }

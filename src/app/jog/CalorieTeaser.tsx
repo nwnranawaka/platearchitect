@@ -99,7 +99,7 @@ export default function CalorieTeaser({ ctaHref }: Props) {
 
         <div className="mt-6 text-center">
           <a href={ctaHref} className="god-btn-gold rounded-2xl h-13 px-8 inline-flex items-center justify-center font-bold text-sm py-3">
-            මේ ඉලක්කයෙන් සති 7ක සම්පූර්ණ වැඩසටහම ලබාගන්න →
+            මේ ඉලක්කයෙන් දින 7ක සම්පූර්ණ වැඩසටහම ලබාගන්න →
           </a>
           <div className="mt-2 text-[10px] text-white/30">
             සම්පූර්ණ ඇගයීම තව සලකුණු 20ක් දක්වා ක්‍රියාත්මක වේ — නින්ද, ආතතිය, කාලගුණය, සෞඛ්‍ය තත්ත්ව.

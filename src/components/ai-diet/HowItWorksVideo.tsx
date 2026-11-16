@@ -59,7 +59,10 @@ export default function HowItWorksVideo({ si = false }: Props) {
             {si ? 'වීඩියෝවෙන් බලන්න' : 'SEE IT WORK'}
           </div>
           <h2 className="god-heading mt-4 text-3xl font-black tracking-tight sm:text-4xl">
-            {si ? 'මින්ති 1½කින් මුළු කතාවම' : 'The whole story in 90 seconds'}
+            {/* AUDIT Phase 3.10: the video is 1:23 (83 s) — the copy now says
+               "under 90 seconds" (true) instead of a flat 90-second claim,
+               and the caption chip quotes the REAL cut length (1:23). */}
+            {si ? 'තත්පර 90ට අඩුවෙන් — මුළු කතාවම' : 'The whole story, in under 90 seconds'}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/50">
             {si
@@ -115,7 +118,7 @@ export default function HowItWorksVideo({ si = false }: Props) {
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] text-white/35">
           <span className="inline-flex items-center gap-1"><Volume2 className="h-3 w-3" />{si ? 'හඬක් නැත — උපසිරැසි ඇත' : 'No audio track — captioned'}</span>
           <span className="inline-flex items-center gap-1"><Captions className="h-3 w-3" />{si ? 'තෝරාගත හැකි උපසිරැසි' : 'Selectable captions'}</span>
-          <span>1:02 · H.264 · {si ? 'සත්‍ය යෙදුම් පටිගත කිරීම්' : 'real app recordings'}</span>
+          <span>1:23 · H.264 · {si ? 'සත්‍ය යෙදුම් පටිගත කිරීම්' : 'real app recordings'}</span>
         </div>
 
         {/* low-bandwidth transcript */}
@@ -129,9 +132,12 @@ export default function HowItWorksVideo({ si = false }: Props) {
         </details>
 
         <div className="mt-6 text-center">
-          <a href="/#assessment-cta" className="inline-flex">
+          {/* AUDIT Phase 3.7: "#assessment-cta" had NO target on either page.
+             The hero CTA blocks on / and /lk now carry the id, and the SI
+             variant keeps the visitor on the Sinhala page. */}
+          <a href={si ? '/lk#assessment-cta' : '/#assessment-cta'} className="inline-flex">
             <Button className="bg-[#C8F169] max-w-full px-5 sm:px-8 py-5 sm:py-6 text-sm sm:text-base font-black text-black hover:bg-[#A9D94A] text-center whitespace-normal leading-snug">
-              {si ? 'නොමිලේ තොරතුරු ලබා ගන්න' : 'Start Your Free Assessment'}
+              {si ? 'නොමිලේ ඇගයීම ආරම්භ කරන්න' : 'Start Your Free Assessment'}
             </Button>
           </a>
         </div>

@@ -16,7 +16,10 @@ export type Provider = 'google' | 'facebook';
 export const OAUTH_COOKIE = 'pa_oauth';
 export const USER_COOKIE = 'pa_user';
 
-const SIGNING_KEY = () => process.env.SESSION_SECRET ?? process.env.ADMIN_TOKEN ?? 'dev-only';
+// Audit 2026-11 (P2-6): mint and verify now use the SAME key. SESSION_SECRET
+// is the sole user-session signer; the old ADMIN_TOKEN mint fallback would
+// have minted cookies under one key while verification expected another.
+const SIGNING_KEY = () => process.env.SESSION_SECRET ?? 'dev-only';
 
 // ── HMAC helpers (Web Crypto — Workers-safe) ──
 async function hmac(msg: string): Promise<string> {
@@ -90,10 +93,13 @@ export async function readOAuthCookie(req: NextRequest, provider: Provider): Pro
 }
 
 // ── user session cookie ──
-// pending format: n.<b64url({provider,email,name})>.<expiry> — the blob
-// encoding keeps dots in emails/names from corrupting the parse.
-function encPending(provider: string, email: string, name: string): string {
-  return b64url(new TextEncoder().encode(JSON.stringify({ provider, email, name })));
+// pending format: n.<b64url({provider,email,name,verified?})>.<expiry> — the
+// blob encoding keeps dots in emails/names from corrupting the parse.
+// `verified` is set only after the 6-digit mailbox code check (audit P0-1):
+// an UNVERIFIED 'email' pending session may create a NEW profile but may
+// never bind onto an existing one (see /api/auth/me + /api/profile guards).
+function encPending(provider: string, email: string, name: string, verified = false): string {
+  return b64url(new TextEncoder().encode(JSON.stringify({ provider, email, name, verified })));
 }
 
 export async function mintUserSession(payload: { profileId: string } | { provider: Provider; email: string; name: string }): Promise<string> {
@@ -105,15 +111,18 @@ export async function mintUserSession(payload: { profileId: string } | { provide
   return `${value}.${await hmac('user:' + value)}`;
 }
 
-/** Pending identity session for email-only sign-up (provider label 'email'). */
-export async function mintEmailSession(email: string, name: string): Promise<string> {
+/** Pending identity session for email-only sign-up (provider label 'email').
+ *  `verified: true` is set ONLY by /api/auth/verify after the mailbox code
+ *  check — it is the gate that lets an email-native session bind to an
+ *  EXISTING profile (returning-user login). */
+export async function mintEmailSession(email: string, name: string, verified = false): Promise<string> {
   const expiry = Date.now() + 30 * 86_400_000;
-  const value = `n.${encPending('email', email.toLowerCase(), name)}.${expiry}`;
+  const value = `n.${encPending('email', email.toLowerCase(), name, verified)}.${expiry}`;
   return `${value}.${await hmac('user:' + value)}`;
 }
 
 export interface BoundSession { kind: 'bound'; profileId: string }
-export interface PendingSession { kind: 'pending'; provider: string; email: string; name: string }
+export interface PendingSession { kind: 'pending'; provider: string; email: string; name: string; verified: boolean }
 export type UserSession = BoundSession | PendingSession | null;
 
 /** V3.1 ownership guard: a BOUND session may only act on its own profile.
@@ -124,6 +133,16 @@ export async function sessionOwnsProfile(req: NextRequest, profileId: string): P
   if (!s) return true;
   if (s.kind === 'bound') return s.profileId === profileId;
   return true; // pending identity has no profile yet
+}
+
+/** AUDIT 2026-11 P0-2 — crown-jewel guard for health-data surfaces
+ *  (/api/export, /api/photolog): a BOUND session that owns the profile is
+ *  required. Anonymous callers (previously able to read any profile's full
+ *  health dump / meal photos given a profileId) are rejected — the funnel
+ *  always establishes a bound session before these screens are reachable. */
+export async function boundSessionOwnsProfile(req: NextRequest, profileId: string): Promise<boolean> {
+  const s = await readUserSession(req);
+  return !!s && s.kind === 'bound' && s.profileId === profileId;
 }
 
 export async function readUserSession(req: NextRequest): Promise<UserSession> {
@@ -139,8 +158,8 @@ export async function readUserSession(req: NextRequest): Promise<UserSession> {
   if (parts[0] === 'p' && parts.length === 3) return { kind: 'bound', profileId: parts[1] };
   if (parts[0] === 'n' && parts.length === 3) {
     try {
-      const blob = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))) as { provider: string; email: string; name: string };
-      return { kind: 'pending', provider: blob.provider, email: blob.email, name: blob.name };
+      const blob = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))) as { provider: string; email: string; name: string; verified?: boolean };
+      return { kind: 'pending', provider: blob.provider, email: blob.email, name: blob.name, verified: blob.verified === true };
     } catch { return null; }
   }
   return null;

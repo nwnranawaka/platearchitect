@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { advanceUpgrade, rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { buildNutritionStrategy } from '@/lib/vital-signals';
 import type { PlanResult, WeatherSnapshot } from '@/lib/types';
@@ -18,6 +19,8 @@ export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const profileId = req.nextUrl.searchParams.get('profileId');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // AUDIT P0-2: a bound session may only read its own plan/health summary.
+  if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
   const p = await db.profile.findUnique({ where: { id: profileId }, include: { plan: true } });
   if (!p) return NextResponse.json({ error: 'Profile not found' }, { status: 404 });

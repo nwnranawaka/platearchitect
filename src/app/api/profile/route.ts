@@ -5,7 +5,8 @@ import { fetchWeatherForCity } from '@/lib/weather';
 import { findCountry } from '@/lib/countries';
 import { EMPTY_DEEP_SCAN } from '@/lib/types';
 import { readUserSession, mintUserSession, cookieOpts, USER_COOKIE } from '@/lib/social-auth';
-import { normalizeEmail } from '@/lib/email-normalize';
+import { normalizeEmail, EMAIL_RE } from '@/lib/email-normalize';
+import { clientKey, rateLimit } from '@/lib/rate-limit';
 import type { OnboardingAnswers } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -17,6 +18,11 @@ export const runtime = 'nodejs';
  */
 export async function POST(req: NextRequest) {
   try {
+    // Audit 2026-11 (P1): the assessment is a 60-120s compute path —
+    // blunt scripted flooding before touching the engine.
+    if (!rateLimit(clientKey(req, 'profile'), 20, 10 * 60_000)) {
+      return NextResponse.json({ error: 'Too many submissions — slow down and try again shortly' }, { status: 429 });
+    }
     const body = (await req.json()) as Partial<OnboardingAnswers>;
 
     // ── validation (core answers, server-side — scan is optional) ──
@@ -52,8 +58,14 @@ export async function POST(req: NextRequest) {
         : [],
       // contact + personalization (validated email; whatsapp normalized to digits)
       fullName: typeof body.fullName === 'string' && body.fullName.trim().length >= 2 ? body.fullName.trim().slice(0, 80) : null,
-      email: typeof body.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email.trim()) ? normalizeEmail(body.email).slice(0, 120) : null,
+      email: typeof body.email === 'string' && EMAIL_RE.test(body.email.trim()) ? normalizeEmail(body.email).slice(0, 120) : null,
       whatsapp: typeof body.whatsapp === 'string' && body.whatsapp.trim() ? body.whatsapp.replace(/[^\d+]/g, '').slice(0, 20) : null,
+      // AUDIT 2026-11 Phase 4: pregnancy guard input (drives the
+      // maintenance-only engine protection) + explicit health-data consent
+      pregnancy: body.pregnancy === 'pregnant' || body.pregnancy === 'breastfeeding' || body.pregnancy === 'no'
+        ? (body.pregnancy as 'pregnant' | 'breastfeeding' | 'no')
+        : null,
+      consent: body.consent === true,
       cuisinePref: body.cuisinePref === 'mixed' || body.cuisinePref === 'western' ? body.cuisinePref : 'local',
       // Deep Health Scan — normalize every signal defensively (all optional)
       deepScan: body.deepScan && typeof body.deepScan === 'object' ? {
@@ -116,8 +128,13 @@ export async function POST(req: NextRequest) {
         orderBy: { createdAt: 'desc' },
         select: { id: true, authProvider: true },
       });
-      const verified = session.provider === 'google' || session.provider === 'facebook';
-      if (match && (verified || match.authProvider === null || match.authProvider === 'email')) {
+      // AUDIT 2026-11 P0-1: provider-verified identities always bind; an
+      // email-native session binds onto an existing profile ONLY after the
+      // mailbox code check (session.verified) — knowledge of the email
+      // address alone can never adopt someone else's profile here either.
+      const providerVerified = session.provider === 'google' || session.provider === 'facebook';
+      const mailboxVerified = session.provider === 'email' && session.verified === true;
+      if (match && (providerVerified || (mailboxVerified && (match.authProvider === null || match.authProvider === 'email')))) {
         existing = match;
         rebindCookie = true;
       }
@@ -143,6 +160,10 @@ export async function POST(req: NextRequest) {
       goal: answers.goal,
       country: answers.country,
       city: answers.city,
+      // AUDIT Phase 4: guard input + explicit consent timestamp (privacy
+      // page promises consent-based processing of health answers)
+      pregnancy: answers.pregnancy ?? null,
+      ...(answers.consent ? { consentAt: new Date() } : {}),
         diet: answers.diet,
         allergies: JSON.stringify(answers.allergies),
         age: answers.age,

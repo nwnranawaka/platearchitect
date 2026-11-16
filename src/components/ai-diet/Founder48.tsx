@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import FounderBrand from './FounderBrand';
 import MetaPixel from './MetaPixel';
 import { captureUtm, track, utmQueryString } from '@/lib/campaign';
-import { LAUNCH, LK_LIFETIME, LKR_PER_USD, formatLkr, formatUsd, LK_OFFERS } from '@/lib/pricing';
+import { LAUNCH, LK_LIFETIME, LKR_PER_USD, formatLkr, formatUsd, LK_OFFERS, colomboStamp } from '@/lib/pricing';
+import { RECIPE_COUNT } from '@/lib/audit-meta';
 import { CINEMA, GALLERY } from '@/lib/cinema-images';
 
 // ─────────────────────────────────────────────────────────────
@@ -52,7 +53,8 @@ const FAQ = [
 
 interface OfferState {
   active: boolean;
-  reason: 'expired' | 'sold_out' | null;
+  reason: 'expired' | 'sold_out' | 'scheduled' | null;
+  startsAt?: number | null;
   endsAt: number | null;
   seatsLeft: number;
   spots: number;
@@ -80,7 +82,7 @@ function Countdown({ active, hh, mm, ss, compact = false }: { active: boolean; h
 }
 
 /** The acquisition CTA — assessment first, never payment first. */
-function PrimaryCta({ href, onCta, placement, label = 'START FREE ASSESSMENT', si = 'නොමිලේ Assessment එක කරන්න', className = '' }: {
+function PrimaryCta({ href, onCta, placement, label = 'START FREE ASSESSMENT', si = 'නොමිලේ ඇගයීම ආරම්භ කරන්න', className = '' }: {
   href: string; onCta: (placement: string) => void; placement: string; label?: string; si?: string; className?: string;
 }) {
   return (
@@ -197,7 +199,7 @@ export default function Founder48() {
               <span>✓ පරීක්ෂණ 29ක්</span>
               <span>✓ NASM ප්‍රමිතිය</span>
               <span>✓ සජීවී කාලගුණ සමමුහුර්තය</span>
-              <span>✓ වට්ටෝරු 147</span>
+              <span>✓ වට්ටෝරු {RECIPE_COUNT}ක්</span>
             </div>
           </div>
           <div className="relative">
@@ -341,6 +343,24 @@ export default function Founder48() {
 
               {offer === null ? (
                 <div className="mt-8 h-8 w-64 animate-pulse rounded-lg bg-[#FAF6EC]/10" aria-label="loading offer" />
+              ) : offer.reason === 'scheduled' ? (
+                // AUDIT 2026-11: honest pre-launch state — the window opens at
+                // a REAL server timestamp, shown in Asia/Colombo. No fake timer.
+                <div className="mt-8">
+                  <div className="rounded-2xl border border-[#C8F169]/25 bg-[#07180F] px-5 py-4 text-sm text-[#FAF6EC]/80">
+                    🎬 ආරම්භක ෆ්ලෑෂ් ඉක්මනින් — ජීවන කාලීන මිල <b className="text-[#C8F169]">{formatLkr(LAUNCH.lkr)}</b> (පළමු {offer.spots}ට)
+                    {offer.startsAt ? <> {colomboStamp(offer.startsAt)} ට විවෘත වේ.</> : '.'}
+                  </div>
+                  <div className="mt-5 flex items-end justify-between">
+                    <div>
+                      <div className="text-xs font-bold tracking-widest text-[#FAF6EC]/50">LIFETIME · ජීවිත කාලික</div>
+                      <div className="mt-1 text-3xl font-black tabular-nums">{formatLkr(LK_LIFETIME.lkr)}</div>
+                    </div>
+                    <a href={ctaHref} onClick={() => cta('offer_scheduled')} className="inline-flex min-h-[48px] items-center rounded-xl bg-[#C8F169] px-6 font-bold text-[#0A2415]">
+                      START FREE
+                    </a>
+                  </div>
+                </div>
               ) : offer.active ? (
                 <>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#C8F169]/25 bg-[#07180F] px-4 py-3.5">
@@ -348,6 +368,11 @@ export default function Founder48() {
                     <div className="text-xs text-[#FAF6EC]/60">
                       ඉතිරි ස්ථාන <span className="font-black text-[#C8F169] tabular-nums">{offer.seatsLeft}</span> / {offer.spots}
                     </div>
+                  </div>
+                  {/* AUDIT: the real deadline in the market timezone — the
+                     countdown is anchored to a disclosed wall-clock time */}
+                  <div className="mt-1.5 text-[11px] text-[#FAF6EC]/40">
+                    {offer.endsAt ? `අවසන්: ${colomboStamp(offer.endsAt)}` : ''}
                   </div>
                   <div className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-2">
                     <span className="text-5xl font-black tracking-tight text-[#C8F169] tabular-nums sm:text-6xl">{formatLkr(LAUNCH.lkr)}</span>
@@ -432,7 +457,7 @@ export default function Founder48() {
 
       {/* ── faq ── */}
       <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
-        <h2 className="text-center text-2xl font-black tracking-tight sm:text-3xl">ප්‍රශ්න ඇතුළත්</h2>
+        <h2 className="text-center text-2xl font-black tracking-tight sm:text-3xl">නිතර අසන්නා ප්‍රශ්න</h2>
         <div className="mt-8 space-y-3">
           {FAQ.map((f) => (
             <details key={f.q} className="group rounded-2xl bg-[#F3EDDC] p-4 ring-1 ring-[#10241A]/5">
@@ -456,7 +481,7 @@ export default function Founder48() {
         <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs">
           <a href="/privacy" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">රහස්‍යතා ප්‍රතිපත්තිය</a>
           <a href="/terms" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">සේවා කොන්දේසි</a>
-          <a href="/disclaimer" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">වෛද්‍යමය නිදහස් කිරීම</a>
+          <a href="/disclaimer" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">වෛද්‍ය හා AI දැනුම්දීම</a>
           <a href="/lk" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">platearchitect.com/lk</a>
         </div>
         <div className="mt-4 text-[11px] text-[#FAF6EC]/60">AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>

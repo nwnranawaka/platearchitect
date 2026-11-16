@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ArrowRight, KeyRound, Loader2, Mail, ShieldCheck, User } from 'lucide-react';
 import FounderBrand from './FounderBrand';
+import { EMAIL_RE } from '@/lib/email-normalize';
 
 interface Props {
   onComplete: () => void;
@@ -25,28 +26,40 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
   const [email, setEmail] = useState(preset?.email ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // Audit P0-1: a returning email-native user proves the mailbox with a
+  // 6-digit code before the session binds to their existing profile.
+  const [codeStep, setCodeStep] = useState(false);
+  const [code, setCode] = useState('');
 
   useEffect(() => {
     fetch('/api/auth/providers').then(r => r.json()).then(j => { if (Array.isArray(j?.providers)) setProviders(j.providers); }).catch(() => {});
   }, []);
 
   // Already signed in? Never show the gate again. A PENDING session goes
-  // straight to the assessment (via onComplete); a BOUND session is left to
-  // the page's restore effect — it routes dashboard/free correctly, whereas
-  // blindly completing here would push a paid user back into the assessment.
+  // straight to the assessment (via onComplete) — unless it is an
+  // UNVERIFIED email-native session, which may not adopt an existing
+  // profile and must prove the mailbox first (prefill + code step).
+  // A BOUND session is left to the page's restore effect — it routes
+  // dashboard/free correctly, whereas blindly completing here would push
+  // a paid user back into the assessment.
   useEffect(() => {
     let skip = false;
     fetch('/api/auth/me').then(r => r.json()).then(j => {
       if (skip || !j?.session) return;
       if (j.session.kind === 'pending') {
         window.localStorage.setItem('pa-pending-contact', JSON.stringify({ name: j.session.name, email: j.session.email }));
-        onComplete();
+        const mayPass = j.session.provider !== 'email' || j.session.verified;
+        if (mayPass) onComplete();
+        else {
+          setName(n => n || j.session.name || '');
+          setEmail(e => e || j.session.email || '');
+        }
       }
     }).catch(() => {});
     return () => { skip = true; };
   }, []);
 
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const emailOk = EMAIL_RE.test(email.trim());
   const submit = async () => {
     setErr(null);
     if (name.trim().length < 2 || !emailOk) { setErr('Enter your name and a valid email.'); return; }
@@ -59,9 +72,33 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
       const j = await r.json().catch(() => null);
       if (!r.ok) throw new Error(j?.error ?? 'Could not create your account');
       window.localStorage.setItem('pa-pending-contact', JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase() }));
-      onComplete();
+      if (j?.codeRequired) {
+        // Existing account — verify possession of the mailbox (audit P0-1).
+        setCodeStep(true);
+      } else {
+        onComplete();
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Could not create your account');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyCode = async () => {
+    setErr(null);
+    if (!/^\d{6}$/.test(code.trim())) { setErr('Enter the 6-digit code from your email.'); return; }
+    setBusy(true);
+    try {
+      const r = await fetch('/api/auth/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code.trim() }),
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(j?.error ?? 'That code is not valid');
+      onComplete();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'That code is not valid');
     } finally {
       setBusy(false);
     }
@@ -114,25 +151,52 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
           )}
 
           {/* email */}
-          <div className="space-y-2.5">
-            <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25" />
-              <Input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" autoComplete="name"
-                className="pl-9 bg-white/5 border-white/10 rounded-xl h-12" />
+          {codeStep ? (
+            <div className="space-y-2.5">
+              <p className="text-white/60 text-sm leading-relaxed">
+                Welcome back — we sent a 6-digit code to <span className="text-white font-semibold">{email}</span>.
+                Enter it below to open your account.
+              </p>
+              <div className="relative">
+                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25" />
+                <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
+                  onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
+                  onKeyDown={e => e.key === 'Enter' && verifyCode()}
+                  placeholder="······" aria-label="6-digit sign-in code"
+                  className="pl-9 bg-white/5 border-white/10 rounded-xl h-12 text-lg tracking-[0.4em] font-bold" />
+              </div>
+              {err && <div className="text-red-400 text-xs px-1">{err}</div>}
+              <Button onClick={verifyCode} disabled={busy}
+                className="god-btn-gold w-full rounded-xl h-12 font-bold">
+                {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+                Verify & continue <ArrowRight className="h-4 w-4 ml-1" />
+              </Button>
+              <button type="button" onClick={() => { setCodeStep(false); setCode(''); setErr(null); }}
+                className="text-[11px] text-white/35 hover:text-white/60 underline py-3.5 px-1">
+                Use a different email
+              </button>
             </div>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25" />
-              <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" autoComplete="email"
-                onKeyDown={e => e.key === 'Enter' && submit()}
-                className="pl-9 bg-white/5 border-white/10 rounded-xl h-12" />
+          ) : (
+            <div className="space-y-2.5">
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25" />
+                <Input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" autoComplete="name"
+                  className="pl-9 bg-white/5 border-white/10 rounded-xl h-12" />
+              </div>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25" />
+                <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" autoComplete="email"
+                  onKeyDown={e => e.key === 'Enter' && submit()}
+                  className="pl-9 bg-white/5 border-white/10 rounded-xl h-12" />
+              </div>
+              {err && <div className="text-red-400 text-xs px-1">{err}</div>}
+              <Button onClick={submit} disabled={busy}
+                className="god-btn-gold w-full rounded-xl h-12 font-bold">
+                {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <KeyRound className="h-4 w-4 mr-2" />}
+                Start my free assessment <ArrowRight className="h-4 w-4 ml-1" />
+              </Button>
             </div>
-            {err && <div className="text-red-400 text-xs px-1">{err}</div>}
-            <Button onClick={submit} disabled={busy}
-              className="god-btn-gold w-full rounded-xl h-12 font-bold">
-              {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <KeyRound className="h-4 w-4 mr-2" />}
-              Start my free assessment <ArrowRight className="h-4 w-4 ml-1" />
-            </Button>
-          </div>
+          )}
 
           <div className="mt-6 space-y-1.5">
             <div className="flex items-center gap-1.5 text-[11px] text-white/35"><ShieldCheck className="h-3.5 w-3.5 text-[#8FE8B0]" /> No password needed — we link everything to your email.</div>

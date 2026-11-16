@@ -9,6 +9,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { CINEMA } from '@/lib/cinema-images';
 import { MONTHLY } from '@/lib/pricing';
+import { AUDIT_GATE_COUNT } from '@/lib/audit-meta';
 import type { ScarcityInfo } from '@/lib/types';
 import { ArrowRight, Crown, Dumbbell, Globe2, ScanSearch, ShieldCheck, Activity } from 'lucide-react';
 
@@ -86,15 +87,20 @@ export function CinemaHero({ onStart, scarcity }: Props) {
       <motion.div style={{ opacity: fgOpacity, y: fgY }}
         className="relative max-w-6xl mx-auto px-3 sm:px-6 pt-24 pb-20 sm:pt-32 sm:pb-28 text-center">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#C8F169]/30 bg-black/40 backdrop-blur-sm px-4 py-1.5 text-xs text-[#C8F169] font-medium tracking-wide god-glow-pulse">
-            <Crown /> Founding offer · $299 lifetime seats · {scarcity ? scarcity.lifetimeSpotsLeft : '9'} left
-          </div>
+          {/* AUDIT 2026-11 (seat flicker): the literal '9' placeholder rendered
+             before /api/scarcity resolved, then flipped to the real number.
+             The chip now renders only from server truth. */}
+          {scarcity && (
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#C8F169]/30 bg-black/40 backdrop-blur-sm px-4 py-1.5 text-xs text-[#C8F169] font-medium tracking-wide god-glow-pulse">
+              <Crown /> Founding offer · $299 lifetime seats · {scarcity.lifetimeSpotsLeft} left
+            </div>
+          )}
         </motion.div>
 
         <motion.h1
           initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}
           className="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.04] mt-6 [text-shadow:0_2px_40px_rgba(0,0,0,0.65)]">
-          The last nutrition plan<br />you will ever need<br className="sm:hidden" /> is <span className="god-text-gold">audited</span> before you see it.
+          The nutrition plan your life needed<br />— <span className="god-text-gold">audited</span> before you see it.
         </motion.h1>
 
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.22 }}
@@ -102,10 +108,11 @@ export function CinemaHero({ onStart, scarcity }: Props) {
           Answer <span className="text-white font-semibold">24 questions</span> — including our 8-signal Deep Health Scan — and our AI board
           builds a <span className="god-text-cyan font-semibold">7-day plan</span> from foods actually sold in your country,
           synced to live weather, your energy dips, mood, body heat and recovery status. Then a second AI verifies every number
-          against <span className="text-white font-semibold">29 safety gates</span> before it reaches you.
+          against <span className="text-white font-semibold">{AUDIT_GATE_COUNT} safety gates</span> before it reaches you.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.32 }}
+          id="assessment-cta"
           className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button onClick={onStart} className="god-btn-gold h-14 max-w-full px-5 sm:px-10 rounded-2xl text-sm sm:text-base font-bold text-center whitespace-normal leading-snug">
             Architect My Plan — Free Assessment <ArrowRight className="ml-2 h-5 w-5" />

@@ -443,7 +443,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
                          k === 'gut' ? <UtensilsCrossed className="h-4 w-4 text-[#8FE8B0]" /> :
                          k === 'detox' ? <ShieldAlert className="h-4 w-4 text-[#8FE8B0]" /> :
                          <BadgeCheck className="h-4 w-4 text-[#8FE8B0]" />}
-                        {k === 'detox' ? 'Natural cleanse support' : k === 'gut' ? 'Gut comfort plan' : k === 'mood' ? 'Mood & mind care' : 'Recovery care'}
+                        {k === 'detox' ? 'Clean-eating reset support' : k === 'gut' ? 'Gut comfort plan' : k === 'mood' ? 'Mood & mind care' : 'Recovery care'}
                       </h4>
                       <ul className="space-y-2">
                         {plan.strategy!.protocols[k].map((p) => (

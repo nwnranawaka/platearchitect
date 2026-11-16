@@ -27,6 +27,25 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  // Audit 2026-11 (P1): first CSP. Next.js hydration requires inline
+  // bootstrap scripts ('unsafe-inline' on script-src); the Meta pixel
+  // (when NEXT_PUBLIC_META_PIXEL_ID is set) loads from connect.facebook.net.
+  // Everything else — app APIs, videos, fonts — is same-origin.
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://connect.facebook.net",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self'",
+    "font-src 'self' data:",
+    "connect-src 'self' https://www.facebook.com",
+    "frame-src 'self' https://js.stripe.com https://www.facebook.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'self'",
+  ].join('; '),
+  // OAuth + Stripe popups: isolate browsing context but keep window.open flows alive.
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
 };
 
 function withSecurity(res: NextResponse): NextResponse {

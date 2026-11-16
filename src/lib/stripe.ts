@@ -86,6 +86,13 @@ export async function createStripeCheckout(opts: {
   body.set('client_reference_id', opts.profileId);
   body.set('metadata[profileId]', opts.profileId);
   body.set('metadata[plan]', opts.plan);
+  // AUDIT 2026-11 (P1-3): subscription-level metadata so `invoice.paid`
+  // renewals and `customer.subscription.deleted` cancellations can resolve
+  // the profile — session metadata alone never reaches those events.
+  if (!isLifetime && !isLaunch) {
+    body.set('subscription_data[metadata][profileId]', opts.profileId);
+    body.set('subscription_data[metadata][plan]', opts.plan);
+  }
 
   try {
     const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {

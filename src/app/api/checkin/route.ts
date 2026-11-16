@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { computeStreak, todayLocal, checkinResponse } from '@/lib/coach';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,8 @@ function validDate(v: unknown): string | null {
 export async function GET(req: NextRequest) {
   const profileId = req.nextUrl.searchParams.get('profileId');
   if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+  // AUDIT P0-2: weight/mood history is personal — a session reads its own.
+  if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   // optional client-local anchor (timezone-safe streaks)
   const clientDate = validDate(req.nextUrl.searchParams.get('date')) ?? todayLocal();
 
@@ -56,6 +59,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const profileId = body?.profileId as string | undefined;
     if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+    if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
     const energy = Math.min(5, Math.max(1, Number(body.energy) || 3));
     const moodRaw = String(body.mood ?? 'okay');

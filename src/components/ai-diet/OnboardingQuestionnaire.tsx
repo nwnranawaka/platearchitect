@@ -45,6 +45,7 @@ const DEFAULTS: OnboardingAnswers = {
   sleepHours: 7,
   stressLevel: 'moderate',
   cyclePhase: null,
+  pregnancy: 'no',
   macroPref: 'balanced',
   cookingTime: 30,
   deepScan: EMPTY_DEEP_SCAN,
@@ -154,6 +155,7 @@ const CONDITION_OPTS = [
   { v: 'ibs_gerd', label: 'IBS / GERD', icon: '🌿' },
   { v: 'migraines', label: 'Migraines', icon: '⚡' },
   { v: 'fatty_liver', label: 'Fatty liver', icon: '🫁' },
+  { v: 'kidney_disease', label: 'Kidney disease', icon: '🫘' },
   { v: 'none', label: 'None diagnosed', icon: '✅' },
 ] as const;
 
@@ -358,6 +360,7 @@ const MILESTONES: Record<number, string> = {
 
 export default function OnboardingQuestionnaire({ onComplete, onExit, submitting, error }: Props) {
   const [step, setStep] = useState(0);
+  const [consentOk, setConsentOk] = useState(false); // AUDIT Phase 6: explicit consent gate
   useEffect(() => { void import('@/lib/campaign').then((c) => c.track('assessment_start')); }, []);
   const [a, setA] = useState<OnboardingAnswers>(() => {
     // social sign-in identity (from a pending session) prefills contact fields
@@ -463,13 +466,13 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
         if (step >= 24) {
           const nameOk = (a.fullName ?? '').trim().length >= 2;
           const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((a.email ?? '').trim());
-          return nameOk && emailOk;
+          return nameOk && emailOk && consentOk; // AUDIT: explicit consent is required
         }
         return true; // Deep Scan: intro + 8 optional signals
     }
-  }, [step, a]);
+  }, [step, a, consentOk]);
 
-  const finish = () => { if (canContinue && !submitting) onComplete({ ...a, likedRecipes: liked, cuisinePref: a.cuisinePref ?? 'local' }); };
+  const finish = () => { if (canContinue && !submitting) onComplete({ ...a, likedRecipes: liked, cuisinePref: a.cuisinePref ?? 'local', consent: consentOk }); };
   const meta = STEP_META[Math.min(step, STEP_META.length - 1)];
   const Icon = meta.icon;
 
@@ -736,6 +739,22 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                     Prefer not to say
                   </button>
                 )}
+                {/* AUDIT 2026-11 (Phase 4 safety): pregnancy/breastfeeding
+                   status drives the maintenance-only engine guard — no
+                   deficit plans are ever generated for these clients. */}
+                {a.gender === 'female' && (
+                  <div className="mt-6">
+                    <div className="text-sm font-semibold text-white/70 mb-2.5">
+                      Are you currently pregnant or breastfeeding? <span className="text-white/35 font-normal">(drives how we set your targets)</span>
+                    </div>
+                    <OptionGrid cols={3}>
+                      {([{ v: 'no', label: 'No', desc: '' }, { v: 'pregnant', label: 'Pregnant', desc: 'Maintenance-only plan' }, { v: 'breastfeeding', label: 'Breastfeeding', desc: 'Maintenance + hydration' }] as const).map((o) => (
+                        <Option key={o.v} selected={a.pregnancy === o.v} onClick={pick(() => set('pregnancy', o.v))}
+                          label={o.label} desc={o.desc} />
+                      ))}
+                    </OptionGrid>
+                  </div>
+                )}
               </>
             )}
 
@@ -992,10 +1011,23 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
           </div>
           {error && <div className="text-red-400 text-xs mr-2">{error}</div>}
           {step === 24 ? (
-            <Button onClick={finish} disabled={!canContinue || submitting}
-              className="god-btn-gold font-semibold rounded-xl h-12 px-8 disabled:opacity-40">
-              {submitting ? 'Building…' : 'Generate My Plan'} {!submitting && <Check className="ml-1 h-4 w-4" />}
-            </Button>
+            <div className="flex items-center gap-3">
+              {/* AUDIT Phase 6: explicit health-data consent — the privacy
+                 policy promised it; the UI now collects it for real. */}
+              <label className="flex items-start gap-2 text-[11px] text-white/45 max-w-md cursor-pointer">
+                <input type="checkbox" checked={consentOk} onChange={(e) => setConsentOk(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[#C8F169]" />
+                <span>
+                  I confirm my answers are accurate and I understand Plate Architect provides{' '}
+                  <a href="/disclaimer" target="_blank" rel="noopener noreferrer" className="underline hover:text-white/70">general nutrition information, not medical advice</a>{' '}
+                  (required).
+                </span>
+              </label>
+              <Button onClick={finish} disabled={!canContinue || submitting}
+                className="god-btn-gold font-semibold rounded-xl h-12 px-8 disabled:opacity-40 shrink-0">
+                {submitting ? 'Building…' : 'Generate My Plan'} {!submitting && <Check className="ml-1 h-4 w-4" />}
+              </Button>
+            </div>
           ) : (
             <Button onClick={next} disabled={!canContinue}
               className="god-btn-gold font-semibold rounded-xl h-12 px-8 disabled:opacity-40">

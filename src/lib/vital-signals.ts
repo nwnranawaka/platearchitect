@@ -58,6 +58,7 @@ export const CONDITION_LABEL: Record<ConditionSign, string> = {
   pcos: 'PCOS', diabetes: 'Diabetes / pre-diabetes', high_cholesterol: 'High cholesterol',
   high_bp: 'High blood pressure', thyroid: 'Thyroid condition', anemia: 'Iron deficiency / anemia',
   ibs_gerd: 'IBS / GERD', migraines: 'Migraines', fatty_liver: 'Fatty liver',
+  kidney_disease: 'Kidney disease',
   none: 'None diagnosed', prefer_not_say: 'Prefer not to say',
 };
 export const RECOVERY_LABEL: Record<RecoveryStatus, string> = {
@@ -283,6 +284,10 @@ export function buildNutritionStrategy(
     if (cond.includes('ibs_gerd')) gut.push('IBS-aware: gentle fiber ramp, regular meal rhythm, common trigger stack (carbonated, very spicy, very fatty) softened — a full low-FODMAP exclusion needs a dietitian, not an app.');
     if (cond.includes('migraines')) { gut.push('Migraine-aware: rock-steady blood sugar, strict hydration, magnesium-forward meals; your trigger diary beats any list.'); timing.push('No long gaps without food — 4 h max between meals on migraine-prone days.'); }
     if (cond.includes('fatty_liver')) { detox.push('Fatty-liver protocol: Mediterranean pattern, added-sugar and fructose drinks removed, coffee ok, gradual fat loss (never crash).'); }
+    if (cond.includes('kidney_disease')) {
+      detox.push('Kidney-aware defaults only: sodium moderated, potassium-loaded supplements avoided, hydration steady — no protein megadosing.');
+      redFlags.push('Kidney disease requires a physician- and dietitian-managed nutrition plan (protein, potassium and phosphorus limits are individual). Plate Architect deliberately holds your plan at maintenance with moderate protein — it does NOT provide a renal-therapy diet. Please work with your care team.');
+    }
   }
 
   // ── 7. RECOVERY & IMMUNITY (incl. COVID vaccination window) ──

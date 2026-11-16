@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Check, Crown, Infinity as InfinityIcon, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import type { ScarcityInfo } from '@/lib/types';
 import { LIFETIME, MONTHLY, formatUsd, monthlyCostOverYears } from '@/lib/pricing';
+import { AUDIT_GATE_COUNT } from '@/lib/audit-meta';
 import { CINEMA } from '@/lib/cinema-images';
 
 interface Props {
@@ -45,8 +46,8 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
           Two ways in. <span className="god-text-gold">Both are once-in-a-product lifetime.</span>
         </h2>
         <p className="mt-4 text-white/50 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          A registered dietitian charges <b className="text-white/80">$90–150 per hour</b>. We architected a system that
-          out-audits one for less than your daily bus fare — and the founding prices below never exist again once the seats fill.
+          Built on WHO / NASM / ACSM standards and audited by an independent AI reviewer before delivery —
+          and the founding prices below never exist again once the seats fill.
         </p>
       </div>
 
@@ -70,7 +71,7 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
           <ul className="mt-6 space-y-2.5 text-sm flex-1">
             {[
               'Full 7-day AI-architected meal plan',
-              '29-point accuracy & signal audit before you see it',
+              `${AUDIT_GATE_COUNT}-point accuracy & signal audit before you see it`,
               'Live weather-synced daily food picks',
               'NASM/WHO-standard macro engine',
               'Full local recipes in your units',
@@ -90,7 +91,7 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
             Start With The Assessment
           </Button>
           <div className="mt-3 text-center text-[11px] text-white/35">
-            {MONTHLY.perDay}/day — less than a bus fare, for a plan that used to cost $90/hour
+            {MONTHLY.perDay}/day — less than a bus fare, locked for life
           </div>
         </motion.div>
 

@@ -58,10 +58,29 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   const bmr = calcBMR(a.age, a.gender, a.weightKg, a.heightCm);
   const tdee = Math.round(bmr * ACTIVITY_FACTOR[a.workoutFreq]);
 
-  // Goal energy adjustment
+  // ── AUDIT 2026-11: VULNERABLE-POPULATION GUARDS (Phase 4) ────────────
+  // A general-wellness product must not generate deficit or therapeutic-
+  // restriction targets for: pregnancy/breastfeeding, minors (<18), a
+  // BMI < 17.5 (underweight / elevated eating-disorder risk), or users
+  // reporting kidney disease (renal diets are physician-managed). For
+  // these groups the target is held at honest MAINTENANCE, keto-style
+  // restriction and carb-trim protocols are disabled, and protein is
+  // kept in a conservative band. Notes are surfaced to the client.
+  const pregnant = a.pregnancy === 'pregnant';
+  const breastfeeding = a.pregnancy === 'breastfeeding';
+  const minor = a.age < 18;
+  const underweight = bmi(a.weightKg, a.heightCm) < 17.5;
+  const kidney = Array.isArray(a.deepScan?.conditions) && a.deepScan!.conditions.includes('kidney_disease');
+  const protectedGroup = pregnant || breastfeeding || minor || underweight || kidney;
+  const effGoal = protectedGroup ? 'maintenance' : a.goal;
+  const effPref: MacroPref = protectedGroup && (a.macroPref === 'keto' || a.macroPref === 'low_carb') ? 'balanced' : a.macroPref;
+
+  // Goal energy adjustment (skipped entirely for protected groups)
   let target = tdee;
-  if (a.goal === 'fat_loss') target = Math.round(tdee * 0.80);          // ~20% deficit
-  else if (a.goal === 'muscle_gain') target = Math.round(tdee * 1.10);  // ~10% surplus
+  if (!protectedGroup) {
+    if (a.goal === 'fat_loss') target = Math.round(tdee * 0.80);          // ~20% deficit
+    else if (a.goal === 'muscle_gain') target = Math.round(tdee * 1.10);  // ~10% surplus
+  }
 
   // Deep Scan signal: long-haul recovery overrides any deficit/surplus.
   // Post-viral fatigue + calorie deficits reliably deepen fatigue — energy
@@ -81,11 +100,13 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   // builder's protein top-up pass): floor 1.35 g/kg, cap 1.7 g/kg — still
   // NASM/ACSM adequate — so targets match what real plant plates can deliver
   // inside the audited band.
-  const perKgFloor = a.diet === 'vegan' ? 1.35 : a.diet === 'vegetarian' && a.goal === 'fat_loss' ? 1.6 : a.goal === 'fat_loss' ? 1.8 : a.goal === 'muscle_gain' ? 2.0 : 1.6;
+  const perKgFloor = protectedGroup
+    ? (minor ? 1.0 : kidney ? 0.9 : 1.1)
+    : a.diet === 'vegan' ? 1.35 : a.diet === 'vegetarian' && effGoal === 'fat_loss' ? 1.6 : effGoal === 'fat_loss' ? 1.8 : effGoal === 'muscle_gain' ? 2.0 : 1.6;
   const proteinFloor = a.weightKg * perKgFloor
-    + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
+    + (!protectedGroup && (a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
 
-  const split = macroSplit(a.goal, a.macroPref, a.weightKg);
+  const split = macroSplit(effGoal, effPref, a.weightKg);
   let protein = Math.round((target * split.p) / 4);
   let fat = Math.round((target * split.f) / 9);
   let carbs = Math.round((target * split.c) / 4);
@@ -103,8 +124,13 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
   // cap at 1.7 g/kg — above that, whole-food plant plans cannot land inside
   // the audited ≥90% delivery band without protein supplements (a separate
   // coach decision, not a silent meal-plan assumption).
-  const proteinCap = a.weightKg * (a.diet === 'vegan' ? 1.7 : a.diet === 'vegetarian' && a.goal === 'fat_loss' ? 1.55 : a.goal === 'muscle_gain' ? 2.0 : 2.2)
-    + ((a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
+  // Protected groups cap lower: 1.5 g/kg (pregnancy/breastfeeding/kidney),
+  // 1.6 g/kg for minors — growth and renal load are not protein-max games.
+  const perKgCap = protectedGroup
+    ? (minor ? 1.6 : kidney ? 1.0 : 1.5)
+    : a.diet === 'vegan' ? 1.7 : a.diet === 'vegetarian' && effGoal === 'fat_loss' ? 1.55 : effGoal === 'muscle_gain' ? 2.0 : 2.2;
+  const proteinCap = a.weightKg * perKgCap
+    + (!protectedGroup && (a.sleepHours < 6 || a.stressLevel === 'high') ? a.weightKg * 0.2 : 0);
   if (protein > proteinCap) {
     const surplusKcal = (protein - proteinCap) * 4;
     protein = Math.round(proteinCap);
@@ -126,23 +152,30 @@ export function computeTargets(a: OnboardingAnswers): MacroTargets {
     fat += Math.round((surplusKcal * 0.4) / 9);
   }
 
-  // Keto guardrail: keep carbs ≤ 30 g
-  if (a.macroPref === 'keto' || a.diet === 'keto') carbs = Math.min(carbs, 30);
+  // Keto guardrail: keep carbs ≤ 30 g — never for protected groups
+  // (ketogenic restriction is a therapeutic diet, not a wellness default).
+  if (!protectedGroup && (effPref === 'keto' || a.diet === 'keto')) carbs = Math.min(carbs, 30);
 
   // Deep Scan carb trims (PCOS / blood-sugar management) — calories kept
   // by nudging the remainder to fat (low-GI patterns lean on satiating fat).
-  for (const s of signalPlan) {
-    if (s.kind === 'carb_trim_pct') {
-      const trim = Math.round(carbs * (s.pct / 100));
-      carbs = Math.max(40, carbs - trim);
-      fat += Math.round((trim * 4) / 9);
+  // Skipped for protected groups: carbohydrate restriction is not
+  // appropriate in pregnancy, for minors, or underweight recovery.
+  if (!protectedGroup) {
+    for (const s of signalPlan) {
+      if (s.kind === 'carb_trim_pct') {
+        const trim = Math.round(carbs * (s.pct / 100));
+        carbs = Math.max(40, carbs - trim);
+        fat += Math.round((trim * 4) / 9);
+      }
     }
   }
 
-  const water = applyWaterAdjustment(
+  let water = applyWaterAdjustment(
     Math.round(a.weightKg * 0.035 * 10) / 10, // ~35 ml/kg (NASM hydration)
     a.deepScan,
   );
+  // Lactation fluid demand: +0.7 L/day (≈ milk output; EFSA).
+  if (breastfeeding) water = Math.round((water + 0.7) * 10) / 10;
 
   return {
     calories: target,
@@ -173,9 +206,27 @@ export function isHeatDay(tempC: number | null | undefined): boolean {
   return typeof tempC === 'number' && tempC >= 31;
 }
 
-/** Human-readable notes about signal-driven target changes (report-facing). */
+/** Human-readable notes about signal- and guard-driven target changes
+ *  (report-facing). AUDIT 2026-11: vulnerable-population guards surface
+ *  their reason here so the client always sees WHY the plan is held at
+ *  maintenance. */
 export function targetAdjustNotes(a: OnboardingAnswers): { calories: number; note: string }[] {
-  return signalTargetPlan(a.deepScan).map((s) => ({ calories: 0, note: s.reason }));
+  const notes = signalTargetPlan(a.deepScan).map((s) => ({ calories: 0, note: s.reason }));
+  if (a.pregnancy === 'pregnant') {
+    notes.unshift({ calories: 0, note: 'Pregnancy: targets held at maintenance — no calorie deficit is provided. Pregnancy energy and micronutrient needs are individual; review this plan with your doctor or a registered dietitian.' });
+  } else if (a.pregnancy === 'breastfeeding') {
+    notes.unshift({ calories: 0, note: 'Breastfeeding: targets held at maintenance (+0.7 L water for milk output). Review energy needs with your care provider.' });
+  }
+  if (a.age < 18) {
+    notes.unshift({ calories: 0, note: 'Under 18: plans are maintenance-only with conservative protein — growing bodies are never put in a deficit here. A pediatric professional should guide any weight change.' });
+  }
+  if (bmi(a.weightKg, a.heightCm) < 17.5) {
+    notes.unshift({ calories: 0, note: 'Your BMI is below the healthy range. Deficit plans are not provided — please work with a healthcare professional on weight goals.' });
+  }
+  if (Array.isArray(a.deepScan?.conditions) && a.deepScan!.conditions.includes('kidney_disease')) {
+    notes.unshift({ calories: 0, note: 'Kidney disease: maintenance-only with moderate protein — a renal diet (protein, potassium, phosphorus limits) must be managed by your care team.' });
+  }
+  return notes;
 }
 
 export function bmi(weightKg: number, heightCm: number): number {

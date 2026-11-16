@@ -47,7 +47,7 @@ const PILLARS = [
 ];
 
 const STEPS = [
-  { n: '01', t: 'The 24-question assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, exposure load, conditions, recovery & immunity, cravings. 4 minutes that inform a $200-grade consult.' },
+  { n: '01', t: 'The 24-question assessment', d: 'The 16-question NASM core plus our 8-signal Deep Health Scan — energy dips, mood, body heat, digestion, exposure load, conditions, recovery & immunity, cravings. About 4 minutes, in Sinhala or English.' },
   { n: '02', t: 'Your AI board convenes', d: 'The Architect computes your exact targets, fuses your 8 signals with live weather into one nutrition strategy, and writes 7 days of meals from your local cuisine — within ±5% of your macro targets.' },
   { n: '03', t: 'Independent audit — before you see it', d: `The Auditor runs ${AUDIT_GATE_COUNT} automated checks (energy bands, safety floors, allergen scan, diet compliance, macro math, signal alignment) plus an adversarial AI review. Failures are corrected or rebuilt automatically.` },
   { n: '04', t: 'Execute with your coach', d: 'Swipable daily meal cards, your Vital Signals report, macro tracker, photo log, streaks and a daily coach brief. Cook, eat, check in, progress — repeat.' },
@@ -56,7 +56,7 @@ const STEPS = [
 const FEATURES = [
   { icon: Globe2, title: 'Strictly local foods', desc: 'Dishes, produce and market staples actually available in your country. Japanese clients get donburi, Sri Lankan clients get kola kenda — not quinoa bowls.' },
   { icon: Activity, title: 'Deep Health Scan', desc: 'Energy dips, mood, thermal constitution, digestion, exposure load, conditions, recovery windows, cravings — 8 signals most nutritionists never ask, fused into your plan.' },
-  { icon: Dumbbell, title: 'NASM-grade math', desc: 'Mifflin-St Jeor BMR, evidence-based activity scaling, protein floors and safe-deficit ceilings — the standards personal trainers charge $80/hour for.' },
+  { icon: Dumbbell, title: 'NASM-grade math', desc: 'Mifflin-St Jeor BMR, evidence-based activity scaling, protein floors and safe-deficit ceilings — the standards certified nutrition professionals build on.' },
   { icon: HeartPulse, title: 'Condition-aware nutrition', desc: 'PCOS goes low-GI. Cholesterol goes soluble-fiber. Recovery weeks hold maintenance calories — a deficit is the last thing a healing body needs.' },
   { icon: FileCheck2, title: 'Verified, not vibed', desc: 'Every plan ships with its audit report: checks passed, score, and every correction applied. Radical transparency, on by default.' },
   { icon: LineChart, title: 'Built to adapt', desc: 'As your stats and tracked records evolve, your plan is re-architected — monthly check-ins keep targets honest and progress compounding.' },
@@ -69,7 +69,7 @@ const COMPARISON: [string, string, string, string][] = [
   ['Live weather & lifestyle sync', 'yes', 'no', 'no'],
   ['Daily coaching & streaks', 'yes', 'partial', 'no'],
   ['WHO / NASM / ACSM standards', 'yes', 'partial', 'yes'],
-  ['Cost after 1 year', '$119.88', '$60–130', '$4,680+'],
+  ['Cost after 1 year', '$119.88', '$60–130', 'Varies — billed per visit'],
   ['Ready in', '~1 minute', 'instant', '2–6 weeks wait'],
 ];
 
@@ -209,7 +209,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
         <div className="text-center mb-12">
           <motion.div {...fadeUp()}>
             <div className="text-[11px] uppercase tracking-[0.25em] text-red-400/70 font-bold mb-3">The uncomfortable truth</div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">9 out of 10 diets fail — <span className="text-red-400/90">and it was never your fault</span></h2>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Most diets fail — <span className="text-red-400/90">because they were never built for your life</span></h2>
             <p className="mt-4 text-white/50 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
               The industry sells you plans that were never designed for your body, your city, or your life — and never checks its own work.
             </p>
@@ -385,7 +385,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
           </div>
         </motion.div>
         <p className="mt-4 text-center text-[11px] text-white/30">
-          Human dietitian cost assumes ~$90/session at 4+ sessions/year plus a 2–6 week waitlist.
+          A registered dietitian remains the gold standard for medical nutrition therapy. Dietitian pricing and availability vary by provider; multi-week waitlists are common.
         </p>
       </section>
 

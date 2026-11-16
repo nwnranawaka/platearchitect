@@ -42,6 +42,10 @@ model Profile {
   email          String?
   whatsapp       String? // E.164 digits
   emailOptOut    Boolean   @default(false)
+  // Audit 2026-11: explicit health-data consent (privacy page promise made real)
+  consentAt      DateTime?
+  // Audit 2026-11: vulnerable-population guard input — no | pregnant | breastfeeding
+  pregnancy      String?
   // Social login identity (linked on first social sign-in by verified email)
   authProvider   String? // google | facebook | apple
   authSubject    String? // provider user id
@@ -135,13 +139,20 @@ model Recipe {
 model ScarcityState {
   id              String   @id @default("singleton")
   totalSpots      Int      @default(500)
-  claimed         Int      @default(376)
+  // AUDIT 2026-11 honesty fix: defaults were legacy fake counters (376/91).
+  // A freshly created row must start at REAL zeros — displayed claimed =
+  // stored + real paid Payment rows (scarcity.ts), never seeded urgency.
+  claimed         Int      @default(0)
   lifetimeSpots   Int      @default(100)
-  lifetimeClaimed Int      @default(91)
+  lifetimeClaimed Int      @default(0)
   campaignStart   DateTime @default(now())
   // 48h founder flash deadline override (ISO) — set from the cockpit so the
   // window can be armed/re-armed WITHOUT a redeploy. Null → LAUNCH_ENDS_AT var.
   launchEndsAt    String?
+  // Audit 2026-11 (P1-9): configurable campaign START (ISO). Null →
+  // LAUNCH_STARTS_AT var → null (= already started). The window is
+  // [startsAt, endsAt) and BOTH boundaries gate checkout fail-closed.
+  launchStartsAt  String?
   updatedAt       DateTime @updatedAt
 }
 
@@ -168,11 +179,19 @@ model Payment {
   id         String   @id @default(cuid())
   profileId  String   @unique
   profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  provider   String   @default("stripe") // stripe | demo
+  provider   String   @default("stripe") // stripe | bank | demo
   amountCents Int     @default(500)
   currency   String   @default("usd")
-  status     String   @default("pending") // pending | paid | failed
+  // AUDIT 2026-11: full lifecycle — pending (awaiting bank slip) → paid →
+  // refunded (charge.refunded webhook / admin refund) | rejected (bank slip
+  // rejected) | cancelled (subscription deleted). refund/cancel REVOKE
+  // entitlement (profile.isPaid=false) per the 7-day money-back policy.
+  status     String   @default("pending") // pending | paid | rejected | refunded | cancelled
   sessionRef String?
+  // AUDIT 2026-11: Stripe payment_intent id (set from checkout.session.completed)
+  // so charge.refunded webhooks can find the row; method = card | link | bank.
+  paymentIntentId String?
+  method     String?
   createdAt  DateTime @default(now())
 }
 

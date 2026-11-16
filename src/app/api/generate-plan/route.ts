@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { sessionOwnsProfile } from '@/lib/social-auth';
+import { clientKey, rateLimit } from '@/lib/rate-limit';
 import { buildPlanFromDatabase } from '@/lib/plan-builder';
 import { runDeterministicAudit, autoRepairDays, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
 import { buildNutritionStrategy } from '@/lib/vital-signals';
@@ -56,6 +58,12 @@ export async function POST(req: NextRequest) {
   try {
     const { profileId } = (await req.json()) as { profileId?: string };
     if (!profileId) return NextResponse.json({ error: 'profileId required' }, { status: 400 });
+    // AUDIT P0-2 + P1: generation is a 60-120s compute + welcome-email
+    // path — ownership-guarded and IP-rate-limited against flooding.
+    if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    if (!rateLimit(clientKey(req, 'generate-plan'), 5, 60 * 60_000)) {
+      return NextResponse.json({ error: 'Too many generations this hour' }, { status: 429 });
+    }
 
     const p = await db.profile.findUnique({ where: { id: profileId }, include: { plan: true } });
     if (!p) return NextResponse.json({ error: 'Profile not found' }, { status: 404 });

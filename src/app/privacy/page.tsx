@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         {
           heading: 'AI processing — full disclosure',
           paragraphs: [
-            'This product is built around artificial intelligence, and we say so plainly. Your assessment and Deep Health Scan answers are sent to our AI engine, which generates your meal plan, and to an independent AI auditor that verifies the plan before delivery. AI systems are statistical by nature: although we run automated verification (27 accuracy, safety and signal-alignment checks plus an AI clinical review), we cannot guarantee that any generated plan is free of errors. Treat every output as general nutrition information, verify it against your own judgment, and consult a healthcare professional for medical decisions.',
+            'This product is built around artificial intelligence, and we say so plainly. Your assessment and Deep Health Scan answers are sent to our AI engine, which generates your meal plan, and to an independent AI auditor that verifies the plan before delivery. AI systems are statistical by nature: although we run automated verification (29 accuracy, safety and signal-alignment checks plus an AI clinical review), we cannot guarantee that any generated plan is free of errors. Treat every output as general nutrition information, verify it against your own judgment, and consult a healthcare professional for medical decisions.',
           ],
         },
         {

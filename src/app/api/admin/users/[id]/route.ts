@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin-auth';
+import { isCheckoutPlan } from '@/lib/stripe';
+import { amountCentsFor, type CheckoutPlan } from '@/lib/pricing';
+import { claimSpot, claimLifetimeSeat } from '@/lib/scarcity';
+import { emitFounderActivationOnce, sendReceiptForPlan } from '@/lib/stripe-webhook';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -57,18 +61,73 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-/** POST /api/admin/users/[id] { action } — grant_paid | revoke_paid | delete. */
+/** POST /api/admin/users/[id] { action, plan? } — payment lifecycle (audit P1-4):
+ *  grant_paid (legacy alias of bank_approve) · bank_pending · bank_approve ·
+ *  bank_reject · refund_paid · revoke_paid · delete.
+ *
+ *  Bank transfers arrive via WhatsApp slips (no in-app upload). The admin
+ *  records the outcome HERE so bank-paid founders get a REAL Payment row:
+ *  the 4543¢/302¢/999¢/29900¢ pool caps, revenue KPIs and receipt emails
+ *  all count them. Idempotent: re-approval never double-claims (the isPaid
+ *  guard + profileId-unique row). Reject/refund revoke entitlement. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const denied = await requireAdmin(req);
   if (denied) return denied;
   const { id } = await params;
-  const body = await req.json().catch(() => ({}) as { action?: string });
+  const body = await req.json().catch(() => ({} as { action?: string; plan?: string }));
   const action = body.action;
 
   try {
-    if (action === 'grant_paid') {
-      await db.profile.update({ where: { id }, data: { isPaid: true } });
-      return NextResponse.json({ ok: true, action: 'grant_paid' });
+    const BANK_STATUS: Record<string, string> = {
+      bank_pending: 'pending',
+      bank_approve: 'paid',
+      grant_paid: 'paid',
+      bank_reject: 'rejected',
+    };
+    if (action && BANK_STATUS[action]) {
+      const plan: CheckoutPlan = isCheckoutPlan(body.plan) ? body.plan : 'lifetime';
+      const p = await db.profile.findUnique({ where: { id }, select: { isPaid: true, country: true } });
+      if (!p) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+      const existing = await db.payment.findUnique({ where: { profileId: id } });
+      // Never overwrite a real card payment with a bank record.
+      if (existing && existing.method !== 'bank' && existing.status === 'paid') {
+        return NextResponse.json({ error: 'Profile already paid by card — use refund_paid instead' }, { status: 409 });
+      }
+
+      const amountCents = amountCentsFor(plan, 'global');
+      const status = BANK_STATUS[action]!;
+      await db.payment.upsert({
+        where: { profileId: id },
+        create: {
+          profileId: id, provider: 'bank', method: 'bank', amountCents, status,
+          sessionRef: `bank:${plan}`,
+          currency: 'usd',
+        },
+        update: { provider: 'bank', method: 'bank', amountCents, status, sessionRef: `bank:${plan}` },
+      });
+
+      if (status === 'paid' && !p.isPaid) {
+        await db.profile.update({ where: { id }, data: { isPaid: true } });
+        if (plan === 'lifetime') await claimLifetimeSeat().catch(() => {});
+        else if (plan === 'monthly') await claimSpot().catch(() => {});
+        if (plan === 'launch') await emitFounderActivationOnce(id);
+        await sendReceiptForPlan(id, plan);
+      }
+      if (status !== 'paid' && p.isPaid && (action === 'bank_reject')) {
+        // rejecting a transfer revokes (e.g. fake slip) — mirrors webhook policy
+        await db.profile.update({ where: { id }, data: { isPaid: false } });
+      }
+      return NextResponse.json({ ok: true, action, plan, amountCents });
+    }
+
+    if (action === 'refund_paid') {
+      const res = await db.payment.updateMany({
+        where: { profileId: id, status: 'paid' },
+        data: { status: 'refunded' },
+      });
+      await db.profile.update({ where: { id }, data: { isPaid: false } });
+      return NextResponse.json({ ok: true, action: 'refund_paid', paymentRowsUpdated: res.count });
     }
     if (action === 'revoke_paid') {
       await db.profile.update({ where: { id }, data: { isPaid: false } });

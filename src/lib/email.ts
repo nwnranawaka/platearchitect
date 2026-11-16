@@ -53,6 +53,23 @@ export async function alreadySent(profileId: string, type: string): Promise<bool
   return !!hit;
 }
 
+// ── SIGN-IN CODE (audit P0-1) ───────────────────────────────────
+// Small, self-contained template — no marketing layout, one job:
+// deliver the 6-digit mailbox proof for returning email-native users.
+export function authCodeEmail(firstName: string, code: string): string {
+  return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#0b0b0e;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0e;padding:32px 16px;">
+<tr><td align="center">
+<table role="presentation" width="420" cellpadding="0" cellspacing="0" style="max-width:420px;width:100%;background:#121218;border:1px solid rgba(200,241,105,0.18);border-radius:20px;padding:32px;text-align:center;">
+  <tr><td style="font-size:12px;letter-spacing:6px;color:#C8F169;font-weight:700;padding-bottom:14px;">PLATE&nbsp;ARCHITECT</td></tr>
+  <tr><td style="color:#ffffff;font-size:20px;font-weight:800;padding-bottom:10px;">Your sign-in code</td></tr>
+  <tr><td style="color:#c9cdd4;font-size:14px;line-height:1.6;padding-bottom:18px;">Hi ${firstName}, enter this code to continue. It expires in about 20 minutes.</td></tr>
+  <tr><td><div style="display:inline-block;background:rgba(200,241,105,0.1);border:1px solid rgba(200,241,105,0.35);border-radius:14px;padding:16px 28px;font-size:32px;font-weight:800;letter-spacing:8px;color:#C8F169;">${code}</div></td></tr>
+  <tr><td style="color:#6b7078;font-size:11px;line-height:1.6;padding-top:18px;">Didn't request this? Ignore it — your account is safe and nothing has changed.</td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
 /** HMAC unsubscribe token for an email.
  *  V3.1 rotation-safety: NEW tokens sign with SESSION_SECRET (stable across
  *  ADMIN_TOKEN rotations); verification accepts BOTH keys so links in emails
@@ -77,6 +94,38 @@ export async function verifyUnsubToken(token: string): Promise<string | null> {
     if ((await unsubHmac(k, email)) === token) return email;
   }
   return null;
+}
+
+// ── RECEIPT (audit P1-5) ────────────────────────────────────────
+// Fires once, server-side, on the first isPaid flip (webhook OR
+// checkout/verify) and on admin bank-transfer approval.
+export interface ReceiptData {
+  name: string;
+  email: string;
+  planName: string;      // offer display name (region-aware)
+  priceLabel: string;    // region-aware displayed price ("රු 14,900" / "$299")
+  chargeNote?: string;   // LK honesty line ("charged in USD ≈ $45.43")
+  cadence: string;       // "once · never pay again" | "/month"
+}
+
+export function receiptEmail(d: ReceiptData): { subject: string; html: string } {
+  const once = d.cadence.includes('once');
+  return {
+    subject: `Your Plate Architect receipt — ${d.planName} (${d.priceLabel})`,
+    html: layout({
+      preheader: `${d.planName} confirmed — your plan is unlocked.`,
+      title: `Payment received, ${esc(d.name)}.`,
+      bodyHtml: `
+        <p><strong style="color:#C8F169;">${esc(d.planName)}</strong> is confirmed and your app is fully unlocked — every module, every future update${once ? ', forever' : ''}.</p>
+        ${statRow([['Plan', esc(d.planName)], ['Amount', esc(d.priceLabel)], ['Billing', once ? 'one-time' : 'monthly']])}
+        ${d.chargeNote ? `<p style="color:#8b9099;font-size:12px;margin-top:14px;">${esc(d.chargeNote)}</p>` : ''}
+        <p style="margin-top:16px;">You can re-download your plan anytime, from any device — sign in with this email and your app restores itself.</p>
+        <p style="color:#8b9099;font-size:12px;">${once ? 'One-time purchase — you will never be charged again. ' : 'Cancel anytime in one tap. '}7-day money-back guarantee: reply to this email and we will make it right.</p>`,
+      ctaLabel: 'Open my plan →',
+      ctaUrl: SITE,
+      email: d.email,
+    }),
+  };
 }
 
 // ── BRANDED LAYOUT ──────────────────────────────────────────────
@@ -132,7 +181,7 @@ export function welcomeEmail(d: WelcomeData): { subject: string; html: string } 
       preheader: `Built from ${d.recipeCount} verified ${d.country} recipes and synced to live ${d.city} weather.`,
       title: `Your architecture is complete, ${esc(d.name)}.`,
       bodyHtml: `
-        <p>Your 7-day plan has been generated <strong style="color:#C9F5DB;">and audited</strong> — every day checked against 27 safety and accuracy gates before it reached you.</p>
+        <p>Your 7-day plan has been generated <strong style="color:#C9F5DB;">and audited</strong> — every day checked against ${d.auditTotal} safety and accuracy gates before it reached you.</p>
         ${statRow([['Daily target', `${d.kcal} kcal`], ['Protein', `${d.protein} g`], ['Carbs / Fat', `${d.carbs} / ${d.fat} g`], ['Water', `${d.water} L`]])}
         <p style="margin:18px 0 8px;">Built for <strong style="color:#ffffff;">${esc(d.city)}, ${esc(d.country)}</strong> from ${d.recipeCount} verified local recipes, synced to live weather — your ${esc(d.goal.replace('_', ' ').toLowerCase())} targets are computed on the NASM standard (Mifflin-St Jeor).</p>
         <p style="color:#8b9099;font-size:13px;">Audit certificate: ${d.auditPassed}/${d.auditTotal} checks passed · AI Audit Engine</p>`,

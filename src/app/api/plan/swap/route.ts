@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { sessionOwnsProfile } from '@/lib/social-auth';
 import { snapshotPlanRevision } from '@/lib/plan-revisions';
 import { rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { loadFilteredRecipes, recipeToMeal, scoreRecipe, scaleK, macroDistance, roleOf, roleValidForSlot, type R } from '@/lib/plan-builder';
@@ -67,6 +68,11 @@ export async function POST(req: NextRequest) {
     if (!profileId || !SLOT_ORDER.includes(slot) || !(day >= 1 && day <= 7)) {
       return NextResponse.json({ error: 'profileId, day (1-7) and slot are required' }, { status: 400 });
     }
+    // AUDIT P0-2: plan rewrites are ownership-guarded (same contract as
+    // plan/replace + plan/undo — a session can never re-audit another
+    // user's week). /swap-options re-exports this handler, so both
+    // endpoints are covered.
+    if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     const ctx = await loadContext(profileId);
     if (!ctx) return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     if (!ctx.plan) return NextResponse.json({ error: 'No plan to swap — generate one first' }, { status: 404 });

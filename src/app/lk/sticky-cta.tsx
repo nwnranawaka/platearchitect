@@ -38,7 +38,7 @@ export default function LkStickyCta() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
         <div className="min-w-0 text-[#FAF6EC]" style={{ fontFamily: "'Noto Sans Sinhala', 'Nirmala UI', system-ui, sans-serif" }}>
           <div className="truncate text-sm font-black text-[#C8F169] tabular-nums">
-            {livePrice ? `${formatLkr(livePrice)} · පැය 48` : 'ඇගයීම නොමිලේ'}
+            {livePrice ? `${formatLkr(livePrice)} · දින 15` : 'ඇගයීම නොමිලේ'}
           </div>
           <div className="truncate text-[10px] text-[#FAF6EC]/50">මිනිත්තු 4ක් · කාඩ්පතක් අවශ්‍ය නැත</div>
         </div>

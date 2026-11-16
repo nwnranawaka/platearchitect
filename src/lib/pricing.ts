@@ -78,7 +78,7 @@ export const LAUNCH = {
   lkr: 14_900,
   usd: 45.43,
   spots: 500,
-  hours: 48,
+  days: 15, // founder flash duration (2026-11-16: owner extended 48h → 15 days)
 } as const;
 
 /** Server-authoritative deadline (LAUNCH_ENDS_AT wrangler var, ISO). Invalid/absent → inactive. */
@@ -197,12 +197,12 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
   launch: {
     id: 'launch',
     name: 'Launch Lifetime',
-    badge: '48-HOUR FLASH · FIRST 500',
+    badge: '15-DAY FOUNDER FLASH · FIRST 500',
     price: LAUNCH.usd,
     priceLabel: formatUsd(LAUNCH.usd),
     anchor: formatUsd(LIFETIME.price),
     cadence: 'once · never pay again',
-    subline: `48-hour launch: full Lifetime access for the first 500 — then the price returns to ${formatUsd(LIFETIME.price)}`,
+    subline: `15-day founder flash: full Lifetime access for the first 500 — then the price returns to ${formatUsd(LIFETIME.price)}`,
     perks: [
       'Everything in Founder Membership — forever',
       'ALL future modules free (adaptive engine, sport protocols, illness support)',
@@ -210,7 +210,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'Priority AI queue & new-cuisine access',
       'One payment · zero renewals · 7-day money-back',
     ],
-    valueLine: `list ${formatUsd(LIFETIME.list)} · returns to ${formatUsd(LIFETIME.price)} after 48h`,
+    valueLine: `list ${formatUsd(LIFETIME.list)} · returns to ${formatUsd(LIFETIME.price)} after 15 days`,
     discountPct: 85,
   },
 };
@@ -275,12 +275,12 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
   launch: {
     id: 'launch',
     name: 'ජීවිත කාලික සාමාජිකත්වය',
-    badge: 'පැය 48 · පළමු 500',
+    badge: 'දින 15 · පළමු 500',
     price: LAUNCH.usd,
     priceLabel: formatLkr(LAUNCH.lkr),
     anchor: formatLkr(LK_LIFETIME.lkr),
     cadence: 'එක් වරක් · නැවත ගෙවීමක් නැත',
-    subline: 'පළමු 500ට — පැය 48ක් ඇතුළත',
+    subline: 'පළමු 500ට — දින 15ක් ඇතුළත',
     perks: [
       'ආරම්භක සාමාජිකත්වයේ සියල්ල — සදාකාලිකව',
       'අනාගත සියලු මොඩියුල නොමිලේ',

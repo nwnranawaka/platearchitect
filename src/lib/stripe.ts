@@ -62,7 +62,7 @@ export async function createStripeCheckout(opts: {
     if (isLaunch) {
       body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Launch Lifetime');
       body.set('line_items[0][price_data][product_data][description]',
-        `48-hour launch: one-time lifetime access (list $${LIFETIME.list}) — first 500, reverts to $${LIFETIME.price} after the window`);
+        `15-day founder flash: one-time lifetime access (list $${LIFETIME.list}) — first 500, reverts to $${LIFETIME.price} after the window`);
     } else {
       body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Lifetime Founder');
       body.set('line_items[0][price_data][product_data][description]',

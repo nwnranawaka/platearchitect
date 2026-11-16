@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/launch-offer — server truth for the 48-hour launch flash.
+ * GET /api/launch-offer — server truth for the founder flash window.
  * The client renders the countdown/seats from THIS response only (never
  * client-trusts a deadline). Checkout re-verifies the [start, end) window
  * + seat cap before minting a session — this endpoint is display-only.

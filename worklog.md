@@ -1046,3 +1046,6 @@ Stage Summary:
 - Phase-3: 14/14 defects fixed. Phase-4: 29-gate inventory validated; claims cleanup; MoH alignment documented.
 - Verification: tsc/eslint clean; 85/85 tests; cf:build GREEN (OPENNEXT_DISABLE_DEV_BINDINGS=1); live baseline: launch-offer 8/8, links-payments 26/26, verify-lk PASS, Lighthouse a11y/SEO/BP 100, CLS 0.000, 0 JS errors; slow-4G LCP ~6s (hero art — P2 srcset lever).
 - Campaign NOT activated: owner arms start+end via cockpit after PRODUCTION_RELEASE_CHECKLIST.md. GO = conditional (2 owner prerequisites).
+
+## 2026-11-16 (later) — FOUNDER OFFER EXTENDED TO 15 DAYS (owner request)
+- Window re-armed: endsAt 2026-12-01T12:51Z (was +48h). All 48-hour copy updated to දින 15 / 15-DAY across pricing badges+sublines, LaunchPopup, /lk card, founder-48 page+meta, sticky CTA, checkout error copy, Stripe product description, cockpit quick-buttons (+15d). LAUNCH.hours→LAUNCH.days. verify-launch-offer matcher modernized (FOUNDER FLASH badge) → 9/9 PASS ACTIVE-mode; e2e unchanged; deployed 8b401904.

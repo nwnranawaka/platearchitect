@@ -341,7 +341,7 @@ export default async function LkLanding() {
               <div className="god-panel god-panel-gold rounded-3xl p-6 relative overflow-hidden">
                 <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
                 <div className="flex items-center gap-2 text-xs font-bold text-[#C8F169] uppercase">
-                  පැය 48 · ආරම්භක ෆ්ලෑෂ්
+                  දින 15 · ආරම්භක ෆ්ලෑෂ්
                   <span className="ml-auto normal-case tracking-normal text-[10px] font-semibold text-white/50">පළමු {LAUNCH.spots}ට පමණයි</span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">

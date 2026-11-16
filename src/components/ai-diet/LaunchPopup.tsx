@@ -116,7 +116,7 @@ export default function LaunchPopup({ region = 'global', onCta, ctaHref }: Props
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-3 pb-[env(safe-area-inset-bottom,0px)]"
           onClick={() => setOpen(false)}
-          role="dialog" aria-modal="true" aria-label="48-hour launch offer"
+          role="dialog" aria-modal="true" aria-label="15-day founder launch offer"
         >
           <motion.div
             initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
@@ -131,7 +131,7 @@ export default function LaunchPopup({ region = 'global', onCta, ctaHref }: Props
             </button>
 
             <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#C8F169] uppercase">
-              <Flame className="h-4 w-4" /> 48-HOUR LAUNCH {lk ? '· පළමු 500' : '· FIRST 500'}
+              <Flame className="h-4 w-4" /> {lk ? 'ආරම්භක ෆ්ලෑෂ් · දින 15 · පළමු 500' : 'FOUNDER FLASH · 15 DAYS · FIRST 500'}
             </div>
 
             <div className="mt-4 flex items-baseline gap-2">
@@ -143,7 +143,7 @@ export default function LaunchPopup({ region = 'global', onCta, ctaHref }: Props
 
             <p className="mt-2 text-sm text-white/55 leading-relaxed">
               {lk
-                ? 'ජීවිත කාලික සාමාජිකත්වය — එක් වරක් · නැවත ගෙවීමක් නැත. පළමු 500ට — පැය 48ක් ඇතුළත.'
+                ? 'ජීවිත කාලික සාමාජිකත්වය — එක් වරක් · නැවත ගෙවීමක් නැත. පළමු 500ට — දින 15ක් ඇතුළත.'
                 : 'Full Lifetime access — one payment, never again. First 500 only, then the price returns to ' + formatUsd(LIFETIME.price) + '.'}
             </p>
 

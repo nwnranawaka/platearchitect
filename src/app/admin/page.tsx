@@ -293,18 +293,18 @@ export default function AdminPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setScarcityForm({ ...scarcityForm, launchStartsAt: new Date().toISOString(), launchEndsAt: new Date(Date.now() + 48 * 3600_000).toISOString() })}
+                      onClick={() => setScarcityForm({ ...scarcityForm, launchStartsAt: new Date().toISOString(), launchEndsAt: new Date(Date.now() + 15 * 24 * 3600_000).toISOString() })}
                       className="god-btn-ghost text-xs"
                     >
-                      Launch now · +48h
+                      Launch now · +15d
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setScarcityForm({ ...scarcityForm, launchEndsAt: new Date(Date.now() + 48 * 3600_000).toISOString() })}
+                      onClick={() => setScarcityForm({ ...scarcityForm, launchEndsAt: new Date(Date.now() + 15 * 24 * 3600_000).toISOString() })}
                       className="god-btn-ghost text-xs"
                     >
-                      End +48h from now
+                      End +15d from now
                     </Button>
                   </div>
                 </div>

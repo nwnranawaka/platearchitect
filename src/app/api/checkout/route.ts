@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       if (!state.live) {
         const reason = state.scheduled ? 'not started yet' : 'expired';
         return NextResponse.json(
-          { error: `The 48-hour launch offer is ${reason} — the standard founding offers are still available. දියත් කිරීමේ විශේෂ මිල දැනට ක්‍රියාත්මක නැත.` },
+          { error: `The founder flash offer is ${reason} — the standard founding offers are still available. ආරම්භක විශේෂ මිල දැනට ක්‍රියාත්මක නැත.` },
           { status: 410 },
         );
       }

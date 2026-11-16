@@ -179,7 +179,7 @@ export default function Founder48() {
         <div className="relative mx-auto grid max-w-5xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#C8F169]/35 bg-[#C8F169]/10 px-4 py-1.5 text-xs font-bold text-[#C8F169]">
-              FOUNDER LAUNCH · පැය 48 · පළමු 500
+              FOUNDER LAUNCH · දින 15 · පළමු 500
             </div>
             <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]">
               STOP GUESSING<br />WHAT TO EAT.
@@ -496,7 +496,7 @@ export default function Founder48() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <div className="min-w-0 text-[#FAF6EC]" style={{ fontFamily: SI_FONT }}>
             <div className="truncate text-sm font-black text-[#C8F169] tabular-nums">{formatLkr(LAUNCH.lkr)} <span className="text-[#FAF6EC]/40 line-through">{formatLkr(LK_LIFETIME.lkr)}</span></div>
-            <div className="truncate text-[10px] text-[#FAF6EC]/50">පැය 48 · පළමු 500 · {offer?.active ? `${hh}:${mm}:${ss}` : '—'}</div>
+            <div className="truncate text-[10px] text-[#FAF6EC]/50">දින 15 · පළමු 500 · {offer?.active ? `${hh}:${mm}:${ss}` : '—'}</div>
           </div>
           <a
             href={ctaHref}

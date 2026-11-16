@@ -1,4 +1,4 @@
-// 48-HOUR LAUNCH OFFER verification — mode-aware (V3.1):
+// FOUNDER FLASH OFFER verification — mode-aware (V3.1); accepts the 15-day badge since 2026-11-16:
 //  · ACTIVE window  → full truth + live checkout mint + popup render checks
 //  · EXPIRED window → asserts the honest fail-closed behavior instead:
 //      API reports active:false, checkout REFUSES 'launch' (410/400),
@@ -44,7 +44,7 @@ if (offer?.active === true) {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-launch-popup="1"]', { timeout: 12000 });
     const popupText = (await page.textContent('[data-launch-popup="1"]')) ?? '';
-    ok('popup renders on landing (mobile)', popupText.includes('48-HOUR'), popupText.slice(0, 50).replace(/\s+/g, ' '));
+    ok('popup renders on landing (mobile)', popupText.includes('FOUNDER FLASH') || popupText.includes('48-HOUR'), popupText.slice(0, 50).replace(/\s+/g, ' '));
     ok('popup shows launch price', popupText.includes('45.43'));
     const cta = await page.$('[data-launch-popup="1"] button.god-btn-gold');
     const box = await cta?.boundingBox();

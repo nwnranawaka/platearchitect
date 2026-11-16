@@ -3,7 +3,7 @@
 ## Mission
 Premium, subscription nutrition app: audited, weather-aware, NASM-standard
 7-day meal plans from foods actually sold in the user's country. Structural
-claim: nothing reaches the user without the 27-gate audit engine. Full
+claim: nothing reaches the user without the 29-gate audit engine. Full
 system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
 `worklog.md` + `docs/`.
 
@@ -52,7 +52,7 @@ system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
 - **Recipes: 147 total, 66 Sri Lankan** (SL daily-use pack seeded 2026-09-16 via
   scripts/seed-sl-recipes.mjs — codepoint-guarded Sinhala; d1-seed.sql appended).
   Liked-food picker allows 20 (candidates API returns 40, slot-spread 12).
-- Smoke test: `GET /api/health` → `ok:true, database:ok, recipes:147`.
+- Smoke test: `GET /api/health` → `ok:true, database:ok, recipes:171`.
 - **Sri Lanka market** (cont.): bank-transfer path — Sampath/Geniuzlab/111714004889, Ref=user email, slip→WhatsApp 0719577777, upgrade via cockpit grant_paid. Geo: middleware routes bare / from LK IPs to /lk once (pa_geo cookie; queries never redirected). wrangler assets html_handling:none (GSC file needs exact .html 200).
 - **Pre-launch audit harness**: node scripts/run-all-audits.mjs runs the full
   suite (15) sequentially and MUST be green before any release: audit-surface.mjs
@@ -253,11 +253,11 @@ system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
 1. `npx tsc --noEmit` clean + `npx eslint src` clean.
 2. `npm run cf:build` succeeds; `node scripts/e2e-live.mjs` walks the live
    funnel green (health → profile → plan → scarcity → checkout → export).
-3. `/api/health` reports `ok:true` with `recipes:147` post-deploy.
+3. `/api/health` reports `ok:true` with `recipes:171` post-deploy.
 4. Any claim on the landing page maps to a built capability.
 5. Docs updated in the same change (this file + docs/ + worklog.md).
 
-## NUTRITION ENGINE V2 BRANCH (2026-09-24 — NOT merged, NOT deployed)
+## NUTRITION ENGINE V2 BRANCH (Phase 0+1 MERGED into v3/smart-plate 2026-10 — production runs the 29-gate engine; phases 2-17 remain designed-not-implemented)
 Branch `feature/nutrition-engine-v2-phase1` (checkpoint tag `checkpoint-pre-phase-1-20260924` = commit
 13bc8c6 snapshotting the entire production tree). Phase 1 hardening, code-only (no schema/DB changes):
 meal roles + hard slot×role validator; SRI_LANKA_V1 culture hard filter for cuisinePref=local; cross-slot
@@ -274,3 +274,11 @@ Docs: docs/ARCHITECT_PROTOCOL.md + PROJECT_STATE/NUTRITION_ENGINE_V2/CULTURAL_EN
 FOOD_DATA_PROVENANCE/FAMILY_ARCHITECT/MIGRATION_PLAN/TEST_MATRIX/KNOWN_ISSUES/CHANGELOG/CURRENT_CHECKPOINT
 + docs/decisions/ADR-0001..0006. Phases 2-17 designed, not implemented. Do NOT deploy this branch without
 the Phase 17 release gates (incl. the 15 live audit suites on staging).
+
+## PRODUCTION AUDIT 2026-11 (branch release/audit-2026-11-16, commit cf2f108 — NOT yet deployed)
+Full report set: docs/audit-2026-11/ (11 deliverables). Summary: 3 P0 + 10 P1 fixed in code.
+- SECURITY: mailbox-code verified email login (auth-codes.ts + /api/auth/verify; AccountGate code step — returning email-native users need the 6-digit code; social binds by provider-verified email); ownership guards on plan/swap/checkin/export/photolog/plate.*/generate-plan/checkout/email-event (export+photos = bound-session-only); rate limits (rate-limit.ts) on 7 endpoints; admin login timing-safe+limiter; CSP+COOP; strict EMAIL_RE + unsubscribe escaping; .dev.vars/.env/.audit-*.json UNTRACKED (rotate ADMIN_TOKEN again — tracked-era value compromised); ScarcityState defaults 376/91 → 0.
+- PAYMENTS: stripe-webhook.ts core (hermetic-tested): charge.refunded + customer.subscription.deleted REVOKE (Payment status refunded/cancelled, isPaid=false, 7-day policy); subscription_data.metadata; Payment.paymentIntentId/method; receipt email exactly-once; checkout/verify = payment_status only; bank lifecycle admin actions bank_pending/approve/reject + refund_paid (real Payment rows — pool/revenue count bank founders; grant_paid aliased).
+- CAMPAIGN: configurable [start,end) window (LAUNCH_STARTS_AT + ScarcityState.launchStartsAt cockpit override; launchWindow/launchOfferState single source gates display AND checkout); /lk server-rendered launch card (රු14,900 only while live, Colombo deadline disclosed); founder-48 scheduled state; LaunchPopup anchor = LK_LIFETIME.lkr; cockpit gains START field + "Launch now · +48h". NOT ACTIVATED — owner arms via FOUNDER_CAMPAIGN_ACTIVATION_GUIDE.md.
+- PHASE-3/4: all 14 listed defects fixed (seats-'9' flicker, 27→29 legal/meta/email, සති 7→දින 7, /lk lang=si + localized OG, #assessment-cta anchors, 1:23/under-90s video copy, 4-min canonical, /lk demo+calculator before pricing, sticky CTA, claims cleanup, RECIPE_COUNT=171 single source); vulnerable-population guards in nasm.ts (pregnancy/breastfeeding/minor/BMI<17.5/kidney → maintenance-only, no keto, conservative protein caps; kidney_disease ConditionSign + pregnancy question + explicit consent checkbox → Profile.consentAt).
+- TESTS 85/85 (new: vulnerable-populations 8, payment-lifecycle 7, campaign-window 5; helpers/server-lib.mjs). e2e-live.mjs now carries session cookies. Build: OPENNEXT_DISABLE_DEV_BINDINGS=1 npm run cf:build (needed when wrangler auth lacks the deploy account — Cloudflare 7403 observed 2026-11-16; also blocks remote D1 ops until owner re-auths). Resend delivery still unverified (email flows fail-closed). Stripe webhook must ADD charge.refunded. D1 migration prisma/migration-2026-11-audit.sql applied LOCAL; apply REMOTE before deploy.

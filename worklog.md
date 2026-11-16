@@ -1039,3 +1039,10 @@ Stage Summary:
 - ScarcityState.launchEndsAt set to now+48h (=2026-10-29T13:10Z approx) via the documented no-redeploy override; /api/launch-offer active:true, seats 500/500 (real paid-4543 count = 0).
 - Verified: verify-launch-offer ACTIVE mode 9/9 (incl. live cs_live session mint, amount gate 4543c, unpaid grants nothing, popups on / and /lk with 48px CTA) + founder-48 page 4/4 (countdown live, රු14,900, LKR popup). Test profile purged.
 - Checkout fail-closed gate + popup suppression automatically follow the same launchDeadline() helper — expiry reverts everything with zero action.
+## 2026-11-16 — PRODUCTION AUDIT & FOUNDER CAMPAIGN READINESS (branch release/audit-2026-11-16, cf2f108)
+- Full protocol audit (11 phases, 11 deliverables in docs/audit-2026-11/). 3 P0 + 10 P1 + 12 P2 found; P0s and P1s fixed in code (owner-env items remain: wrangler deploy-account auth [7403 observed], Resend DNS verify, ADMIN_TOKEN re-rotation).
+- P0: account-takeover chain closed (mailbox 6-digit codes, provider-aware binding, AccountGate code step); health-data IDOR on 10 routes closed (export/photos bound-session-only); git-tracked .dev.vars/.env/.audit-*.json untracked (no live PII found; rotate ADMIN_TOKEN).
+- P1: rate limits ×7, CSP+COOP, admin-login timing-safe, refund/cancel revocation + subscription metadata + receipts, bank-transfer lifecycle with REAL Payment rows, campaign [start,end) window, /lk campaign pricing card, vulnerable-population engine guards (pregnancy/minor/underweight/kidney), explicit health consent (consentAt).
+- Phase-3: 14/14 defects fixed. Phase-4: 29-gate inventory validated; claims cleanup; MoH alignment documented.
+- Verification: tsc/eslint clean; 85/85 tests; cf:build GREEN (OPENNEXT_DISABLE_DEV_BINDINGS=1); live baseline: launch-offer 8/8, links-payments 26/26, verify-lk PASS, Lighthouse a11y/SEO/BP 100, CLS 0.000, 0 JS errors; slow-4G LCP ~6s (hero art — P2 srcset lever).
+- Campaign NOT activated: owner arms start+end via cockpit after PRODUCTION_RELEASE_CHECKLIST.md. GO = conditional (2 owner prerequisites).

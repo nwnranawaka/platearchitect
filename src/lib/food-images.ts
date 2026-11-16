@@ -1,8 +1,13 @@
 // ─────────────────────────────────────────────────────────────
 // FOOD PHOTOGRAPHY — exact per-recipe images for every recipe in
-// the database (src/lib/recipe-images.json, dish-authentic and
-// URL-validated), then keyword-curated photos for AI-generated
-// meals, then emoji-gradient safe fallbacks.
+// the database (src/lib/recipe-images.json), then keyword-curated
+// photos for AI-generated meals, then emoji-gradient safe
+// fallbacks.
+// AUDIT 2026-11: ALL images are now SELF-HOSTED under
+// /images/foods/ — the previous z-cdn.chatglm.cn URLs all 404'd
+// (third-party cache expiry; the same failure killed the 2026-09-22
+// hero), which left every meal card without a photo. 30 dishes +
+// category plates were generated and shipped in public/images/foods.
 // ─────────────────────────────────────────────────────────────
 import type { MealType } from './types';
 import RECIPE_IMAGES from './recipe-images.json';
@@ -10,16 +15,16 @@ import RECIPE_IMAGES from './recipe-images.json';
 export interface FoodImage { url: string; alt: string }
 
 const IMG = {
-  chicken: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fe62d3f4751b.jpg',
-  salmon: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1d4e6ba69b61.jpg',
-  salad: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4a4cb3d5e48c.jpg',
-  curry: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d815fc383e8b.jpg',
-  stew: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1b421cb86075.jpg',
-  breakfast: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/51fa5697ad01.jpg',
-  smoothie: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/69285427d2e8.jpg',
-  steak: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1176c912f8ab.jpg',
-  noodles: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dd6359889038.jpg',
-  poke: 'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3860c39f125a.jpg',
+  chicken: '/images/foods/cat-chicken.jpg',
+  salmon: '/images/foods/cat-fish.jpg',
+  salad: '/images/foods/cat-salad.jpg',
+  curry: '/images/foods/cat-curry.jpg',
+  stew: '/images/foods/cat-stew.jpg',
+  breakfast: '/images/foods/cat-breakfast.jpg',
+  smoothie: '/images/foods/cat-smoothie.jpg',
+  steak: '/images/foods/cat-steak.jpg',
+  noodles: '/images/foods/cat-noodles.jpg',
+  poke: '/images/foods/cat-bowl.jpg',
 } as const;
 
 const KEYWORD_MAP: [RegExp, string][] = [
@@ -58,4 +63,4 @@ export function foodImage(name: string, slot: MealType): FoodImage {
   return { url: SLOT_FALLBACK[slot] ?? IMG.salad, alt: name };
 }
 
-export const HERO_IMAGE = IMG.breakfast; // hero backdrop (2026-09-22: previous CDN url expired)
+export const HERO_IMAGE = IMG.breakfast; // hero backdrop (self-hosted since 2026-11-16)

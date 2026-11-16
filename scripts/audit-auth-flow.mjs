@@ -39,17 +39,25 @@ const prof = await jpost('/api/profile', {
 const boundCookie = cookieOf(prof.setCookie, 'pa_user');
 ok('assessment response re-mints BOUND cookie', prof.status === 200 && !!prof.body?.profileId && !!boundCookie?.startsWith('pa_user=p.'), boundCookie?.slice(0, 16) + '…');
 
-// 4. me with the ORIGINAL pending cookie (old device) → auto-upgrade to bound
+// 4. AUDIT 2026-11 (P0-1 fix): an UNVERIFIED email-native pending session
+//    must NEVER auto-upgrade when its email matches an existing profile —
+//    that equality check was the account-takeover hole. It stays pending
+//    with NO profile payload until /api/auth/verify proves the mailbox.
 const me2 = await jget('/api/auth/me', pendingCookie ?? undefined);
-ok('me: pending auto-upgrades when profile exists', me2.body?.session?.kind === 'bound' && me2.body.session.profile?.id === prof.body.profileId, `upgraded=${me2.body?.session?.upgradedFromPending ?? false}`);
-const upgradedCookie = cookieOf(me2.setCookie, 'pa_user');
-ok('me: upgrade re-mints bound cookie', !!upgradedCookie?.startsWith('pa_user=p.'));
+ok('me: unverified pending does NOT auto-bind to existing profile (P0-1 fix)', me2.body?.session?.kind === 'pending' && !me2.body.session.profile, `kind=${me2.body?.session?.kind}`);
 
-// 5. returning user on a fresh device: NEW pending session, same email → bound
+// 4b. a WRONG code must be rejected (fail-closed)
+const badVerify = await jpost('/api/auth/verify', { code: '000000' }, pendingCookie ?? undefined);
+ok('verify: wrong code rejected', badVerify.status === 400);
+
+// 5. returning user on a fresh device: NEW pending session, same email →
+//    server responds codeRequired:true (mailbox proof required) and the
+//    pending cookie still mints (so the client can collect the code).
 const reg2 = await jpost('/api/auth/email', { name: 'Auth Flow', email });
 const freshPending = cookieOf(reg2.setCookie, 'pa_user');
+ok('fresh login (same email) demands mailbox proof', reg2.body?.codeRequired === true && !!freshPending?.startsWith('pa_user=n.'), `codeRequired=${reg2.body?.codeRequired}`);
 const me3 = await jget('/api/auth/me', freshPending ?? undefined);
-ok('fresh login (same email) lands on existing profile', me3.body?.session?.kind === 'bound' && me3.body.session.profile?.id === prof.body.profileId);
+ok('fresh pending (unverified) yields no profile data', me3.body?.session?.kind === 'pending' && !me3.body.session.profile, `kind=${me3.body?.session?.kind}`);
 
 // 6. plan is reachable for the bound session's profile
 const plan = await jget(`/api/plan?profileId=${prof.body.profileId}`);

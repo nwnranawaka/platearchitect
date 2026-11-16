@@ -47,7 +47,7 @@ const prof = await post('/api/profile', {
 });
 const profileId = prof.body?.profileId;
 ok('profile created with targets', prof.status === 200 && !!profileId && prof.body?.targets?.calories > 0, `kcal=${prof.body?.targets?.calories}`);
-ok('session bound to profile (pending adopted)', jar.has('pa_user') && (prof.body?.resumed ?? true) && !/^[np]\./.test([...jar.values()].find(v => v.includes('.')) ?? ''), `resumed=${prof.body?.resumed}`);
+ok('session bound to profile (pending adopted)', (jar.get('pa_user') ?? '').startsWith('p.'), `cookie=${(jar.get('pa_user') ?? 'NONE').slice(0, 2)}…`);
 ok('city weather attached', !!prof.body?.weather?.temperature, `${prof.body?.weather?.temperature}Â°C`);
 if (!profileId) process.exit(1);
 

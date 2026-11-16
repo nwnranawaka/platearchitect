@@ -32,10 +32,11 @@ export async function POST(req: NextRequest) {
   if (name.length < 2 || !EMAIL_RE.test(email)) {
     return NextResponse.json({ error: 'Enter your name and a valid email' }, { status: 400 });
   }
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(USER_COOKIE, await mintEmailSession(email, name), cookieOpts(30 * 86400));
-
-  // Returning-user detection: an existing profile requires mailbox proof.
+  // AUDIT hotfix 2026-11-16: the cookie MUST ride the RETURNED response —
+  // an earlier draft set it on a discarded object, so email registration
+  // silently lost its session cookie in production. Build the payload
+  // FIRST (returning-user detection), then attach the cookie to the
+  // response that actually goes out.
   let codeRequired = false;
   try {
     const existing = await db.profile.findFirst({ where: { email }, select: { id: true, fullName: true } });
@@ -53,5 +54,7 @@ export async function POST(req: NextRequest) {
     }
   } catch { /* code challenge is best-effort; binding stays locked without it */ }
 
-  return NextResponse.json({ ok: true, codeRequired }, { headers: { 'Cache-Control': 'no-store' } });
+  const res = NextResponse.json({ ok: true, codeRequired }, { headers: { 'Cache-Control': 'no-store' } });
+  res.cookies.set(USER_COOKIE, await mintEmailSession(email, name), cookieOpts(30 * 86400));
+  return res;
 }

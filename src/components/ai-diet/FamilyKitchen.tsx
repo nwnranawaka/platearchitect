@@ -106,7 +106,7 @@ export default function FamilyKitchen({ profile }: { profile: ProfileSummary }) 
           <Users className="h-3 w-3" /> {L('FAMILY KITCHEN · BETA', 'පවුලේ මුළුතැන්ගෙය · බීටා')}
         </div>
         <h2 className="god-heading mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-          {L('One pot. Every plate its own.', 'එක වෑද්දක්. හැම පිඟක්ම තමන්ගේම.')}
+          {L('One pot. Every plate its own.', 'එකම මුට්ටියයි. හැම පිඟානක්ම තමන්ගේම.')}
         </h2>
         <p className="mt-1.5 text-sm text-white/50">
           {L(

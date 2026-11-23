@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import {
   Activity, Users2, CreditCard, Megaphone, LogOut, Search, ChevronLeft, ChevronRight,
   ShieldCheck, Trash2, KeyRound, RefreshCw, Eye, X, CheckCircle2, AlertTriangle,
-  MessageCircle,
+  MessageCircle, Lock,
 } from 'lucide-react';
 import SupportInbox, { type SupportMsg } from './SupportInbox';
 
@@ -128,11 +128,15 @@ export default function AdminPage() {
       {/* header */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-black/50 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#C8F169] to-[#7CB23D] flex items-center justify-center font-black text-black">A</div>
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-auto rounded-xl bg-[#0B2E1F] p-1.5 border border-[#C8F169]/25 flex items-center justify-center">
+              <img src="/brand/founder-logo.png" alt="PlateArchitect" width={40} height={28} className="h-7 w-auto block" draggable={false} />
+            </div>
             <div>
-              <div className="font-bold text-sm">Plate Architect <span className="god-text-gold">Cockpit</span></div>
-              <div className="text-[10px] text-white/35">operator console · {overview ? new Date(overview.generatedAt).toLocaleTimeString() : '…'}</div>
+              <div className="font-bold text-sm tracking-tight flex items-center gap-1.5 font-['Space_Grotesk']">
+                PlateArchitect <span className="text-[#C8F169] text-xs px-1.5 py-0.5 rounded bg-[#C8F169]/10 border border-[#C8F169]/20">COCKPIT</span>
+              </div>
+              <div className="text-[10px] text-white/40 font-mono">operator console · {overview ? new Date(overview.generatedAt).toLocaleTimeString() : '…'}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -454,18 +458,74 @@ function LoginScreen({ onOk }: { onOk: () => void }) {
     if (r.ok) onOk(); else setErr('Invalid operator token');
   };
   return (
-    <div className="min-h-screen bg-[#07180F] flex items-center justify-center px-4">
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="god-panel rounded-3xl p-8 w-full max-w-sm">
-        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#C8F169] to-[#7CB23D] flex items-center justify-center font-black text-black text-xl mb-4">A</div>
-        <h1 className="font-bold text-lg mb-1">Operator login</h1>
-        <p className="text-xs text-white/40 mb-5">Plate Architect cockpit — authorized operators only. All actions are server-authoritative.</p>
-        <div className="flex items-center gap-2 mb-3 text-[11px] text-white/35"><ShieldCheck className="h-3.5 w-3.5 text-[#8FE8B0]" /> HMAC-signed session · 12h · httpOnly</div>
-        <Input type="password" value={token} onChange={e => setToken(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()}
-          placeholder="ADMIN_TOKEN" className="bg-white/5 border-white/10 rounded-xl mb-3 font-mono" />
-        {err && <div className="text-red-400 text-xs mb-3">{err}</div>}
-        <Button onClick={go} disabled={busy || !token} className="god-btn-gold w-full font-semibold rounded-xl h-11">
-          {busy ? 'verifying…' : <><KeyRound className="h-4 w-4 mr-1.5" /> Unlock cockpit</>}
-        </Button>
+    <div className="min-h-screen bg-[#06170e] relative overflow-hidden flex items-center justify-center px-4">
+      {/* ambient spotlights (Stitch: admin_command_vault_login_desktop) */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(11,36,22,0.65),rgba(6,23,14,0.98))] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#C8F169]/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#C8F169]/10 rounded-full blur-3xl pointer-events-none" />
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 w-full max-w-md">
+        {/* top security ticker */}
+        <div className="w-full mb-6 flex items-center justify-between px-4 py-2 rounded-full bg-[#021109]/80 backdrop-blur-md border border-white/5">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C8F169] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C8F169]" />
+            </span>
+            <span className="text-[10px] uppercase tracking-widest font-mono text-white/50">Node 04 · Metabolic Cloud</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#C8F169]" />
+            <span className="text-[10px] font-mono font-semibold text-[#C8F169]">29-Gate Active</span>
+          </div>
+        </div>
+        {/* command vault container */}
+        <div className="w-full rounded-3xl bg-[#0B2416]/85 backdrop-blur-2xl border border-white/10 p-8 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#C8F169]/40 to-transparent" />
+          {/* official emblem + clearance badge + vault typography */}
+          <div className="flex flex-col items-center text-center mb-6">
+            <div className="relative flex items-center justify-center w-20 h-20 rounded-3xl bg-[#0B2E1F]/80 border border-[#C8F169]/30 shadow-[0_0_25px_rgba(200,241,105,0.15)] mb-3">
+              <img
+                src="/brand/founder-logo.png"
+                alt="PlateArchitect Official Emblem"
+                width={64}
+                height={48}
+                className="h-12 w-auto block drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+                draggable={false}
+              />
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E5A93C] animate-pulse" />
+              <span className="text-[10px] uppercase tracking-widest font-mono text-white/60">Restricted Console • Level 4</span>
+            </div>
+            <h1 className="font-bold text-xl uppercase tracking-tight text-white font-['Space_Grotesk']">PlateArchitect Vault</h1>
+            <p className="text-xs text-white/45 mt-0.5">Clinical Command &amp; Revenue Settlement Engine</p>
+          </div>
+          {/* security credential status pill */}
+          <div className="mt-6 flex items-center justify-between p-3 rounded-full bg-[#021109]/80">
+            <div className="flex items-center gap-2 pl-2">
+              <Lock className="h-4 w-4 text-[#8FE8B0]" />
+              <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-white/80">29-Gate Telemetry MFA</span>
+            </div>
+            <div className="flex items-center gap-1.5 pr-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C8F169] animate-pulse" />
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#C8F169]">Terminal Monitored</span>
+            </div>
+          </div>
+          {/* vault credential field */}
+          <div className="mt-6">
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-white/45 mb-2">Operator Passkey</label>
+            <Input type="password" value={token} onChange={e => setToken(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()}
+              placeholder="ADMIN_TOKEN" className="bg-[#021109]/80 border-white/10 rounded-2xl mb-3 font-mono text-sm h-12 focus:border-[#C8F169] focus:ring-1 focus:ring-[#C8F169]/40" />
+            {err && <div className="text-red-400 text-xs mb-3">{err}</div>}
+            <Button onClick={go} disabled={busy || !token}
+              className="w-full h-12 rounded-full bg-[#C8F169] text-black font-bold uppercase tracking-wide text-sm shadow-lg shadow-[#C8F169]/20 hover:bg-[#b5e053] border-0 disabled:opacity-50">
+              {busy ? 'verifying…' : <><KeyRound className="h-4 w-4 mr-1.5" /> Unlock Vault</>}
+            </Button>
+          </div>
+          <div className="mt-4 flex items-center gap-2 text-[10px] text-white/30 font-mono">
+            <ShieldCheck className="h-3 w-3 text-[#8FE8B0]" /> HMAC-signed session · 12h · httpOnly · all actions server-authoritative
+          </div>
+        </div>
       </motion.div>
     </div>
   );

@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   ChevronLeft, ChevronRight, CloudSun, Droplets, Flame, UtensilsCrossed,
-  BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck,
+  BookOpen, Check, Sparkles, Star, LogOut, Trophy, Gauge, BadgeCheck, Footprints,
   Activity, AlertTriangle, ArrowUpRight, MinusCircle, Clock3, ShieldAlert,
   RefreshCw, Heart, X, MessageCircle, Send, ChefHat, Users,
 } from 'lucide-react';
@@ -24,6 +24,7 @@ import { foodImage, HERO_IMAGE } from '@/lib/food-images';
 import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
 import { COUNTRIES } from '@/lib/countries';
 import CoachTab from './CoachTab';
+import { Input } from '@/components/ui/input';
 import SmartPlate from './SmartPlate';
 import FamilyKitchen from './FamilyKitchen';
 import AuditStatusBanner from './AuditStatusBanner';
@@ -97,6 +98,41 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportMsg, setSupportMsg] = useState('');
   const [supportBusy, setSupportBusy] = useState(false);
+
+  // ── Stitch desktop rails: adherence + NEAT steps + hydration (V3 grid) ──
+  const [streakInfo, setStreakInfo] = useState<{ streak: number; days: Set<string> }>({ streak: 0, days: new Set() });
+  const today = new Date().toISOString().slice(0, 10);
+  const waterGoal = Math.max(4, Math.ceil((profile.waterTarget || 2) / 0.25)); // 250ml glasses
+  const [glasses, setGlasses] = useState(0);
+  const [steps, setSteps] = useState(0);
+  useEffect(() => {
+    fetch(`/api/checkin?profileId=${profile.id}`)
+      .then((r) => r.json())
+      .then((j) => {
+        const days = new Set<string>((j.recent ?? []).map((row: { date: string }) => row.date));
+        setStreakInfo({ streak: j.streak ?? 0, days });
+      })
+      .catch(() => {});
+    // deferred one frame — sync setState in an effect cascades renders
+    const t = setTimeout(() => {
+      try { setSteps(Number(localStorage.getItem(`coach-steps-${today}`) ?? 0)); } catch { /* private mode */ }
+    }, 0);
+  }, [profile.id, today]);
+  const addGlass = () => {
+    const v = Math.min(waterGoal, glasses + 1);
+    setGlasses(v);
+    try { localStorage.setItem(`coach-water-${today}`, String(v)); } catch { /* private mode */ }
+  };
+  const setStepsLogged = (v: number) => {
+    const clamped = Math.max(0, Math.min(60000, v));
+    setSteps(clamped);
+    try { localStorage.setItem(`coach-steps-${today}`, String(clamped)); } catch { /* private mode */ }
+  };
+  // plan-vs-target week match (real plan totals, never a fake percentage)
+  const weekKcal = plan.days.reduce((a, d) => a + d.totals.calories, 0);
+  const weekProtein = plan.days.reduce((a, d) => a + d.totals.protein, 0);
+  const kcalPct = Math.min(100, Math.round((weekKcal / Math.max(1, (profile.targetCalories || 2000) * 7)) * 100));
+  const protPct = Math.min(100, Math.round((weekProtein / Math.max(1, (profile.proteinTarget || 100) * 7)) * 100));
   const sendSupport = async () => {
     if (supportBusy) return;
     setSupportBusy(true);
@@ -121,7 +157,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
     }
   };
 
-  const openSwap = useCallback((day: number, slot: string, meal: Meal) => {
+  const openSwap = (day: number, slot: string, meal: Meal) => {
     setSwapTarget({ day, slot, meal });
     setSwapOptions(null);
     setSwapError(null);
@@ -133,9 +169,9 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load swaps'))))
       .then((j) => setSwapOptions(j.candidates ?? []))
       .catch((e) => setSwapError(e instanceof Error ? e.message : 'Could not load swaps'));
-  }, [profile.id]);
+  };
 
-  const applySwap = useCallback((recipeId: string) => {
+  const applySwap = (recipeId: string) => {
     if (!swapTarget || swapBusy) return;
     setSwapBusy(true);
     setSwapError(null);
@@ -155,7 +191,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
       })
       .catch((e) => setSwapError(e instanceof Error ? e.message : 'Swap failed'))
       .finally(() => setSwapBusy(false));
-  }, [swapTarget, swapBusy, profile.id, onPlanUpdate]);
+  };
 
   const onSelect = useCallback(() => {
     if (!embla) return;
@@ -244,7 +280,69 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
         </DialogContent>
       </Dialog>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 pb-2 sm:py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-2 sm:py-8">
+        {/* ── Stitch desktop grid: left rail · center stage · right rail ── */}
+        <div className="lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
+
+        {/* ══ LEFT RAIL (desktop) — profile · rings · adherence ══ */}
+        <aside className="hidden lg:block lg:col-span-3 space-y-5 lg:sticky lg:top-20">
+          <div className="god-panel rounded-3xl p-5 border border-white/10 bg-[#0B2416]/70 backdrop-blur-xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 rounded-full border-2 border-[#C8F169] p-0.5 shrink-0">
+                <div className="w-full h-full rounded-full bg-stone-800 flex items-center justify-center font-bold text-sm text-[#C8F169]">
+                  {firstName.charAt(0).toUpperCase()}
+                </div>
+              </div>
+              <div className="min-w-0">
+                <div className="font-bold text-sm text-white truncate">{greeting()}, {firstName} 👋</div>
+                <div className="text-[11px] text-[#8FE8B0] font-mono truncate">{profile.city} · {GOAL_LABEL[profile.goal] ?? profile.goal}</div>
+              </div>
+            </div>
+            <div className="py-4 flex flex-col items-center justify-center border-t border-b border-white/5">
+              <div className="relative w-36 h-36 flex items-center justify-center">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#C8F169" strokeWidth="8" strokeDasharray="264" strokeDashoffset={264 - (264 * kcalPct) / 100} strokeLinecap="round" />
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="#8FE8B0" strokeWidth="6" strokeDasharray="188" strokeDashoffset={188 - (188 * protPct) / 100} strokeLinecap="round" />
+                </svg>
+                <div className="absolute flex flex-col items-center text-center">
+                  <span className="font-bold text-2xl font-mono text-white">{kcalPct}%</span>
+                  <span className="text-[9px] uppercase tracking-wider text-[#C8F169] font-bold">Plan match</span>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-center gap-4 text-xs font-mono">
+                <span className="flex items-center gap-1.5 text-white/70"><span className="w-2 h-2 rounded-full bg-[#C8F169]" /> Calorie Floor</span>
+                <span className="flex items-center gap-1.5 text-white/70"><span className="w-2 h-2 rounded-full bg-[#8FE8B0]" /> Protein Anchor</span>
+              </div>
+              <div className="mt-2 text-[10px] text-white/30">week 1 plan vs your targets — real totals</div>
+            </div>
+            <div className="pt-3 border-t border-white/5">
+              <div className="flex items-center justify-between text-xs mb-2">
+                <span className="text-white/45 font-semibold">7-day adherence</span>
+                <span className="font-mono text-[#C8F169]">🔥 {streakInfo.streak}</span>
+              </div>
+              <div className="flex items-center justify-between gap-1">
+                {Array.from({ length: 7 }, (_, i) => {
+                  const d = new Date(); d.setDate(d.getDate() - (6 - i));
+                  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                  const done = streakInfo.days.has(key);
+                  return (
+                    <div key={key} className="flex flex-col items-center gap-1">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold ${done ? 'bg-[#C8F169]/20 border border-[#C8F169]/50 text-[#C8F169]' : 'bg-white/5 border border-white/10 text-white/25'}`}>
+                        {done ? '✓' : '·'}
+                      </span>
+                      <span className="text-[8px] text-white/25 uppercase">{['S', 'M', 'T', 'W', 'T', 'F', 'S'][d.getDay()]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* ══ CENTER STAGE ══ */}
+        <div className="min-w-0 lg:col-span-6">
         {/* ── personalized greeting ── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
           className="god-panel god-panel-gold rounded-2xl p-4 sm:p-6 mb-3 sm:mb-4 relative overflow-hidden">
@@ -650,6 +748,88 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
           <StatTile icon={<Gauge className="h-4 w-4" />} label="Protein" value={Math.round(t.protein)} unit="g" cyan />
           <StatTile icon={<Gauge className="h-4 w-4" />} label="Carbs / Fat" value={`${Math.round(t.carbs)} / ${Math.round(t.fat)}`} unit="g" cyan />
           <StatTile icon={<Droplets className="h-4 w-4" />} label="Water" value={t.water} unit="L" />
+        </div>
+
+        </div>
+
+        {/* ══ RIGHT RAIL (desktop) — hydration · NEAT steps · weather · Dr. Architect ══ */}
+        <aside className="hidden lg:block lg:col-span-3 space-y-5 lg:sticky lg:top-20">
+          {/* hydration */}
+          <div className="god-panel rounded-3xl p-5 border border-white/10 bg-[#0B2416]/70 backdrop-blur-xl">
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-semibold text-sm flex items-center gap-1.5"><Droplets className="h-4 w-4 text-[#8FE8B0]" /> Hydration</h4>
+              <span className="text-[10px] font-mono text-white/40">{glasses}/{waterGoal}</span>
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {Array.from({ length: Math.min(waterGoal, 10) }, (_, i) => (
+                <span key={i} className={`w-6 h-8 rounded-md border ${i < glasses ? 'bg-[#8FE8B0]/30 border-[#8FE8B0]/60' : 'bg-white/5 border-white/10'}`} />
+              ))}
+            </div>
+            <Button variant="outline" size="sm" onClick={addGlass}
+              className="mt-3 w-full h-9 rounded-xl border-[#8FE8B0]/40 text-[#C9F5DB] hover:bg-[#8FE8B0]/10 god-touch">
+              + 250 ml glass
+            </Button>
+          </div>
+
+          {/* NEAT steps — honest manual log */}
+          <div className="god-panel rounded-3xl p-5 border border-white/10 bg-[#0B2416]/70 backdrop-blur-xl">
+            <div className="flex items-center justify-between mb-1">
+              <h4 className="font-semibold text-sm flex items-center gap-1.5"><Footprints className="h-4 w-4 text-[#C8F169]" /> NEAT steps</h4>
+              <span className="text-[10px] font-mono text-white/40">manual log</span>
+            </div>
+            <div className="font-display text-2xl font-black font-mono text-white tabular-nums">{steps.toLocaleString('en-US')}</div>
+            <div className="mt-2 h-1.5 rounded-full bg-white/8 overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#7CB23D] to-[#C8F169]"
+                style={{ width: `${Math.min(100, Math.round((steps / 8000) * 100))}%` }} />
+            </div>
+            <div className="mt-1 text-[9px] text-white/30">8,000-step daily target — NEAT is the fat loss you burn without a gym</div>
+            <Input type="number" inputMode="numeric" min={0} max={60000} value={steps || ''}
+              onChange={(e) => setStepsLogged(Number(e.target.value) || 0)}
+              placeholder="Log today's steps"
+              className="mt-3 bg-white/5 border-white/10 rounded-xl h-10 font-mono text-sm" />
+          </div>
+
+          {/* weather sync */}
+          {weather && (
+            <div className="god-panel rounded-3xl p-5 border border-white/10 bg-[#0B2416]/70 backdrop-blur-xl">
+              <div className="flex items-center gap-2 mb-2">
+                <CloudSun className="h-4 w-4 text-[#C8F169]" />
+                <h4 className="font-semibold text-sm">Weather sync</h4>
+                <span className="ml-auto font-mono text-sm font-bold text-[#C8F169]">{weather.temperature}°C</span>
+              </div>
+              <div className="text-xs text-white/50">{weather.description} · plan is {weather.foodStrategy}</div>
+            </div>
+          )}
+
+          {/* Dr. Architect — deterministic clinical notes */}
+          <div className="god-panel rounded-3xl p-5 border border-[#8FE8B0]/25 bg-[#0B2416]/70 backdrop-blur-xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#8FE8B0]/40 to-transparent" />
+            <div className="flex items-center gap-2 mb-3">
+              <span className="h-8 w-8 rounded-full bg-[#8FE8B0]/15 border border-[#8FE8B0]/30 flex items-center justify-center text-[#C8F169] font-bold text-xs">Dr</span>
+              <div>
+                <div className="font-bold text-sm text-white">Dr. Architect</div>
+                <div className="text-[9px] font-mono text-white/35 uppercase tracking-wider">clinical notes · deterministic</div>
+              </div>
+            </div>
+            <div className="space-y-2">
+              {(plan.strategy?.redFlags ?? []).slice(0, 2).map((r, i) => (
+                <div key={i} className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-2.5 text-[11px] text-amber-200/80 leading-relaxed">⚕ {r}</div>
+              ))}
+              {(plan.strategy?.emphasize ?? []).slice(0, 2).map((e) => (
+                <div key={e.nutrient} className="rounded-xl border border-white/10 bg-black/30 p-2.5 text-[11px] text-white/60 leading-relaxed">
+                  <b className="text-[#8FE8B0]">Prioritize {e.nutrient}:</b> {e.foods.slice(0, 3).join(', ')}
+                </div>
+              ))}
+              {plan.strategy?.thermalNote && (
+                <div className="rounded-xl border border-white/10 bg-black/30 p-2.5 text-[11px] text-white/55 leading-relaxed">🌡 {plan.strategy.thermalNote}</div>
+              )}
+            </div>
+            <div className="mt-3 text-[9px] text-white/25 leading-relaxed">
+              Generated from your 29-gate audit + vital signals — guidance, not a live chat. Not medical advice.
+            </div>
+          </div>
+        </aside>
+
         </div>
 
         {/* spacer so the fixed mobile tab bar never covers content */}

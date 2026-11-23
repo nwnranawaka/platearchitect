@@ -1,3 +1,10 @@
+## 2026-11-23 — STITCH DESIGN SYSTEM INTEGRATION (admin vault, dashboard grid, SmartPlate callouts)
+7-part refactor per deliverables spec: admin 'A' placeholders → founder-logo lockups; login → Level-4
+Frosted Obsidian Vault (role selector omitted — dishonest vs single-token auth); Dashboard max-w-7xl
+12-col desktop grid (rails hidden <lg, mobile UX untouched); SmartPlate FitBite plate hero + callout pins +
+glycemic delta meter (deterministic estimate, labeled); FamilyKitchen මුට්ටිය line fix; ALLOWED_EN verified.
+Gates: tsc/eslint/85 tests → clean rebuild → deployed → sweep green.
+
 ## 2026-11-23 — SINHALA COPY REFACTOR + PLASTIC IMAGE REPLACEMENT (deployed, versions 4dbdf0db→80155a8f)
 GT-blooper cleanup + bilingual pillar naming + 8 photorealistic human-centered assets (spec'd prompts,
 Seedream). ALLOWED_EN +40 loanwords + function words (stray-EN guard now scans /lk clean); per-suite

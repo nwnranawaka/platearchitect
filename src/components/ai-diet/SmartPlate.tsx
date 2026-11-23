@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import {
-  Calculator, ChefHat, Check, Clock3, Info, Lock, LockOpen, Plus, Save,
+  Activity, Calculator, ChefHat, Check, Clock3, Info, Lock, LockOpen, Plus, Save,
   ArrowLeftRight, Trash2, UtensilsCrossed, AlertTriangle, Sparkles, Undo2,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -23,6 +23,7 @@ import type { PlanResult } from '@/lib/types';
 interface FoodItem {
   id: string; nameEn: string; nameSi: string; emoji: string;
   category: string; kcalPer100: number;
+  macros: { protein: number; carbs: number; fat: number; fiber: number } | null;
   units: { en: string; si: string; grams: number }[];
   typicalG: number; minG: number; maxG: number;
   variants: { id: string; en: string; si: string; fatMult: number }[] | null;
@@ -289,6 +290,32 @@ export default function SmartPlate({ profile, plan, onPlanUpdate }: Props) {
     : result?.verdict === 'adjust' ? 'text-[#8FE8B0] border-[#8FE8B0]/40 bg-[#8FE8B0]/10'
     : 'text-amber-300 border-amber-400/40 bg-amber-400/10';
 
+  // ── FitBite glycemic delta projection — deterministic estimate from the
+  // live plate mix (carb load − fiber damping + protein sufficiency). A
+  // directional coaching number, clearly labeled as an estimate, never a
+  // glucose measurement.
+  const glycemic = useMemo(() => {
+    let carbs = 0, fiber = 0, protein = 0;
+    for (const s of selected) {
+      const f = foodsById[s.foodId];
+      if (!f?.macros) continue;
+      const k = s.grams / 100;
+      carbs += (f.macros.carbs ?? 0) * k;
+      fiber += (f.macros.fiber ?? 0) * k;
+      protein += (f.macros.protein ?? 0) * k;
+    }
+    const hasPlate = selected.length > 0;
+    const raw = Math.round(carbs * 0.55 - fiber * 1.8 + Math.max(0, 10 - protein * 0.12));
+    const delta = Math.max(3, Math.min(45, raw || 3));
+    const tone = delta < 25 ? 'ok' : delta <= 35 ? 'watch' : 'ok';
+    const label = !hasPlate
+      ? L('Reference plate · Optimal', 'යොමු පිඟාන · ප්‍රශස්ත')
+      : delta < 25 ? L('Optimal — fiber is damping the curve', 'ප්‍රශස්ත — තුන්දු රසායනික ධාරාව මැඩෙයි')
+        : delta <= 35 ? L('Watch — add a leafy side to flatten it', 'නිරීක්ෂණය — කොළ එකතු කර සමතලා කරන්න')
+          : L('High — swap a staple for a pulse', 'ඉහළයි — පිඟානේ ධාන්‍ය වෙනුවට බිජු එකතු කරන්න');
+    return { delta: `+${delta}`, tone, label, hasPlate };
+  }, [selected, foodsById, si, L]);
+
   return (
     <div className="space-y-5 pb-8">
       {/* headline */}
@@ -304,6 +331,55 @@ export default function SmartPlate({ profile, plan, onPlanUpdate }: Props) {
             'Pick your rice, curries and sambol — we calculate honest portions for YOUR targets in household measures.',
             'බත්, කරි සහ සම්බෝල තෝරන්න — ඔබේ ඉලක්ක සඳහා ගෘහ මිනුම්වලින් නිවැරදි ප්‍රමාණ අපි ගණනය කරනවා.',
           )}
+        </p>
+      </div>
+
+      {/* ── FitBite plate hero — top-down plate + callout pins + glycemic delta ── */}
+      <div className="god-panel rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+        <div className="grid sm:grid-cols-[220px_1fr] gap-5 items-center">
+          {/* top-down ceramic plate */}
+          <div className="relative mx-auto w-[220px] h-[220px] shrink-0">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-stone-200/95 via-stone-100/90 to-stone-300/90 shadow-[inset_0_2px_18px_rgba(0,0,0,0.18),0_12px_30px_rgba(0,0,0,0.45)]" />
+            <div className="absolute inset-[14px] rounded-full border-2 border-stone-400/30" />
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 text-3xl" title="Red rice">🍚</div>
+            <div className="absolute top-[42%] left-[13%] text-3xl" title="Parippu dhal">🟡</div>
+            <div className="absolute top-[42%] right-[13%] text-3xl" title="Seer fish">🐟</div>
+            <div className="absolute bottom-[9%] left-1/2 -translate-x-1/2 text-3xl" title="Gotukola sambol">🥗</div>
+            <div className="absolute inset-[30%] rounded-full bg-[#C8F169]/10 border border-[#C8F169]/20" />
+          </div>
+          {/* floating callout pins — the 4 core Sri Lankan components */}
+          <div className="space-y-2">
+            {[
+              { e: '🍚', en: 'Red rice — 1 cup', si: 'රතු කැකුළු බත් · 1 කෝප්පය', kcal: 210 },
+              { e: '🟡', en: 'Parippu dhal — 2 spoons', si: 'පරිප්පු හොදි · හැඳි 2', kcal: 115 },
+              { e: '🐟', en: 'Seer fish — 1 piece / 100 g', si: 'තෝර මාළු · 1 කෑල්ල / 100 g', kcal: 135 },
+              { e: '🥗', en: 'Gotukola sambol — 3 spoons', si: 'ගොටුකොළ සම්බෝල · හැඳි 3', kcal: 28 },
+            ].map((c) => (
+              <div key={c.en}
+                className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0B2416]/70 backdrop-blur-xl px-3 py-2 shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
+                <span className="text-lg shrink-0">{c.e}</span>
+                <span className="text-xs font-semibold text-white/85 min-w-0 truncate">{si ? c.si : c.en}</span>
+                <span className="ml-auto text-[11px] font-mono font-bold text-[#C8F169] tabular-nums shrink-0">{c.kcal} kcal</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* glycemic delta projection meter */}
+        <div className="mt-5 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 flex items-center gap-3">
+          <Activity className="h-4 w-4 text-[#8FE8B0] shrink-0" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-white/40">{L('Glycemic Delta Projection', 'ග්ලයිසීමික් ඩෙල්ටා ප්‍රක්ෂේපණය')}</div>
+            <div className={`text-sm font-bold font-mono ${glycemic.tone === 'ok' ? 'text-[#8FE8B0]' : 'text-amber-300'}`}>
+              {glycemic.label}
+            </div>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="font-display text-xl font-black font-mono text-white">{glycemic.delta}</div>
+            <div className="text-[9px] uppercase tracking-wider text-white/35">mg/dL est.</div>
+          </div>
+        </div>
+        <p className="mt-2 text-[10px] text-white/25 leading-relaxed">
+          {L('Directional estimate from your plate mix of carbs, fiber and protein — not a glucose measurement.', 'ඔබේ පිඟානේ කාබෝහයිඩ්‍රේට්, තුන්දු සහ ප්‍රෝටීන් අනුපාතයෙන් ලැබෙන දිශානුගාමී ඇස්තමේන්තුවක් — ග්ලූකෝස් මිනුමක් නොවේ.')}
         </p>
       </div>
 

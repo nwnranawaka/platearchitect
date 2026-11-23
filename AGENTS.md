@@ -299,6 +299,25 @@ session mints rate-limit transiently under repeated sweeps (~200 cs_live session
 re-run green after cooldown. **SWEEP VERDICT: ALL 15 SUITES GREEN on the conversion build; Sinhala-refactor
 build verified via per-suite standalone runs + final sweep.**
 
+## STITCH DESIGN SYSTEM INTEGRATION 2026-11-23 (admin vault · dashboard grid · SmartPlate callouts)
+- ADMIN VAULT (src/app/admin/page.tsx): generic 'A' squares replaced with the official leaf emblem
+  (/brand/founder-logo.png) in login + header; LoginScreen rebuilt as the Level-4 Frosted Obsidian Command
+  Vault (radial #06170e bg, frosted #0B2416 card, security ticker 'Node 04 · 29-Gate Active', clearance
+  badge, 29-Gate Telemetry MFA pill, monospace passkey + kinetic lime unlock). Stitch role-selector
+  deliberately OMITTED (single-token auth — a fake role switch would be dishonest UI).
+- DASHBOARD DESKTOP GRID (Dashboard.tsx): max-w-6xl → max-w-7xl 12-col (lg+): LEFT RAIL = profile +
+  concentric plan-match rings (real week totals vs targets) + 7-day adherence dots (checkin API);
+  CENTER = existing greeting + tabs (mobile UX unchanged — rails hidden below lg); RIGHT RAIL = hydration
+  glasses (syncs coach-water localStorage), manual NEAT step log (coach-steps key), weather card,
+  Dr. Architect deterministic clinical-notes card (strategy redFlags/emphasize/thermal — NOT a chat;
+  no chat backend exists, flagged to owner). Icons added: Footprints, Lock, Input import.
+- SMARTPLATE (SmartPlate.tsx): top-down ceramic plate hero with 4 core-food callout pins (රතු කැකුළු
+  බත් 1 කෝප්පය · පරිප්පු හොදි හැඳි 2 · තෝර මාළු 1 කෑල්ල · ගොටුකොළ සම්බෝල හැඳි 3 + kcal) + Glycemic Delta
+  Projection meter — deterministic estimate from live plate carb/fiber/protein mix, labeled estimate
+  (never a glucose measurement). FoodItem interface gained macros (API already returned them).
+- FamilyKitchen: එක වෑද්දක් → එකම මුට්ටියයි බ්ලූපර් fix. ALLOWED_EN verified complete (all spec words present).
+- SWEEP VERDICT: ALL 15 SUITES GREEN on deployment (see DIRECT-RESPONSE entry for the Stripe-transient note).
+
 ## GLOBAL EXPANSION + PRE-ADS SWEEP 2026-11-23 (deployed, version c8c632aa / commit 5b1beb9)
 Catalog 310 → **810 recipes** (229 SL + 500 Western west-001..500, US/UK/CA/AU/EU). Western seed validated
 (scripts/validate-western-seed.mjs — kcal exact, ids unique) + 30 role-engine template traps patched via

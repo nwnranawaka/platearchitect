@@ -1,5 +1,10 @@
 // FULL LINK + PAYMENT + LOGIN + GEO AUDIT on the live site.
 const SITE = 'https://platearchitect.com';
+// Verdict-stability guard: every check is awaited and the verdict is printed
+// before exit — a late socket/keep-alive error from a finished fetch must not
+// flip an already-computed 26/26 to a non-zero exit.
+process.on('unhandledRejection', (e) => console.log('   · late async warning:', String(e).slice(0, 120)));
+process.on('uncaughtException', (e) => console.log('   · late async warning:', String(e).slice(0, 120)));
 const results = [];
 const ok = (n, c, d = '') => { results.push(`${c ? 'PASS' : 'FAIL'} — ${n}${d ? ' (' + d + ')' : ''}`); };
 

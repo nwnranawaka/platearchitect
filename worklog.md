@@ -1092,3 +1092,13 @@ Stage Summary:
 
 ## 2026-11-16 (later) — FOUNDER OFFER EXTENDED TO 15 DAYS (owner request)
 - Window re-armed: endsAt 2026-12-01T12:51Z (was +48h). All 48-hour copy updated to දින 15 / 15-DAY across pricing badges+sublines, LaunchPopup, /lk card, founder-48 page+meta, sticky CTA, checkout error copy, Stripe product description, cockpit quick-buttons (+15d). LAUNCH.hours→LAUNCH.days. verify-launch-offer matcher modernized (FOUNDER FLASH badge) → 9/9 PASS ACTIVE-mode; e2e unchanged; deployed 8b401904.
+
+## 2026-11-23 — ADMIN_TOKEN ROTATED AGAIN (owner locked out of /admin)
+- Owner could not sign in (old clipboard-era token lost / mismatched with the
+  Workers secret). Fresh 64-char token generated locally, piped straight into
+  `npx wrangler secret put ADMIN_TOKEN` (never printed), AND persisted to
+  .dev.vars this time (owner request — the file is the keeper copy; still
+  gitignored). Verified live: POST /api/admin/login → HTTP 200 ok:true
+  (first two 401s = secret propagation delay, ~2 min). No user-session
+  impact: pa_user signs with SESSION_SECRET; jog/email links accept both
+  keys. Side effect: old /admin cookie invalidated (intended).

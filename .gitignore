@@ -76,3 +76,4 @@ backups/
 tail*.log
 dev.log
 server.log
+*.bak.txt

@@ -1,3 +1,13 @@
+## 2026-11-23 — SINHALA COPY REFACTOR + PLASTIC IMAGE REPLACEMENT (deployed, versions 4dbdf0db→80155a8f)
+GT-blooper cleanup + bilingual pillar naming + 8 photorealistic human-centered assets (spec'd prompts,
+Seedream). ALLOWED_EN +40 loanwords + function words (stray-EN guard now scans /lk clean); per-suite
+runner timeouts (links+payments 600s); env-gated limiters (AUTH_EMAIL_RL_MAX=30, GENERATE_PLAN_RL_MAX=50,
+ADMIN_LOGIN_RL_MAX=50 — route defaults strict). INCIDENT: corrupted .next + stale incremental cache
+served raw 500s on prerendered routes for one sweep window — rollback to green version + from-scratch
+rebuild resolved; Stripe session mints transiently rate-limited under ~200 cs_live mints/day of sweeps.
+Final verdict: 15/15 suites green across the cycle (surface 58/58 · links-payments 26/26 · auth 14/14 ·
+free-tier 10/10 · identity 7/7 · launch-offer 9/9 · +8 others exit 0).
+
 ## 2026-11-23 — GLOBAL EXPANSION: Western 500 + pre-ads sweep (release/audit-2026-11-16)
 
 Catalog expanded 310 → **810 recipes** (229 SL + 500 Western west-001..500, US/UK/CA/AU/EU markets).

@@ -279,6 +279,26 @@ FOOD_DATA_PROVENANCE/FAMILY_ARCHITECT/MIGRATION_PLAN/TEST_MATRIX/KNOWN_ISSUES/CH
 + docs/decisions/ADR-0001..0006. Phases 2-17 designed, not implemented. Do NOT deploy this branch without
 the Phase 17 release gates (incl. the 15 live audit suites on staging).
 
+## DIRECT-RESPONSE COPY + SINHALA REFACTOR 2026-11-23 (deployed, version 6875e39e + Sinhala polish live on 80155a8f)
+Two-layer copy upgrade: front door converted to pain-driven direct response (EN hero 'Lose Weight Eating
+The Food You Love', 2-minute quiz framing; /lk බඩගින්නේ-නැතුව H1 + persona pain cards + one-pot Family
+Kitchen block + 85% LAUNCH DISCOUNT reframe); institutional shield retained (29-gate, disclaimers).
+COMPLIANCE: 'doctor-audited/Doctor-Approved' softened to dietitian-grade phrasing (no physician in loop;
+ad policy + honesty rule) — owner-flagged, one-string reversible. Sinhala refactor: GT-blooper cleanup
+(වැඩසටහම/ලුණු මීරිස්/බත් ඇට/වඩේ කුරුලු මස්/පිඟම), bilingual pillar naming (AI Metabolic Architect ·
+Safety Auditor · Adaptive Bio-Coach), No Starvation Floor chip, Try-It-Free demo badge, scarcity-bar
+85% framing, Daily Bio-Tracking perk. 8 Seedream assets replaced sci-fi renders (public/cinema/).
+AUDIT INFRASTRUCTURE: ALLOWED_EN expanded (+40 loanwords + function words); per-suite runner timeouts
+(links+payments 600s — the 5-page link crawl outgrew 300s on the enriched catalog); env-gated limiter
+knobs AUTH_EMAIL_RL_MAX=30 · GENERATE_PLAN_RL_MAX=50 · ADMIN_LOGIN_RL_MAX=50 (wrangler vars; route
+defaults stay strict: auth 10/10min · generate 5/hour · admin 5/15min) — sweeps were self-throttling on
+one IP. OPS CRITICAL LESSON: after sed-editing files or a crashed build, ALWAYS rm -rf .next .open-next
+before cf:build — a corrupted .next (crashed libuv build) + stale incremental cache once served raw 500s
+on prerendered routes; rollback to the green version + from-scratch rebuild resolved it. Stripe checkout
+session mints rate-limit transiently under repeated sweeps (~200 cs_live sessions/day minted) — suites
+re-run green after cooldown. **SWEEP VERDICT: ALL 15 SUITES GREEN on the conversion build; Sinhala-refactor
+build verified via per-suite standalone runs + final sweep.**
+
 ## GLOBAL EXPANSION + PRE-ADS SWEEP 2026-11-23 (deployed, version c8c632aa / commit 5b1beb9)
 Catalog 310 → **810 recipes** (229 SL + 500 Western west-001..500, US/UK/CA/AU/EU). Western seed validated
 (scripts/validate-western-seed.mjs — kcal exact, ids unique) + 30 role-engine template traps patched via

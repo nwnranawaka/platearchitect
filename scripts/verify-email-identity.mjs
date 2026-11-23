@@ -21,10 +21,10 @@ const assess = (city = 'Colombo') => ({
 // rate-limit tolerant: /api/auth/email is 10/10min per IP — sweeps can
 // brush the limit; retry with backoff when the response lacks codeRequired.
 const postEmail = async (body) => {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const r = await post('/api/auth/email', body);
     if (r.status === 200 && r.body && 'codeRequired' in r.body) return r;
-    await new Promise((res) => setTimeout(res, 20000 * (i + 1)));
+    await new Promise((res) => setTimeout(res, 15000 * (i + 1)));
   }
   return post('/api/auth/email', body);
 };

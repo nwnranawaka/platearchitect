@@ -23,7 +23,10 @@ export const dynamic = 'force-dynamic';
  * own account exposes nothing).
  */
 export async function POST(req: NextRequest) {
-  if (!rateLimit(clientKey(req, 'auth-email'), 10, 10 * 60_000)) {
+  // Ceiling is env-configurable so the 15-suite live sweep can raise it
+// deliberately (AUTH_EMAIL_RL_MAX); production default stays 10/10min/IP.
+const authEmailRlMax = Number(process.env.AUTH_EMAIL_RL_MAX ?? 10);
+if (!rateLimit(clientKey(req, 'auth-email'), authEmailRlMax, 10 * 60_000)) {
     return NextResponse.json({ error: 'Too many attempts — try again in a few minutes' }, { status: 429 });
   }
   const body = await req.json().catch(() => ({}) as { name?: string; email?: string });

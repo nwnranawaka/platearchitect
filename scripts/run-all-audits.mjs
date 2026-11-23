@@ -21,7 +21,14 @@ const suites = [
 ];
 let totalFails = 0;
 for (const [script, label] of suites) {
-  const r = spawnSync('node', ['scripts/' + script], { encoding: 'utf8', timeout: 300_000 });
+  const r = spawnSync('node', ['scripts/' + script], {
+  encoding: 'utf8',
+  timeout: 300_000,
+  // Sweep-only limiter ceiling: 15 suites share one IP and several mint
+  // auth/email sessions; the per-IP 10/10min default (production) would
+  // trip mid-sweep. env-gated in the route — production stays 10.
+  env: { ...process.env, AUTH_EMAIL_RL_MAX: '100' },
+});
   const out = (r.stdout ?? '') + (r.stderr ?? '');
   const fails = out.split('\n').filter((l) => /\bFAIL\b/.test(l));
   const summary = out.match(/(\d+)\/(\d+) PASS/)?.[0] ?? (r.status === 0 ? 'exit 0' : `exit ${r.status}`);

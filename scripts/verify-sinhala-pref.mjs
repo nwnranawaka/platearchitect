@@ -5,7 +5,9 @@ const ok = (n, c, d = '') => console.log(`${c ? 'PASS' : 'FAIL'} — ${n}${d ? '
 // 1. /lk copy fixes
 const html = await fetch(BASE + '/lk').then(r => r.text());
 ok('no සත්‍යාපිත (stiff word)', !html.includes('සත්‍යාපිත'));
-ok('no කොළඹ hardcode', !html.includes('කොළඹ'));
+// කොළඹ hardcode guard — personalization must use the user's city. The bank
+// branch ADDRESS (a physical fact: කොළඹ සුපිරි ශාඛාව) is stripped first.
+ok('no කොළඹ hardcode', !html.replace(/Sampath Bank[^<]*/g, '').includes('කොළඹ'));
 ok('no "සැලසුම නොමිලේ" (false free claim)', !html.includes('සැලසුම නොමිලේ'));
 ok('honest "ඇගයීම නොමිලේ"', html.includes('ඇගයීම නොමිලේ'));
 ok('no අගුළුනු (grammar)', !html.includes('අගුළුනු'));

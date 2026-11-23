@@ -300,7 +300,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
           </button>
         )}
 
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {/* monthly / runner card */}
           <button type="button" onClick={() => setPicked(runnerLive ? 'runner' : 'monthly')}
             className={`text-left rounded-3xl p-5 border transition-all ${offer === (runnerLive ? 'runner' : 'monthly') ? 'border-[#8FE8B0]/60 bg-[#8FE8B0]/8 shadow-[0_0_30px_rgba(143,232,176,0.12)]' : 'border-white/10 bg-white/[0.02] hover:border-white/20'}`}>
@@ -343,6 +343,28 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
                 <div className="mt-1.5 text-[10px] text-white/35">{sc.spotsLeft} of {sc.totalSpots} founding spots left</div>
               </>
             )}
+          </button>
+
+          {/* ── CHAMPION ANNUAL (2026-11) — one yearly charge, honest savings math ── */}
+          <button type="button" onClick={() => setPicked('annual')}
+            className={`text-left rounded-3xl p-5 border transition-all relative overflow-hidden ${offer === 'annual' ? 'border-[#C8F169]/70 bg-[#C8F169]/8 shadow-[0_0_35px_rgba(200,241,105,0.15)]' : 'border-[#C8F169]/30 bg-[#C8F169]/[0.03] hover:border-[#C8F169]/60'}`}>
+            <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#C8F169] uppercase">
+              <Star className="h-3.5 w-3.5" /> {R.annual.name}
+              <span className="ml-auto normal-case tracking-normal text-[9px] font-bold text-[#0A2415] bg-[#C8F169] rounded-full px-2 py-0.5">
+                {R.annual.discountPct}% OFF
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-4xl font-black god-text-gold">{R.annual.priceLabel}</span>
+              <span className="text-white/35 text-sm">{R.annual.cadence}</span>
+              <span className="ml-auto text-white/25 line-through text-sm">{R.annual.anchor}</span>
+            </div>
+            <div className="mt-1 text-[11px] text-white/40">{R.annual.subline}</div>
+            <div className="mt-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] text-white/50">
+              12 months of the full engine — audited plans, coach, swaps, weather sync
+            </div>
+            <div className="mt-1.5 text-[10px] text-[#C8F169]/80 font-semibold">★ {R.annual.badge}</div>
           </button>
 
           {/* lifetime card */}
@@ -391,7 +413,9 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
             {checkout === 'idle' && <>
               Unlock My Plan — {(offer === 'lifetime' || offer === 'launch')
                 ? `${R[offer].priceLabel} once, forever`
-                : `${R[offer].priceLabel}${R[offer].cadence.includes('month') || R[offer].cadence.includes('මාසය') ? '/mo' : ''} locked`}
+                : offer === 'annual'
+                  ? `${R.annual.priceLabel} for 12 months — best value`
+                  : `${R[offer].priceLabel}${R[offer].cadence.includes('month') || R[offer].cadence.includes('මාසය') ? '/mo' : ''} locked`}
             </>}
             {checkout === 'redirecting' && <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Opening secure checkout…</>}
             {checkout === 'processing' && <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Waiting for payment — finish in the new window…</>}
@@ -413,11 +437,12 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
               {showBank && (
                 <div className="mt-3 text-xs text-white/60 space-y-2">
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab</b>
+                    <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab (Pvt) Ltd</b>
                     <span className="text-white/35">Bank</span><b className="text-white/85">Sampath Bank</b>
-                    <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">111714004889</b>
+                    <span className="text-white/35">Branch</span><b className="text-white/85">Colombo Super Branch</b>
+                    <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">1117 1400 4889</b>
                     <span className="text-white/35">Type</span><span>Business Savings</span>
-                    <span className="text-white/35">Amount</span><b className="text-[#C8F169]">{R[offer].priceLabel}{offer !== 'lifetime' ? '/මාසය' : ''}</b>
+                    <span className="text-white/35">Amount</span><b className="text-[#C8F169]">{R[offer].priceLabel}{offer === 'monthly' || offer === 'runner' ? '/මාසය' : offer === 'annual' ? '/වසරකට' : ''}</b>
                     <span className="text-white/35">Reference (Ref)</span><b className="text-[#C9F5DB] break-all">{email ?? 'your email'}</b>
                   </div>
                   <ol className="list-decimal pl-4 space-y-1 pt-1 text-white/55">
@@ -426,14 +451,14 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
                     <li>පැය 24ක් ඇතුළත ඔබේ ගිණුම {(offer === 'lifetime' || offer === 'launch') ? 'Lifetime' : 'Pro'} ලෙස upgrade වේ.</li>
                   </ol>
                   <a
-                    href={`https://wa.me/9471957777?text=${encodeURIComponent("Hi! Here's my bank-transfer slip for Plate Architect. My Ref email: " + (email ?? ''))}`}
+                    href={`https://wa.me/9471957777?text=${encodeURIComponent(`Hi! Here's my bank-transfer slip for Plate Architect.${email ? ` Ref email: ${email}.` : ''}${propsProfileId ? ` Profile: ${propsProfileId}.` : ''} Plan: ${R[offer].name} — ${R[offer].priceLabel}${offer === 'monthly' || offer === 'runner' ? '/mo' : offer === 'annual' ? '/yr' : ' once'}.`)}`}
                     target="_blank" rel="noopener noreferrer"
-                    onClick={() => void import('@/lib/campaign').then((c) => c.track('whatsapp_click', { placement: 'paywall_bank' }))}
+                    onClick={() => void import('@/lib/campaign').then((c) => c.track('whatsapp_click', { placement: 'paywall_bank', plan: offer }))}
                     data-wa-slip="1"
                     className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] font-bold text-black transition-transform hover:scale-[1.01]"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1a12 12 0 0 1-4.9-3.1 10 10 0 0 1-2-3.3c-.2-.7 0-1.3.3-1.7l.6-.7c.2-.2.5-.2.7-.2h.5c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.4.5c-.1.2-.2.3 0 .6.4.7 1 1.4 1.7 1.9.5.4 1 .7 1.6.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.3.4.5.1.3 0 .8-.1 1Z"/></svg>
-                    Send slip on WhatsApp — one click
+                    Upload Receipt via WhatsApp (071 957 7777) — one tap
                   </a>
                   <p className="text-white/30 text-[10px]">Transfer to the account above, put your email as the payment reference, and WhatsApp the slip to 071 957 7777 — we upgrade your account within 24 hours.</p>
                 </div>
@@ -461,7 +486,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
           <div className="flex items-center justify-center gap-4 mt-3 text-[11px] text-white/40">
             <span className="flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-[#8FE8B0]" /> Stripe secured</span>
             <span className="flex items-center gap-1"><Zap className="h-3.5 w-3.5 text-[#8FE8B0]" /> Apple Pay · Google Pay</span>
-            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-[#8FE8B0]" /> 7-day money-back</span>
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-[#8FE8B0]" /> 30-day money-back</span>
           </div>
         </motion.div>
 

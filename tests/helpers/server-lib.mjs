@@ -48,8 +48,8 @@ export async function buildServerLib() {
     if (f === 'stripe.ts') {
       // type-only import must be marked for node's type-stripping loader
       src = src.replace(
-        "import { MONTHLY, LIFETIME, RUNNER, CheckoutPlan, amountCentsFor, type Region } from './pricing.ts';",
-        "import { MONTHLY, LIFETIME, RUNNER, type CheckoutPlan, amountCentsFor, type Region } from './pricing.ts';",
+        "import { MONTHLY, LIFETIME, RUNNER, ANNUAL, CheckoutPlan, amountCentsFor, formatUsd, type Region } from './pricing.ts';",
+        "import { MONTHLY, LIFETIME, RUNNER, ANNUAL, type CheckoutPlan, amountCentsFor, formatUsd, type Region } from './pricing.ts';",
       );
     }
     if (f === 'scarcity.ts') {

@@ -97,7 +97,7 @@ export default async function JogLanding() {
             <span>✓ පරීක්ෂණ 29ක විභාගය</span>
             <span>✓ NASM/WHO ප්‍රමිතිය</span>
             <span>✓ ඔබේ නගරයේ කාලගුණයට සමමුහුර්ත</span>
-            <span>✓ දින 7ක මුදල් ආපසු</span>
+            <span>✓ දින 30ක මුදල් ආපසු</span>
           </div>
         </div>
       </section>
@@ -166,7 +166,8 @@ export default async function JogLanding() {
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-white/60">
               <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab</b>
               <span className="text-white/35">Bank</span><b className="text-white/85">Sampath Bank</b>
-              <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">111714004889</b>
+              <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">1117 1400 4889</b>
+                    <span className="text-white/35">Branch</span><b className="text-white/85">Colombo Super Branch</b>
               <span className="text-white/35">Amount</span><b className="text-[#C8F169]">රු 990</b>
               <span className="text-white/35">Ref</span><b className="text-[#C9F5DB]">ඔබේ email</b>
             </div>

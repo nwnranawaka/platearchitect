@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
+// AUDIT 2026-11 follow-up: toast() is called via sonner in page.tsx,
+// Dashboard, SmartPlate and FamilyKitchen — the Sonner viewport must be
+// mounted HERE or every toast is silently dropped. (The Radix ui/toaster
+// had zero callers; ui/toast stays available but unmounted.)
+import { Toaster } from "sonner";
 import PwaRegister from "@/components/ai-diet/PwaRegister";
 import { AUDIT_GATE_COUNT } from "@/lib/audit-meta";
 
@@ -112,6 +116,14 @@ const JSON_LD = JSON.stringify([
       },
       {
         '@type': 'Offer',
+        name: 'Champion Annual',
+        price: '79.00',
+        priceCurrency: 'USD',
+        category: 'annual subscription',
+        url: `${SITE_URL}/#pricing`,
+      },
+      {
+        '@type': 'Offer',
         name: 'Lifetime Founding Architect',
         price: '299.00',
         priceCurrency: 'USD',
@@ -167,7 +179,7 @@ export default function RootLayout({
         />
         {children}
         <PwaRegister />
-        <Toaster />
+        <Toaster richColors position="top-right" theme="dark" />
       </body>
     </html>
   );

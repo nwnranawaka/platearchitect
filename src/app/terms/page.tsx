@@ -38,8 +38,8 @@ export default function TermsPage() {
           heading: 'Cancellation and refunds',
           bullets: [
             'You can cancel your monthly membership at any time in one tap; access continues until the end of the paid period and renewal stops immediately.',
-            '7-day money-back guarantee: if the product is not for you, email legal@aidietarchitect.app within 7 days of your first payment for a full refund, no questions asked — this applies to both the monthly membership and the lifetime plan.',
-            'After 7 days, monthly memberships are non-refundable for the current period but can be cancelled for all future periods.',
+            '30-day money-back guarantee: if the product is not for you, email legal@aidietarchitect.app within 30 days of your first payment for a full refund, no questions asked — this applies to both the monthly membership and the lifetime plan.',
+            'After 30 days, monthly memberships are non-refundable for the current period but can be cancelled for all future periods.',
           ],
         },
         {

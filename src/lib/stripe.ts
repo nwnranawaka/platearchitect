@@ -6,7 +6,7 @@
 // page auto-includes Apple Pay / Google Pay), otherwise a fully-
 // featured DEMO mode so the funnel is testable.
 // ─────────────────────────────────────────────────────────────
-import { MONTHLY, LIFETIME, RUNNER, CheckoutPlan, amountCentsFor, type Region } from './pricing';
+import { MONTHLY, LIFETIME, RUNNER, ANNUAL, CheckoutPlan, amountCentsFor, formatUsd, type Region } from './pricing';
 
 export const STRIPE_ENABLED = !!process.env.STRIPE_SECRET_KEY;
 
@@ -21,7 +21,7 @@ export interface CheckoutSession {
 export { amountCentsFor };
 
 export function isCheckoutPlan(v: unknown): v is CheckoutPlan {
-  return v === 'monthly' || v === 'lifetime' || v === 'runner' || v === 'launch';
+  return v === 'monthly' || v === 'annual' || v === 'lifetime' || v === 'runner' || v === 'launch';
 }
 
 /**
@@ -49,6 +49,7 @@ export async function createStripeCheckout(opts: {
 
   const isLifetime = opts.plan === 'lifetime';
   const isLaunch = opts.plan === 'launch';
+  const isAnnual = opts.plan === 'annual';
   const body = new URLSearchParams();
   body.set('mode', isLifetime || isLaunch ? 'payment' : 'subscription');
   body.set('ui_mode', 'hosted');
@@ -74,6 +75,10 @@ export async function createStripeCheckout(opts: {
       body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Runner Founder');
       body.set('line_items[0][price_data][product_data][description]',
         `Track-launch price $${RUNNER.usd}/mo (LK රු ${RUNNER.lkr}), list $${MONTHLY.founder}/mo — locked for life, first 500 runners`);
+    } else if (isAnnual) {
+      body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Champion Annual');
+      body.set('line_items[0][price_data][product_data][description]',
+        `One yearly payment $${ANNUAL.usd}/yr (≈ ${MONTHLY.founder}/mo × 12 = ${formatUsd(Number((MONTHLY.founder * 12).toFixed(2)))}) — ${ANNUAL.savingsPct}% under monthly, cancel anytime`);
     } else {
       body.set('line_items[0][price_data][product_data][name]', 'Plate Architect — Founder Membership');
       body.set('line_items[0][price_data][product_data][description]',

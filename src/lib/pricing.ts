@@ -3,6 +3,10 @@
 // anchor, scarcity pool and value-math line shown anywhere in the
 // funnel (landing, paywall, checkout, Stripe, emails).
 //
+// ⚠️ KEEP DEPENDENCY-FREE: the test sandbox (tests/helpers/*.mjs)
+// copies this file into .tmp-tests with only intra-pricing imports
+// rewritten. Any './x' import here breaks npm test.
+//
 // STRATEGY (why these numbers):
 //  · $10/mo tier is charged & displayed as $9.99 (charm pricing;
 //    reads "nine" to the brain, ~20% uplift in conversion studies).
@@ -51,6 +55,25 @@ export const LKR_PER_USD = 328;
 
 export const LK_MONTHLY = { lkr: 3280, usd: 9.99, listLkr: 9520 } as const;
 export const LK_LIFETIME = { lkr: 98150, usd: 299, listLkr: 327900 } as const;
+
+// ── CHAMPION ANNUAL (2026-11 launch upgrade) ─────────────────────
+// One yearly charge instead of twelve monthly ones. Honest anchors
+// ONLY: the list anchor is the real monthly founder price × 12 and
+// the savings % is computed from those two numbers (34%), never a
+// fabricated multiplier. Badge copy = "most popular / recommended".
+export const ANNUAL = {
+  /** charged in USD cents via amountCentsFor → 7900 */
+  usd: 79,
+  lkr: 25_900,
+  /** honest list anchor = the monthly founder price annualized */
+  listLkr: LK_MONTHLY.lkr * 12, // රු 39,360
+  listUsd: Math.round(MONTHLY.founder * 12), // $119.88 → display via formatUsd
+  /** 25,900 / 12 — the "per month" reading of the annual plan */
+  perMonthLkr: 2_158,
+  perMonthUsd: '$6.58',
+  /** (1 − 25900/(3280×12)) ≈ 34% — the honest number */
+  savingsPct: 34,
+} as const;
 
 // ── RUNNER LAUNCH (jogging-track QR campaign — see docs/JOGGER_CAMPAIGN_PLAN.md) ──
 // රු 990/mo locked for life, first 500 track scanners only, held for
@@ -113,15 +136,19 @@ export function regionForCountry(country?: string | null): Region {
 
 export const formatLkr = (n: number): string => `රු ${n.toLocaleString('en-US')}`;
 
-/** Charged amount in cents for a plan in a region (single source of truth). */
+/** Charged amount in cents for a plan in a region (single source of truth).
+ *  Annual charges the SAME 7900¢ in every region (monthly/lifetime style:
+ *  LKR is display-only). Webhook + checkout/verify read this — update any
+ *  price together with this function. */
 export function amountCentsFor(plan: CheckoutPlan, region: Region = 'global'): number {
   if (plan === 'launch') return Math.round(LAUNCH.usd * 100);
   if (plan === 'runner') return Math.round(RUNNER.usd * 100);
+  if (plan === 'annual') return Math.round(ANNUAL.usd * 100);
   if (region === 'lk') return plan === 'lifetime' ? Math.round(LK_LIFETIME.usd * 100) : Math.round(LK_MONTHLY.usd * 100);
   return plan === 'lifetime' ? LIFETIME.price * 100 : Math.round(MONTHLY.founder * 100);
 }
 
-export type CheckoutPlan = 'monthly' | 'lifetime' | 'runner' | 'launch';
+export type CheckoutPlan = 'monthly' | 'annual' | 'lifetime' | 'runner' | 'launch';
 
 export interface OfferCopy {
   id: CheckoutPlan;
@@ -153,7 +180,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       '29-point accuracy & signal audit on every plan',
       'Live weather-synced daily food picks',
       'NASM/WHO-standard macro engine',
-      'Cancel anytime · 7-day money-back',
+      'Cancel anytime · 30-day money-back',
     ],
     discountPct: MONTHLY.discountPct,
   },
@@ -171,7 +198,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'ALL future modules free (adaptive engine, sport protocols, illness support)',
       'Founding Architect badge on your profile',
       'Priority AI queue & new-cuisine access',
-      'One payment · zero renewals · 7-day money-back',
+      'One payment · zero renewals · 30-day money-back',
     ],
     valueLine: `US$${monthlyCostOverYears(5)} over 5 years`,
     discountPct: 70,
@@ -190,9 +217,28 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       '29-point accuracy & signal audit on every plan',
       'Live weather-synced daily food picks',
       'NASM/WHO-standard macro engine',
-      'Cancel anytime · 7-day money-back',
+      'Cancel anytime · 30-day money-back',
     ],
     discountPct: 70,
+  },
+  annual: {
+    id: 'annual',
+    name: 'Champion Annual',
+    badge: 'RECOMMENDED · MOST POPULAR',
+    price: ANNUAL.usd,
+    priceLabel: formatUsd(ANNUAL.usd),
+    anchor: formatUsd(Number((MONTHLY.founder * 12).toFixed(2))),
+    cadence: '/year',
+    subline: `One yearly payment — works out to ${ANNUAL.perMonthUsd}/mo, ${ANNUAL.savingsPct}% under the monthly founder price`,
+    perks: [
+      'Everything in Founder Membership — 12 months',
+      `Effective ${ANNUAL.perMonthUsd}/month vs ${formatUsd(MONTHLY.founder)} monthly`,
+      `29-point accuracy & signal audit on every plan`,
+      'Live weather-synced daily food picks · daily coach',
+      'Cancel anytime · 30-day money-back',
+    ],
+    valueLine: `monthly billed monthly = ${formatUsd(Number((MONTHLY.founder * 12).toFixed(2)))}/yr`,
+    discountPct: ANNUAL.savingsPct,
   },
   launch: {
     id: 'launch',
@@ -208,7 +254,7 @@ export const OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'ALL future modules free (adaptive engine, sport protocols, illness support)',
       'Founding Architect badge on your profile',
       'Priority AI queue & new-cuisine access',
-      'One payment · zero renewals · 7-day money-back',
+      'One payment · zero renewals · 30-day money-back',
     ],
     valueLine: `list ${formatUsd(LIFETIME.list)} · returns to ${formatUsd(LIFETIME.price)} after 15 days`,
     discountPct: 85,
@@ -231,7 +277,7 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'සෑම වැඩසටහනකම පරීක්ෂණ 29ක විභාගය',
       'කොළඹ කාලගුණයට සමමුහුර්ත ආහාර',
       'NASM/WHO ප්‍රමිතියේ කැලරි ගණනය',
-      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 7ක මුදල් ආපසු',
+      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 30ක මුදල් ආපසු',
     ],
     discountPct: 65,
   },
@@ -249,7 +295,7 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'අනාගත සියලු මොඩියුල නොමිලේ',
       'ඔබේ පැතිකඩේ Founding Architect ලාංඡනය',
       'ප්‍රමුඛ AI පෝලිම',
-      'එක් ගෙවීමක් · දින 7ක මුදල් ආපසු',
+      'එක් ගෙවීමක් · දින 30ක මුදල් ආපසු',
     ],
     valueLine: `${formatLkr(LK_MONTHLY.lkr * 12 * 5)} — අවුරුදු 5කට`,
     discountPct: 70,
@@ -268,9 +314,28 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'සෑම වැඩසටහනකම පරීක්ෂණ 29ක විභාගය',
       'ඔබේ නගරයේ කාලගුණයට සමමුහුර්ත ආහාර',
       'දිවීමට ගැලපෙන NASM/WHO කැලරි ගණනය',
-      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 7ක මුදල් ආපසු',
+      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 30ක මුදල් ආපසු',
     ],
     discountPct: 70,
+  },
+  annual: {
+    id: 'annual',
+    name: 'චැම්පියන් වාර්ෂික',
+    badge: 'වඩාත්ම ජනප්‍රියයි · නිර්දේශිතයි',
+    price: ANNUAL.usd,
+    priceLabel: formatLkr(ANNUAL.lkr),
+    anchor: formatLkr(ANNUAL.listLkr),
+    cadence: '/වසරකට',
+    subline: `අවුරුදු 1ක් එක් වරක් — මාසිකව රු ${ANNUAL.perMonthLkr.toLocaleString('en-US')} වැනි · මාසික මිලට වඩා ${ANNUAL.savingsPct}% අඩුයි`,
+    perks: [
+      'ආරම්භක සාමාජිකත්වයේ සියල්ල — අවුරුදු 12කට',
+      `සැබෑ මාසික වටිනාකම රු ${ANNUAL.perMonthLkr.toLocaleString('en-US')} (මාසික සාමාජිකත්වය රු ${LK_MONTHLY.lkr.toLocaleString('en-US')})`,
+      'සෑම වැඩසටහනකම පරීක්ෂණ 29ක විභාගය',
+      'කොළඹ කාලගුණයට සමමුහුර්ත ආහාර · දෛනික පෙරහර',
+      'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 30ක මුදල් ආපසු',
+    ],
+    valueLine: `${formatLkr(ANNUAL.listLkr)} — මාසිකව ගෙවුවොත් අවුරුද්දකට`,
+    discountPct: ANNUAL.savingsPct,
   },
   launch: {
     id: 'launch',
@@ -286,7 +351,7 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'අනාගත සියලු මොඩියුල නොමිලේ',
       'ඔබේ පැතිකඩේ Founding Architect ලාංඡනය',
       'ප්‍රමුඛ AI පෝලිම',
-      'එක් ගෙවීමක් · දින 7ක මුදල් ආපසු',
+      'එක් ගෙවීමක් · දින 30ක මුදල් ආපසු',
     ],
     valueLine: formatLkr(LK_LIFETIME.lkr),
     discountPct: 85,

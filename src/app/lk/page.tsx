@@ -3,7 +3,7 @@ import HowItWorksVideo from '@/components/ai-diet/HowItWorksVideo';
 import LandingPlateDemo from '@/components/ai-diet/LandingPlateDemo';
 import SiLang from '@/components/ai-diet/SiLang';
 import type { Metadata } from 'next';
-import { LK_MONTHLY, LK_LIFETIME, LAUNCH, formatLkr, LKR_PER_USD, colomboStamp } from '@/lib/pricing';
+import { LK_MONTHLY, LK_LIFETIME, LAUNCH, ANNUAL, formatLkr, LKR_PER_USD, colomboStamp } from '@/lib/pricing';
 import { launchOfferState } from '@/lib/scarcity';
 import { RECIPE_COUNT } from '@/lib/audit-meta';
 import { CINEMA, GALLERY } from '@/lib/cinema-images';
@@ -318,7 +318,7 @@ export default async function LkLanding() {
               🎬 ආරම්භක ෆ්ලෑෂ් — ජීවන කාලීන මිල <b className="text-[#C8F169]">{formatLkr(LAUNCH.lkr)}</b> (පළමු {LAUNCH.spots}ට) {offer.startsAt ? colomboStamp(offer.startsAt) : ''} ට ආරම්භ වේ.
             </div>
           )}
-          <div className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
             <div className="god-panel rounded-3xl p-6 border-[#8FE8B0]/30">
               <div className="text-xs font-bold text-[#C9F5DB] uppercase">ආරම්භක සාමාජිකත්වය</div>
               <div className="mt-3 flex items-baseline gap-2">
@@ -333,6 +333,24 @@ export default async function LkLanding() {
                 <li>✓ ඕනෑම වෙලාවක අත්හැරිය හැක</li>
               </ul>
               <a href="/?start=lk" className="mt-5 block text-center rounded-xl border border-[#8FE8B0]/40 bg-[#8FE8B0]/10 py-3 font-semibold text-[#C9F5DB] hover:bg-[#8FE8B0]/20 transition-colors">ආරම්භ කරන්න</a>
+            </div>
+            {/* ── චැම්පියන් වාර්ෂික (2026-11) — අවුරුදු 1ක්, එක් ගෙවීමක් ── */}
+            <div className="god-panel rounded-3xl p-6 border-[#C8F169]/40 relative overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
+              <div className="text-xs font-bold text-[#C8F169] uppercase">චැම්පියන් වාර්ෂික</div>
+              <div className="mt-1 text-[10px] font-bold text-[#0A2415] bg-[#C8F169] rounded-full px-2 py-0.5 inline-block mt-1">වඩාත්ම ජනප්‍රියයි</div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="font-display text-4xl font-black god-text-gold">{formatLkr(ANNUAL.lkr)}</span>
+                <span className="text-white/35 text-sm">/වසරකට</span>
+                <span className="ml-auto text-white/25 line-through text-sm">{formatLkr(ANNUAL.listLkr)}</span>
+              </div>
+              <ul className="mt-4 space-y-2 text-sm text-white/60">
+                <li>✓ මාසිකව රු {ANNUAL.perMonthLkr.toLocaleString('en-US')} වැනි — මාසික මිලට වඩා {ANNUAL.savingsPct}% අඩුයි</li>
+                <li>✓ පරීක්ෂණ 29ක විභාග සහතිකය</li>
+                <li>✓ ආහාර මාරු කිරීම + දෛනික උපදේශක</li>
+                <li>✓ ඕනෑම වෙලාවක අත්හැරිය හැක</li>
+              </ul>
+              <a href="/?start=lk" className="god-btn-gold mt-5 block text-center rounded-xl py-3 font-bold">වාර්ෂික මිල අගුලු ගන්න</a>
             </div>
             {offer.live ? (
               // AUDIT Phase 2/3.1: while the founder flash is genuinely open,
@@ -352,7 +370,7 @@ export default async function LkLanding() {
                 <ul className="mt-4 space-y-2 text-sm text-white/60">
                   <li>✓ ජීවන කාලීන සම්පූර්ණ ප්‍රවේශය — නැවත ගෙවීම් නැත</li>
                   <li>✓ අනාගත සියලු අංග නොමිලේ</li>
-                  <li>✓ දින 7ක මුදල් ආපසු</li>
+                  <li>✓ දින 30ක මුදල් ආපසු</li>
                 </ul>
                 <p className="mt-3 text-[11px] text-white/40 leading-relaxed">
                   ඉතිරි ස්ථාන {offer.seatsLeft}/{LAUNCH.spots} · අවසන්: {offer.endsAt ? colomboStamp(offer.endsAt) : '—'}
@@ -382,12 +400,12 @@ export default async function LkLanding() {
             )}
           </div>
           <p className="text-center text-[11px] text-white/30 mt-4">
-            * ගෙවීම් ඩොලර් වලින් සිදු වේ (රු 3,280 ≈ US$9.99 · රු 98,150 ≈ US$299 — 1 USD ≈ රු {LKR_PER_USD}). ඩෙබිට් හෝ ජාත්‍යන්තර කාඩ්පත් භාවිත කළ හැක. දින 7ක මුදල් ආපසු ලබා දේ.
+            * ගෙවීම් ඩොලර් වලින් සිදු වේ (රු 3,280 ≈ US$9.99 · රු 25,900 ≈ US$79 · රු 98,150 ≈ US$299 — 1 USD ≈ රු {LKR_PER_USD}). ඩෙබිට් හෝ ජාත්‍යන්තර කාඩ්පත් භාවිත කළ හැක. දින 30ක මුදල් ආපසු ලබා දේ.
           </p>
           <div className="god-panel rounded-2xl p-5 max-w-3xl mx-auto mt-5 text-sm">
             <div className="flex items-center gap-2 font-semibold mb-2">🏦 කාඩ්පතක් නැතිද? බැංකු මාරුවෙන් ගෙවන්න</div>
             <p className="text-white/55 leading-relaxed">
-              Sampath Bank · Geniuzlab · ගිණුම් අංක <b className="text-white/80 tabular-nums">111714004889</b> (Business Savings) වෙත
+              Sampath Bank · Geniuzlab (Pvt) Ltd · Colombo Super Branch · ගිණුම් අංක <b className="text-white/80 tabular-nums">1117 1400 4889</b> (Business Savings) වෙත
               මුදල මාරු කර, Ref ලෙස ඔබේ email ලියා, receipt screenshot එක
               WhatsApp <b className="text-white/80">071 957 7777</b> අංකයට එවන්න — පැය 24ක් ඇතුළත ඔබේ ගිණුම upgrade වේ.
             </p>
@@ -435,7 +453,7 @@ export default async function LkLanding() {
             <a href="/?start=lk" className="god-btn-gold inline-flex mt-8 rounded-2xl h-14 px-6 sm:px-10 items-center font-bold text-sm sm:text-base text-center max-w-full">ඇගයීම ආරම්භ කරන්න →</a>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-white/40">
               <span>✓ ඇගයීම නොමිලේ</span>
-              <span>✓ දින 7ක මුදල් ආපසු ලබා දේ</span>
+              <span>✓ දින 30ක මුදල් ආපසු ලබා දේ</span>
               <span>✓ එක් ක්ලික් එකකින් අත්හැරිය හැක</span>
             </div>
           </div>

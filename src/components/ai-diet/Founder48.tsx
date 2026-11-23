@@ -418,7 +418,7 @@ export default function Founder48() {
               <div className="mt-8 rounded-2xl border border-[#FAF6EC]/12 bg-[#07180F]/70 p-5 text-sm">
                 <div className="mb-2 font-semibold">🏦 කාඩ්පතක් නැතිද? බැංකු මාරුවෙන් ගෙවන්න</div>
                 <ol className="list-inside list-decimal space-y-1.5 text-[#FAF6EC]/65">
-                  <li>Sampath Bank · Geniuzlab · ගිණුම් අංක <b className="text-[#FAF6EC] tabular-nums">111714004889</b></li>
+                  <li>Sampath Bank · Geniuzlab (Pvt) Ltd · Colombo Super Branch · ගිණුම් අංක <b className="text-[#FAF6EC] tabular-nums">1117 1400 4889</b></li>
                   <li>ඉහත ගිණුමට මුදල මාරු කරන්න — Ref ලෙස ඔබේ email ලියන්න.</li>
                   <li>
                     Receipt screenshot එක{' '}
@@ -448,7 +448,7 @@ export default function Founder48() {
               </div>
 
               <p className="mt-5 text-center text-[11px] leading-relaxed text-[#FAF6EC]/40">
-                ගෙවීම ඩොලර් වලින් — රු 14,900 ≈ {formatUsd(LAUNCH.usd)} (1 USD ≈ රු {LKR_PER_USD}) · දින 7ක මුදල් ආපසු ලබා දේ · Stripe ආරක්ෂිත ගෙවීම්
+                ගෙවීම ඩොලර් වලින් — රු 14,900 ≈ {formatUsd(LAUNCH.usd)} (1 USD ≈ රු {LKR_PER_USD}) · දින 30ක මුදල් ආපසු ලබා දේ · Stripe ආරක්ෂිත ගෙවීම්
               </p>
             </div>
           </div>

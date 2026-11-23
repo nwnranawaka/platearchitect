@@ -35,7 +35,6 @@ export const COUNTRIES: CountryInfo[] = [
   { code: 'PT', name: 'Portugal', flag: '🇵🇹', city: 'Lisbon', lat: 38.72, lon: -9.14, cuisine: 'mediterranean', climate: 'mediterranean' },
   { code: 'TR', name: 'Turkey', flag: '🇹🇷', city: 'Istanbul', lat: 41.01, lon: 28.98, cuisine: 'middle_eastern', climate: 'mediterranean' },
   { code: 'RU', name: 'Russia', flag: '🇷🇺', city: 'Moscow', lat: 55.76, lon: 37.62, cuisine: 'western', climate: 'continental' },
-  { code: 'AE', name: 'UAE', flag: '🇦🇪', city: 'Dubai', lat: 25.20, lon: 55.27, cuisine: 'middle_eastern', climate: 'arid' },
   { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', city: 'Riyadh', lat: 24.71, lon: 46.68, cuisine: 'middle_eastern', climate: 'arid' },
   { code: 'EG', name: 'Egypt', flag: '🇪🇬', city: 'Cairo', lat: 30.04, lon: 31.24, cuisine: 'middle_eastern', climate: 'arid' },
   { code: 'MA', name: 'Morocco', flag: '🇲🇦', city: 'Casablanca', lat: 33.57, lon: -7.59, cuisine: 'african', climate: 'mediterranean' },

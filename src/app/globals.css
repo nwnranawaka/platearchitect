@@ -394,5 +394,5 @@
 .god-safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .god-safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media (hover: none) {
-  .god-touch-min { min-height: 44px; }
+  .god-touch-min { min-height: 48px; } /* Phase 6: 48px ergonomic floor */
 }

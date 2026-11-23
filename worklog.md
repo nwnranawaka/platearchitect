@@ -1,5 +1,23 @@
 # Worklog
 
+## 2026-11-23 — Commercial Launch Upgrade (branch release/audit-2026-11-16 — code + D1 applied, DEPLOY PENDING)
+
+Six-phase upgrade executed ahead of paid traffic. All gates green at close: **85/85 tests · tsc clean · eslint clean · cf:build OK**.
+
+**Phase 1 — bug fixes:** Sonner `Toaster` mounted in layout (toast() had no viewport); manifest 27→29-gate copy; UAE duplicate removed from COUNTRIES (47 uniques); `FAMILY_KITCHEN_ENABLED:"1"` in wrangler vars (next deploy activates the Family tab); stripe-webhook header documents the 4 required Stripe Dashboard events; `scripts/rotate-admin-token.mjs` (local crypto generation → piped to wrangler, never printed) for the still-open ADMIN_TOKEN rotation; remote D1 verified to ALREADY have migration-2026-11 (`duplicate column: consentAt` = applied; wrangler auth works again post-7403).
+
+**Phase 2 — LKR pricing + Champion Annual:** new `annual` CheckoutPlan end-to-end — pricing.ts (ANNUAL රු25,900/$79, honest 34% savings vs රු39,360 annualized monthly; spec's "47%" was mathematically impossible → flagged), amountCentsFor 7900¢ both regions, stripe.ts yearly subscription + product copy + isCheckoutPlan, paywall 3rd card (RECOMMENDED), JSON-LD offer. Bank accordion upgraded everywhere (Geniuzlab (Pvt) Ltd · Colombo Super Branch · 1117 1400 4889, WhatsApp prefill now carries profileId+plan+amount). Money-back policy 7→30 days swept across 14 files incl. terms page (legal sync).
+
+**Phase 3 — SL Catalog V2:** +139 dishes slk-067..205 via `scripts/gen-sl-catalog-v2.mjs` (7 categories per spec; kcal exact 4P+4C+9F; Sinhala localName; clinical tags low_gi/gut_friendly/reflux_safe/cardio_protective + allergen tags for the pool filter; role-engine-compliant naming). Totals now **310 recipes / 229 Sri Lankan**; RECIPE_COUNT+SL_RECIPE_COUNT+COUNTRY_COUNT in audit-meta; snapshot regenerated (310; pre-v31 backup kept); seeded LOCAL + **REMOTE** (278 rows written + 4 rename UPDATEs). Mojibake repairs (slk-055/056 em-dash, fruit-bowl separators). Pure sambol/mallum rows intentionally stand in CONDIMENT/LEAFY_SIDE roles (standalone-inert by design — ADR-0001's gotukola-sambol-as-snack bug class); phase1 invariant test extended with a role-class exemption. Keto snack pool 3→5 and safe-ship day-ordered assertion updated (pool-growth recalibration, intent preserved). Western marker words (parfait/smoothie) renamed to local cup/cooler forms to keep the case-01 culture guard intact. NEW FINDING: 145 pre-existing legacy rows drift 1–5% from the 4P+4C+9F contract — new rows are all exact.
+
+**Phase 4 — 12-block landing:** ATF hero rewrite (new H1 — spec's "Precision Medicine" softened to "Precision Nutrition" for not-medical-advice compliance; CTA "Start Your Free 8-Signal Health Scan" 54px; hero-device proof image), authority ticker (REAL counters only — spec's "14,820+ plates audited" dropped as fabricated), contrast matrix (curry-blind/carb-blind/heat-blind rows), 4-step mechanism, Smart Plate + bilingual NLU showcase with interactive demo, swap/undo engine block, heat-protocol block (+0.4→+1.5L tier table), honesty/pace-band block, 3-tier pricing with $1,335 replacement-cost value stack (footnoted as estimates) + server-truth flash banner, 30-day guarantee block, 5-card expandable FAQ, StickyMobileCta (mobile flash/monthly pill, safe-area). Founder Flash kept as LIFETIME access (spec's "1-year access" would need entitlement-expiry infrastructure that does not exist — flagged).
+
+**Phase 5 — imagery:** 4 Seedream assets in public/cinema/ (hero-device-plate, smart-plate-nlu, heat-protocol-thambili, meal-swap-ui) — all verified JPEG, wired into landing blocks.
+
+**Phase 6 — ergonomics:** `.god-touch-min` 44→48px; sticky bar + footer padding via env(safe-area-inset-bottom); grids 1/2/3-col responsive.
+
+Deploy checklist (owner): `node scripts/run-all-audits.mjs` (15 suites, purge test rows after) → `npm run cf:deploy` → `node scripts/rotate-admin-token.mjs` → add `charge.refunded` to the Stripe Dashboard endpoint → publish Resend DNS → verify `/api/health` shows recipes:310 → smoke /lk + paywall annual card.
+
 ## 2026-09-24 — Nutrition Engine V2, Phase 0 + Phase 1 (branch feature/nutrition-engine-v2-phase1 — NOT deployed)
 
 Phase 0: forensic audit completed (docs/PLATEARCHITECT_GENERATOR_FORENSIC_AUDIT.md). Git baseline created —

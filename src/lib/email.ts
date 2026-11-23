@@ -120,7 +120,7 @@ export function receiptEmail(d: ReceiptData): { subject: string; html: string } 
         ${statRow([['Plan', esc(d.planName)], ['Amount', esc(d.priceLabel)], ['Billing', once ? 'one-time' : 'monthly']])}
         ${d.chargeNote ? `<p style="color:#8b9099;font-size:12px;margin-top:14px;">${esc(d.chargeNote)}</p>` : ''}
         <p style="margin-top:16px;">You can re-download your plan anytime, from any device — sign in with this email and your app restores itself.</p>
-        <p style="color:#8b9099;font-size:12px;">${once ? 'One-time purchase — you will never be charged again. ' : 'Cancel anytime in one tap. '}7-day money-back guarantee: reply to this email and we will make it right.</p>`,
+        <p style="color:#8b9099;font-size:12px;">${once ? 'One-time purchase — you will never be charged again. ' : 'Cancel anytime in one tap. '}30-day money-back guarantee: reply to this email and we will make it right.</p>`,
       ctaLabel: 'Open my plan →',
       ctaUrl: SITE,
       email: d.email,
@@ -215,7 +215,7 @@ export function pitchEmail(d: PitchData, variant: 'paywall' | 'winback' = 'paywa
           <li style="margin-bottom:6px;">One-tap meal swaps — every swap re-audited against your macros</li>
           <li style="margin-bottom:6px;">Your daily coach — briefs, streaks, hydration, photo logging</li>
         </ul>
-        <p><strong style="color:#C8F169;">Founder price: $${d.founderPrice}/mo — locked for life</strong> (list $29). Only <strong style="color:#C8F169;">${d.seatsLeft} founding seats</strong> remain. 7-day money-back guarantee, cancel in one tap.</p>`,
+        <p><strong style="color:#C8F169;">Founder price: $${d.founderPrice}/mo — locked for life</strong> (list $29). Only <strong style="color:#C8F169;">${d.seatsLeft} founding seats</strong> remain. 30-day money-back guarantee, cancel in one tap.</p>`,
       ctaLabel: winback ? 'Unlock my plan — $9.99/mo founder →' : 'Unlock my plan →',
       ctaUrl: SITE,
       email: d.email,

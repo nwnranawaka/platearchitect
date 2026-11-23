@@ -65,12 +65,12 @@ export async function buildLib() {
   };
 }
 
-/** Committed read-only snapshot of the 153-recipe pool. Some legacy rows
- *  carry double-encoded JSON text fields — decode defensively to the exact
- *  Prisma shape (JSON strings). */
+/** Committed read-only snapshot of the 310-recipe pool (SL Catalog V2,
+ *  2026-11). Some legacy rows carry double-encoded JSON text fields —
+ *  decode defensively to the exact Prisma shape (JSON strings). */
 export function loadRecipeSnapshot() {
   const j = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
-  if (j.recipeCount !== 171) throw new Error(`snapshot drift: expected 171 recipes, got ${j.recipeCount}`);
+  if (j.recipeCount !== 310) throw new Error(`snapshot drift: expected 310 recipes, got ${j.recipeCount}`);
   const decode = (v) => {
     if (typeof v !== 'string') return JSON.stringify(v ?? []);
     let s = v;

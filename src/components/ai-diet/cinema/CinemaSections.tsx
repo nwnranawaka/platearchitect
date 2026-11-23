@@ -224,7 +224,7 @@ export function FinalCta({ onStart, footer }: { onStart: () => void; footer?: Re
         </motion.div>
         <motion.div {...fadeUp(0.24)} className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-white/40">
           <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-[#C8F169]" /> Free assessment</span>
-          <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-[#C8F169]" /> 7-day money-back guarantee</span>
+          <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-[#C8F169]" /> 30-day money-back guarantee</span>
           <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-[#C8F169]" /> Cancel in one tap</span>
         </motion.div>
         {footer}

@@ -32,7 +32,11 @@ test('CASE 8: an unsafe synthetic plan (below calorie floor) is flagged blocking
 test('CASE 8: rotation salt produces genuinely different safe candidates for the retry ladder', async () => {
   const a = await generatePlan(PERSONAS.slFatLossOmnivore, 0);
   const b = await generatePlan(PERSONAS.slFatLossOmnivore, lib.safeShip.rotationSaltFor('profile-xyz'));
-  const namesOf = (p) => JSON.stringify(p.plan.days.flatMap((d) => d.meals.map((m) => m.name)).sort());
+  // Day-ORDERED comparison (not sorted): the ladder explores by rotating the
+  // top-K candidate pool, so a genuine retry shifts WHICH dish lands in WHICH
+  // slot/day. A sorted multiset would hide exactly the variation this gate
+  // exists to prove. (SL Catalog V2 grew the pools; sorted sets now tie.)
+  const namesOf = (p) => JSON.stringify(p.plan.days.flatMap((d) => d.meals.map((m) => `${d.day}:${m.name}`)));
   // not guaranteed different for every profile, but must differ for this one
   assert.notEqual(namesOf(a), namesOf(b), 'ladder retries must explore a different composition');
 });

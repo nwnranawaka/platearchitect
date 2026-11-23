@@ -15,18 +15,27 @@ test('ENGINE: every Sri Lankan recipe classifies to a concrete role (no UNKNOWN)
   }
 });
 
-test('ENGINE: every recipe is role-valid for its own assigned mealType except the 3 documented global salad rows', () => {
+test('ENGINE: every recipe is role-valid for its own assigned mealType except documented rows', () => {
   const documented = new Set([
     'Edamame & Tofu Protein Salad',
     'Lupini Bean & Herb Protein Salad',
     'Tuna Egg Lettuce-Wrap Boats',
   ]);
+  // Accompaniment-class catalog rows (SL Catalog V2, 2026-11): pure sambols,
+  // mallums and sides are stored for swap-side/likes richness but are
+  // accompaniments BY CLASSIFICATION — CONDIMENT / LEAFY_SIDE / BEVERAGE /
+  // VEGETABLE_SIDE roles are valid in NO standalone slot. The role engine
+  // already guarantees they can never ship as a main (builder pools AND
+  // audit gate 29), so their conflict with the (main-slot) mealType column
+  // is by design, not misclassification.
+  const ACCOMPANIMENT_ROLES = new Set(['CONDIMENT', 'LEAFY_SIDE', 'BEVERAGE', 'VEGETABLE_SIDE']);
   for (const r of recipes) {
     const role = lib.mealRoles.classifyMealRole({
       name: r.name, localName: r.localName, tags: JSON.parse(r.tags || '[]'), mealType: r.mealType, id: r.id,
     });
     const issues = lib.mealRoles.slotRoleIssues(role, r.mealType, r.name);
     if (issues.length) {
+      if (ACCOMPANIMENT_ROLES.has(role)) continue; // side row — engine-correct exclusion
       assert.ok(documented.has(r.name), `unexpected slot-role conflict: ${r.name} (${role} @ ${r.mealType})`);
     }
   }

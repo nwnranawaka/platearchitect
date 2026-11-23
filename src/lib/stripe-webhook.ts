@@ -6,8 +6,17 @@
 //  · every first flip sends the region-aware receipt email (P1-5)
 //  · founder_activation is deduped across webhook + checkout/verify races
 //  · charge.refunded / customer.subscription.deleted REVOKE entitlement
-//    (7-day money-back policy — refunded access does not persist)
+//    (refund / revoke policy — refunded access does not persist)
 //  · amount + currency gating stays fail-closed before any grant
+//
+// ⚠️ STRIPE DASHBOARD REQUIREMENT (owner action — code cannot do this):
+//    the webhook endpoint (account GENIUZLAB LTD, acct_1Qnw0iKDjSuGg1wp,
+//    → /api/stripe/webhook) must subscribe to FOUR events:
+//      checkout.session.completed · invoice.paid
+//      customer.subscription.deleted · charge.refunded
+//    charge.refunded handling is implemented below (:191) but refunds
+//    stay invisible until the event is enabled on the endpoint
+//    (Developers → Webhooks → endpoint → Update events).
 //
 // The route (api/stripe/webhook) keeps signature verification + raw-body
 // handling and delegates here, so the whole lifecycle can be unit-tested
@@ -126,7 +135,7 @@ export async function markPaid(
 }
 
 /** Refund / cancellation revoke (audit P1-3): a refunded or cancelled
- *  payment must not retain paid access (7-day money-back policy). */
+ *  payment must not retain paid access (30-day money-back policy). */
 async function revokeByPaymentRow(profileId: string, status: 'refunded' | 'cancelled'): Promise<void> {
   await db.payment.updateMany({
     where: { profileId, status: 'paid' },

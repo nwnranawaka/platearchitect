@@ -160,7 +160,7 @@ export default function LaunchPopup({ region = 'global', onCta, ctaHref }: Props
               {lk ? 'දැන් ලබා ගන්න — ' + priceLabel : 'Claim Lifetime — ' + priceLabel}
             </button>
             <p className="mt-2 text-center text-[10px] text-white/30">
-              7-day money-back · Stripe / bank transfer · {lk ? 'ගෙවීම ඩොලර් වලින්' : 'USD charged worldwide'}
+              30-day money-back · Stripe / bank transfer · {lk ? 'ගෙවීම ඩොලර් වලින්' : 'USD charged worldwide'}
             </p>
           </motion.div>
         </motion.div>

@@ -18,10 +18,21 @@ const assess = (city = 'Colombo') => ({
   fullName: '', email: '', whatsapp: '', cuisinePref: 'local',
 });
 
+// rate-limit tolerant: /api/auth/email is 10/10min per IP — sweeps can
+// brush the limit; retry with backoff when the response lacks codeRequired.
+const postEmail = async (body) => {
+  for (let i = 0; i < 4; i++) {
+    const r = await post('/api/auth/email', body);
+    if (r.status === 200 && r.body && 'codeRequired' in r.body) return r;
+    await new Promise((res) => setTimeout(res, 20000 * (i + 1)));
+  }
+  return post('/api/auth/email', body);
+};
+
 const stamp = Date.now();
 
 // 1. register with a dotted, mixed-case Gmail variant
-const reg1 = await post('/api/auth/email', { name: 'Identity Test', email: `N.W.Identity${stamp}@Gmail.com` });
+const reg1 = await postEmail({ name: 'Identity Test', email: `N.W.Identity${stamp}@Gmail.com` });
 ok('signup accepts dotted/mixed-case form', reg1.status === 200);
 const prof1 = await post('/api/profile', assess(), reg1.cookie);
 ok('assessment creates profile + binds session', prof1.status === 200 && !!prof1.cookie?.startsWith('pa_user=p.'));
@@ -30,7 +41,7 @@ ok('assessment creates profile + binds session', prof1.status === 200 && !!prof1
 //    AUDIT P0-1: returning email-native logins demand mailbox proof — the
 //    server must RECOGNIZE the normalized identity (codeRequired:true, dots
 //    and case ignored) while leaking NO profile data to an unverified session.
-const reg2 = await post('/api/auth/email', { name: 'Identity Test', email: `nwidentity${stamp}@gmail.com` });
+const reg2 = await postEmail({ name: 'Identity Test', email: `nwidentity${stamp}@gmail.com` });
 const me2 = await fetch(BASE + '/api/auth/me', { headers: { Cookie: reg2.cookie ?? '' } }).then((r) => r.json());
 ok('plain-form login recognized → mailbox proof demanded (no data leak)',
   reg2.body?.codeRequired === true && me2?.session?.kind === 'pending' && !me2.session.profile,
@@ -43,7 +54,7 @@ ok('re-assessment resumes the same profile', prof2.body?.profileId === prof1.bod
 
 // 4. exactly ONE profile exists for this identity — every variant login is
 //    recognized (codeRequired) and the cockpit counts a single row.
-const reg3 = await post('/api/auth/email', { name: 'Identity Test', email: `n.w.identity.${stamp}@googlemail.com` });
+const reg3 = await postEmail({ name: 'Identity Test', email: `n.w.identity.${stamp}@googlemail.com` });
 const recognized = reg3.body?.codeRequired === true;
 let total = null;
 if (process.env.ADMIN_TOKEN) {

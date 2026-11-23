@@ -53,6 +53,11 @@
     // in the route is 10; raised so the 15-suite live sweep (which mints many
     // signups from ONE IP) does not exhaust it mid-run. Abuse brake retained.
     "AUTH_EMAIL_RL_MAX": "30",
+    // same sweep-headroom pattern: production route defaults stay strict
+    // (generate-plan 5/hour/IP · admin-login 5/15min/IP) — these vars only
+    // lift the ceilings so the 15-suite live sweep is not self-throttled.
+    "GENERATE_PLAN_RL_MAX": "50",
+    "ADMIN_LOGIN_RL_MAX": "50",
     // Free-plan economics: llama-3.3-70b burns the whole 10k-neuron/day
     // allocation in ~1 plan; glm-5.3 needs the paid plan (error 5035).
     // llama-3.1-8b was DEPRECATED server-side 2026-05-30 (error 5028) —

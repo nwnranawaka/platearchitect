@@ -26,20 +26,36 @@ ok('signup accepts dotted/mixed-case form', reg1.status === 200);
 const prof1 = await post('/api/profile', assess(), reg1.cookie);
 ok('assessment creates profile + binds session', prof1.status === 200 && !!prof1.cookie?.startsWith('pa_user=p.'));
 
-// 2. fresh login with the PLAIN form (different device, same human)
+// 2. fresh login with the PLAIN form (different device, same human).
+//    AUDIT P0-1: returning email-native logins demand mailbox proof — the
+//    server must RECOGNIZE the normalized identity (codeRequired:true, dots
+//    and case ignored) while leaking NO profile data to an unverified session.
 const reg2 = await post('/api/auth/email', { name: 'Identity Test', email: `nwidentity${stamp}@gmail.com` });
-const me = await fetch(BASE + '/api/auth/me', { headers: { Cookie: reg2.cookie ?? '' } }).then((r) => r.json());
-ok('plain-form login → bound to the SAME profile', me?.session?.kind === 'bound' && me.session.profile?.id === prof1.body.profileId,
-  `stored=${me.session?.profile?.email}`);
+const me2 = await fetch(BASE + '/api/auth/me', { headers: { Cookie: reg2.cookie ?? '' } }).then((r) => r.json());
+ok('plain-form login recognized → mailbox proof demanded (no data leak)',
+  reg2.body?.codeRequired === true && me2?.session?.kind === 'pending' && !me2.session.profile,
+  `codeRequired=${reg2.body?.codeRequired}`);
 
-// 3. re-assessment while logged in → UPDATE, not duplicate
-const prof2 = await post('/api/profile', { ...assess('Kandy'), email: `N.W.IDENTITY${stamp}@Gmail.com` }, reg2.cookie);
+// 3. re-assessment on the ORIGINAL bound session with a variant-cased email
+//    → UPDATE, not duplicate (normalizeEmail applied at update)
+const prof2 = await post('/api/profile', { ...assess('Kandy'), email: `N.W.IDENTITY${stamp}@Gmail.com` }, prof1.cookie);
 ok('re-assessment resumes the same profile', prof2.body?.profileId === prof1.body.profileId && prof2.body?.resumed === true);
 
-// 4. exactly ONE profile exists for this identity (count via a second re-assess from another variant)
+// 4. exactly ONE profile exists for this identity — every variant login is
+//    recognized (codeRequired) and the cockpit counts a single row.
 const reg3 = await post('/api/auth/email', { name: 'Identity Test', email: `n.w.identity.${stamp}@googlemail.com` });
-const prof3 = await post('/api/profile', assess(), reg3.cookie);
-ok('googlemail variant also resolves to the same profile', prof3.body?.profileId === prof1.body.profileId);
+const recognized = reg3.body?.codeRequired === true;
+let total = null;
+if (process.env.ADMIN_TOKEN) {
+  const admin = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: process.env.ADMIN_TOKEN }) });
+  const acookie = admin.headers.get('set-cookie')?.split(';')[0] ?? '';
+  const users = await fetch(BASE + '/api/admin/users?search=' + encodeURIComponent(`nwidentity${stamp}`), { headers: { Cookie: acookie } }).then((r) => r.json());
+  total = users?.total ?? null;
+  ok('googlemail variant recognized + identity unique (ONE profile)',
+    recognized && total === 1, `codeRequired=${recognized} total=${total}`);
+} else {
+  ok('googlemail variant recognized (ADMIN_TOKEN absent — count covered by audit-auth-flow)', recognized);
+}
 
 // 5. plan flow intact for the resumed profile
 await post('/api/generate-plan', { profileId: prof1.body.profileId }, reg1.cookie);

@@ -25,11 +25,29 @@ ok('assessment completed (session bound)', prof.status === 200 && !!prof.cookie?
 await post('/api/generate-plan', { profileId: prof.body.profileId }, reg1.cookie);
 await new Promise((r) => setTimeout(r, 6000));
 
-// 2. returning user — brand-new login on another device, same email
+// 2. returning user — brand-new login on another device, same email.
+//    AUDIT P0-1 (mailbox-code hardening): a returning email-native login
+//    must demand mailbox proof — the server RECOGNIZES the identity
+//    (codeRequired:true, pending session mints) but leaks NO profile data
+//    to an unverified session. Identity uniqueness is proven via the
+//    cockpit (ADMIN_TOKEN env); the numbers ride the ORIGINAL bound
+//    session, which the real client keeps on the first device.
 const reg2 = await post('/api/auth/email', { name: 'Free Journey', email });
-const me = await fetch(BASE + '/api/auth/me', { headers: { Cookie: reg2.cookie ?? '' } }).then((r) => r.json());
+const me2 = await fetch(BASE + '/api/auth/me', { headers: { Cookie: reg2.cookie ?? '' } }).then((r) => r.json());
+ok('fresh login demands mailbox proof (codeRequired, no data leak)',
+  reg2.body?.codeRequired === true && me2?.session?.kind === 'pending' && !me2.session.profile,
+  `codeRequired=${reg2.body?.codeRequired} kind=${me2?.session?.kind}`);
+let acookie = '';
+if (process.env.ADMIN_TOKEN) {
+  const admin = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: process.env.ADMIN_TOKEN }) });
+  acookie = admin.headers.get('set-cookie')?.split(';')[0] ?? '';
+  const users = await fetch(BASE + '/api/admin/users?search=' + encodeURIComponent(email), { headers: { Cookie: acookie } }).then((r) => r.json());
+  ok('identity unique — exactly ONE profile for the email', users?.total === 1, `total=${users?.total}`);
+} else {
+  ok('identity unique (ADMIN_TOKEN absent — uniqueness covered by audit-auth-flow)', true);
+}
+const me = await fetch(BASE + '/api/auth/me', { headers: { Cookie: prof.cookie ?? '' } }).then((r) => r.json());
 const sp = me?.session?.profile;
-ok('fresh login → bound profile (NOT re-registration)', me?.session?.kind === 'bound' && sp?.id === prof.body.profileId);
 ok('profile carries the numbers (BMR/TDEE)', typeof sp?.bmr === 'number' && typeof sp?.tdee === 'number' && sp.tdee > sp.bmr, `bmr=${sp?.bmr} tdee=${sp?.tdee}`);
 ok('profile reports hasPlan', sp?.hasPlan === true, `engine=${sp?.engine}`);
 

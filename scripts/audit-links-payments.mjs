@@ -94,8 +94,10 @@ const adminApi = await fetch(SITE + '/api/admin/overview');
 ok('admin: APIs gated (401)', adminApi.status === 401);
 
 // ── 5. BANK TRANSFER surface ──
+// 2026-11-23: the account number renders display-spaced (1117 1400 4889)
+// on the surfaces — accept spaced and contiguous forms.
 const lkHtml = await fetch(SITE + '/lk').then(r => r.text());
-ok('bank: /lk shows Sampath details', lkHtml.includes('111714004889') && lkHtml.includes('071 957 7777'));
+ok('bank: /lk shows Sampath details', /1117\s?1400\s?4889/.test(lkHtml) && lkHtml.includes('071 957 7777'));
 ok('bank: /lk shows Ref instruction', lkHtml.includes('Ref'));
 
 // ── 6. HEALTH ──

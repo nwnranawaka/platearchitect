@@ -1,3 +1,28 @@
+## 2026-11-23 — GLOBAL EXPANSION: Western 500 + pre-ads sweep (release/audit-2026-11-16)
+
+Catalog expanded 310 → **810 recipes** (229 SL + 500 Western west-001..500, US/UK/CA/AU/EU markets).
+- VALIDATION BATTERY (scripts/validate-western-seed.mjs): 500 unique ids, zero collisions, kcal exact
+  4P+4C+9F on every row, valid diet values, no mojibake, no meal >900 kcal, no duplicate names.
+- ROLE-ENGINE RECALIBRATION: full-pool classifier scan (scripts/scan-role-conflicts.mjs) found 30 western
+  template traps — fixed via guarded UPDATE patch batches in d1-seed-western-500.sql: west-006 retype
+  dinner→snack (kale-chips plate), 9× 'Crispy Kale Chips'→'Crispy Kale Side' (chips = snack-marker word
+  on main-meal food), 10× '(No Bun)'→'Bunless', 10× 'Tofu Cutlets'→'Tofu Steaks', west-460/468 retype
+  lunch→snack (sandwich/rice-paper rolls), 6 snack-pack renames to single-phrase forms, role:SNACK tag
+  overrides (meal-roles backfill path) for salmon-jerky/biltong protein-word snacks.
+- PINS: RECIPE_COUNT 810 + WESTERN_RECIPE_COUNT 500 in audit-meta.ts; snapshot 810 (regen via
+  scripts/regen-snapshot-sqlite.mjs — wrangler-miniflare on Windows too slow, node:sqlite direct read).
+  Seeded LOCAL + REMOTE (combined batch: e2e purge + western seed, 1047 rows written).
+- SUITE RECALIBRATION (all intent-preserving): audit-links-payments bank check accepts spaced account
+  number (1117 1400 4889 display format); /lk bank line uses Sinhala branch name කොළඹ සුපිරි ශාඛාව
+  (stray-English guard); verify-sinhala-pref accepts flash OR lifetime CTA (server-state-dependent, exact
+  flash string අගුළු with ileyanna copied from source); verify-free-tier + verify-email-identity updated
+  from PRE-mailbox-code expectations to the audit P0-1 hardened contract (returning login → codeRequired
+  + no data leak to unverified pending; identity uniqueness via cockpit count; original bound session
+  carries BMR/TDEE — the suites were using stale pending cookies post-hardening, never re-run since
+  cf2f108 per known-issue K7).
+- SWEEP: full 15-suite run-all-audits executed against the deployed build (results in AGENTS.md
+  LAUNCH UPGRADE section).
+
 # Worklog
 
 ## 2026-11-23 — Commercial Launch Upgrade (branch release/audit-2026-11-16 — code + D1 applied, DEPLOY PENDING)

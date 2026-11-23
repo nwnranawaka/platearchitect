@@ -49,10 +49,15 @@ system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
   MealPlan; DELETE FROM Payment; DELETE FROM EmailLog; DELETE FROM
   SupportMessage; DELETE FROM Profile;` remote+local).
 - **Session-cookie parse rule (the 2026-09-16 launch-blocker)**: bound = `p.<profileId>.<expiry>.<sig>` → the VALUE splits into 3 dot-parts (readUserSession checks `parts.length === 3`); pending = `n.<b64url blob>.<expiry>` → also 3. audit-auth-flow asserts a bound cookie parses DIRECTLY via /api/auth/me (no upgrade path). Client-side session handoff is only honestly verifiable with the Playwright browser-repro pattern (mint cookie → /?auth=ok → screenshot) — API-level green does not prove view routing.
-- **Recipes: 147 total, 66 Sri Lankan** (SL daily-use pack seeded 2026-09-16 via
-  scripts/seed-sl-recipes.mjs — codepoint-guarded Sinhala; d1-seed.sql appended).
+- **Recipes: 810 total — 229 Sri Lankan + 500 Western + 81 global core** (SL
+  Catalog V2 slk-067..205 + Western Expansion west-001..500; both clinical
+  contract: kcal exact 4P+4C+9F, allergen tags, role-engine naming; patch
+  batches appended to prisma/d1-seed-western-500.sql, generator
+  scripts/gen_western_500.py, validator scripts/validate-western-seed.mjs).
+  Counts single-sourced in src/lib/audit-meta.ts
+  (RECIPE_COUNT/SL_RECIPE_COUNT/WESTERN_RECIPE_COUNT/COUNTRY_COUNT).
   Liked-food picker allows 20 (candidates API returns 40, slot-spread 12).
-- Smoke test: `GET /api/health` → `ok:true, database:ok, recipes:171`.
+- Smoke test: `GET /api/health` → `ok:true, database:ok, recipes:810`.
 - **Sri Lanka market** (cont.): bank-transfer path — Sampath/Geniuzlab/111714004889, Ref=user email, slip→WhatsApp 0719577777, upgrade via cockpit grant_paid. Geo: middleware routes bare / from LK IPs to /lk once (pa_geo cookie; queries never redirected). wrangler assets html_handling:none (GSC file needs exact .html 200).
 - **Pre-launch audit harness**: node scripts/run-all-audits.mjs runs the full
   suite (15) sequentially and MUST be green before any release: audit-surface.mjs
@@ -234,8 +239,7 @@ system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
 - All client entitlement state flows from the server; never trust client.
 - Plans always deliver: AI fails open to audited database engine.
 - Plan CHANGES are server-authoritative and audited: every swap goes through
-  `/api/plan/swap` (slot compliance fail-closed → rescale → full-week
-  27-gate re-audit). Never mutate planJson client-side.
+  `/api/plan/swap` (slot compliance fail-closed → rescale → full-week 29-gate re-audit).. Never mutate planJson client-side.
 - `npm run cf:build` is the only deploy build; `NEXT_OUTPUT=standalone` is
   local-Node only.
 - After `npm install` or `prisma generate`:
@@ -253,7 +257,7 @@ system reference: `AI_Diet_Architect_Handover_Master_Plan.docx` (v1.0.0) +
 1. `npx tsc --noEmit` clean + `npx eslint src` clean.
 2. `npm run cf:build` succeeds; `node scripts/e2e-live.mjs` walks the live
    funnel green (health → profile → plan → scarcity → checkout → export).
-3. `/api/health` reports `ok:true` with `recipes:171` post-deploy.
+3. `/api/health` reports `ok:true` with `recipes:810` post-deploy.
 4. Any claim on the landing page maps to a built capability.
 5. Docs updated in the same change (this file + docs/ + worklog.md).
 

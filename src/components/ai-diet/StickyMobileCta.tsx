@@ -59,16 +59,16 @@ export default function StickyMobileCta({ onStart }: Props) {
               {flashLive ? (
                 <>
                   <div className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-[#C8F169] uppercase">
-                    <Flame className="h-3 w-3" /> Founder flash {launch?.seatsLeft !== null && launch?.seatsLeft !== undefined ? `· ${launch.seatsLeft} seats left` : ''}
+                    <Flame className="h-3 w-3" /> 85% OFF · lifetime {launch?.seatsLeft !== null && launch?.seatsLeft !== undefined ? `· ${launch.seatsLeft} seats left` : ''}
                   </div>
                   <div className="font-display text-lg font-black god-text-gold leading-tight">
-                    රු {LAUNCH.lkr.toLocaleString('en-US')} <span className="text-white/35 text-xs font-normal">≈ {formatUsd(LAUNCH.usd)} · lifetime</span>
+                    රු {LAUNCH.lkr.toLocaleString('en-US')} <span className="text-white/35 text-xs font-normal">≈ {formatUsd(LAUNCH.usd)} · once, no monthly fees</span>
                   </div>
                 </>
               ) : (
                 <>
                   <div className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-[#C9F5DB] uppercase">
-                    <Zap className="h-3 w-3" /> Founding price · locked for life
+                    <Zap className="h-3 w-3" /> Free 2-min quiz · no credit card
                   </div>
                   <div className="font-display text-lg font-black god-text-cyan leading-tight">
                     රු 3,280<span className="text-white/35 text-xs font-normal">/මාසය ≈ {formatUsd(MONTHLY.founder)}/mo · locked for life</span>
@@ -77,7 +77,7 @@ export default function StickyMobileCta({ onStart }: Props) {
               )}
             </div>
             <Button onClick={onStart} className="god-btn-gold h-12 px-4 rounded-xl text-sm font-bold shrink-0">
-              Free Scan <ArrowRight className="ml-1 h-4 w-4" />
+              Free 2-Min Quiz <ArrowRight className="ml-1 h-4 w-4" />
             </Button>
           </div>
         </motion.div>

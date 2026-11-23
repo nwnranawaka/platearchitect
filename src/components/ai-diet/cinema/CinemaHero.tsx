@@ -19,10 +19,10 @@ interface Props {
 }
 
 const FLOAT_CHIPS = [
-  { icon: ScanSearch, label: '29 audit gates', cls: 'left-[4%] top-[24%]', delay: '0s', hide: false },
-  { icon: Activity, label: '8 vital signals', cls: 'right-[5%] top-[20%]', delay: '0.8s', hide: false },
+  { icon: ScanSearch, label: '100% No Starvation', cls: 'left-[4%] top-[24%]', delay: '0s', hide: false },
+  { icon: Activity, label: 'Melt Stubborn Belly Fat', cls: 'right-[5%] top-[20%]', delay: '0.8s', hide: false },
   { icon: Globe2, label: '46 countries · 90+ cuisines', cls: 'left-[7%] bottom-[24%]', delay: '1.6s', hide: true },
-  { icon: ShieldCheck, label: 'Audited before delivery', cls: 'right-[6%] bottom-[30%]', delay: '2.2s', hide: true },
+  { icon: ShieldCheck, label: 'Dietitian-Grade Portions', cls: 'right-[6%] bottom-[30%]', delay: '2.2s', hide: true },
 ];
 
 const MARQUEE = [
@@ -99,28 +99,28 @@ export function CinemaHero({ onStart, scarcity }: Props) {
         <motion.h1
           initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}
           className="font-display text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.04] mt-6 [text-shadow:0_2px_40px_rgba(0,0,0,0.65)]">
-          Stop forcing your diet into<br className="hidden sm:block" /> western calorie apps.<br />
-          <span className="god-text-gold">Transform your local plate</span><br className="hidden sm:block" /> into precision nutrition.
+          Lose Weight Eating The Food You Love.<br className="hidden sm:block" />
+          No Starving. No Bland Salads.<br />
+          <span className="god-text-gold">Transform Your Home Cooking</span> Into Fat-Burning Nutrition.
         </motion.h1>
 
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.22 }}
           className="mt-6 text-white/60 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-          <span className="text-white font-semibold">{AUDIT_GATE_COUNT} clinical audit gates</span> ·{' '}
-          <span className="text-white font-semibold">200+ Sri Lankan dishes</span> · real-time micro-climate sync.
-          Answer <span className="text-white font-semibold">24 questions</span> — including the 8-signal Deep Health Scan — and our AI board
-          architects a <span className="god-text-cyan font-semibold">7-day plan</span> from foods actually sold in your city,
-          then a second AI verifies every number before it reaches you.
+          No boring boiled chicken or tasteless oats. Our clinical AI recalibrates the exact home-cooked meals,
+          curries, and local foods you already eat into customized fat-loss portions.
+          Take the Free 2-Minute Metabolic Plate Quiz — <span className="text-white font-semibold">dietitian-audited</span>,
+          personalized to your body, and 100% hunger-free.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.32 }}
           id="assessment-cta"
           className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Button onClick={onStart} className="god-btn-gold h-[54px] max-w-full px-6 sm:px-10 rounded-2xl text-sm sm:text-base font-bold text-center whitespace-normal leading-snug uppercase tracking-wide">
-            Start Your Free 8-Signal Health Scan <ArrowRight className="ml-2 h-5 w-5" />
+          <Button onClick={onStart} className="god-btn-gold h-14 max-w-full px-6 sm:px-10 rounded-2xl text-sm sm:text-base font-bold text-center whitespace-normal leading-snug">
+            Build My Custom Meal Plan (Free 2-Min Quiz) <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
           <div className="text-xs text-white/45">
-            Takes ~4 minutes · full plan in about a minute ·
-            <span className="text-[#C8F169] font-semibold"> {MONTHLY.perDay}/day</span> after — less than your bus fare
+            Takes 120 seconds · No credit card required ·
+            <span className="text-[#C8F169] font-semibold"> Less than $0.33/day</span> — cancel anytime
           </div>
         </motion.div>
 

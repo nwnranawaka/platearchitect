@@ -214,7 +214,7 @@ export function FinalCta({ onStart, footer }: { onStart: () => void; footer?: Re
           Your body is unique.<br />Your plan should be <span className="god-text-gold">proven</span>.
         </motion.h2>
         <motion.p {...fadeUp(0.08)} className="mt-5 text-white/55 text-sm sm:text-base max-w-xl mx-auto">
-          About 4 minutes of questions. About a minute of architecture. A week of meals from your own city —
+          Two minutes of questions. A week of meals from your own kitchen —
           a coach for every day after, verified by 29 gates and an AI auditor before you ever see any of it.
         </motion.p>
         <motion.div {...fadeUp(0.16)}>

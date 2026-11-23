@@ -15,9 +15,9 @@ import FounderBrand from '@/components/ai-diet/FounderBrand';
 // The founder-flash pricing card reads the SERVER window state per request.
 export const dynamic = 'force-dynamic';
 
-const OG_TITLE = 'Plate Architect — ඔබේ රටේ ආහාරවලින්ම AI ආහාර වැඩසටහන';
+const OG_TITLE = 'Plate Architect — බඩගින්නේ ඉන්නේ නැතුව ගෙදර බත් පිඟානෙන්ම බඩ බස්සමු';
 const OG_DESC =
-  'ප්‍රශ්න 24කට උත්තර දී මිනිත්තු හතරකින් — AI ඔබට ගැළපෙන කැලරි සහ ප්‍රෝටීන් ඉලක්ක ගණනය කර, කොළ කැඳේ සිට අම්බුල් තියල් දක්වා දේශීය හෝ බටහිර ආහාරවලින් දින 7ක වැඩසටහනක් සකසයි. ඔබ බලන්නට කලින් පරීක්ෂණ 29කින් තහවුරු. ආරම්භක මිල රු 3,280/මාසය.';
+  'ඕට්ස් කාලා එපා වෙලාද? ජිම් නොයා, ගෙදර උයන බත්, පරිප්පු සහ මාළු පිඟානෙන්ම බඩේ තෙල් දියකරගන්න. මිනිත්තු 2ක නොමිලේ ඇගයීම ආරම්භ කරන්න.';
 
 export const metadata: Metadata = {
   title: { absolute: OG_TITLE },
@@ -53,9 +53,9 @@ const STEPS = [
 ];
 
 const PILLARS = [
-  { t: 'ගෘහ නිර්මාණ ශිල්පී', d: 'NASM ප්‍රමිතියේ ගණිතයෙන් ඔබේ BMR → TDEE → ඉලක්ක ගණනය කර, ඔබේ නගරයේම ගන්න පුළුවන් ආහාරවලින් සෑම දිනක්ම සකසයි.' },
-  { t: 'ස්වාධීන විභාගකරු', d: 'වෙනම, නිදහස් AI පෝෂණ විභාගකරුවෙක් සෑම දිනක්ම ආරක්ෂක හා නිරවද්‍යතා පරීක්ෂණ 29කින් පරීක්ෂා කරයි — වැඩසටහන ඔබට ලැබෙන්න කලින්.' },
-  { t: 'අනුවර්තනය කරන්නා', d: 'සජීවී කාලගුණ සමමුහුර්තය, නින්ද හා ආතති දැනුම, සෞඛ්‍ය සලකුණු 8 — ඔබේ ශරීරය වෙනස් වන විට වැඩසටහනත් ඒ අනුව වෙනස් වේ.' },
+  { t: 'AI Metabolic Architect', d: 'NASM ප්‍රමිතියේ ගණිතයෙන් ඔබේ BMR → TDEE → ඉලක්ක ගණනය කර, ඔබේ නගරයේම ගන්න පුළුවන් ආහාරවලින් සෑම දිනක්ම සකසයි.' },
+  { t: 'ස්වාධීන ආරක්ෂණ පරීක්ෂක (Safety Auditor)', d: 'වෙනම, නිදහස් AI පෝෂණ විභාගකරුවෙක් සෑම දිනක්ම ආරක්ෂක හා නිරවද්‍යතා පරීක්ෂණ 29කින් පරීක්ෂා කරයි — වැඩසටහන ඔබට ලැබෙන්න කලින්.' },
+  { t: 'දනික ජීව අනුවර්තකය (Adaptive Bio-Coach)', d: 'සජීවී කාලගුණ සමමුහුර්තය, නින්ද හා ආතති දැනුම, සෞඛ්‍ය සලකුණු 8 — ඔබේ ශරීරය වෙනස් වන විට වැඩසටහනත් ඒ අනුව වෙනස් වේ.' },
 ];
 
 const SIGNALS = [
@@ -70,7 +70,7 @@ const SIGNALS = [
 ];
 
 const AUDIT_CHIPS = [
-  'ආරක්ෂිත කැලරි බිම', 'ඇලර්ජි පරීක්ෂාව', 'මැක්‍රෝ ගණිත ඔප්පු කිරීම',
+  'අවම ආරක්ෂිත කැලරි සීමාව (No Starvation Floor)', 'ඇලර්ජි පරීක්ෂාව', 'මැක්‍රෝ ගණිත ඔප්පු කිරීම',
   'ආහාර විලාස පැවරුම', 'කීටෝ කාබෝහයිඩ්‍රේට් සීමාව', 'ප්‍රෝටීන් ආරක්ෂක පරාසය',
   'උයන කාල ගැළපීම', 'AI සමාලෝචනය',
 ];
@@ -84,7 +84,7 @@ const FAQ = [
 
 const MARQUEE = [
   'කොළ කැඳ', 'කිරිබත්', 'පරිප්පු', 'අම්බුල් තියල්', 'පොල් සම්බල්', 'රොටී', 'මුරුංගා කොළ',
-  'වඩේ කුරුලු මස්', 'පිට්ටු', 'කොත්තු', 'දිවුල්', 'බත් ඇට', 'තිබ්බටු', 'කොස්', 'වටක්කා', 'ලුණු මීරිස්',
+  'කුකුල් මස් කරි', 'පිට්ටු', 'කොත්තු', 'දිවුල්', 'සුවඳැල් බත්', 'තිබ්බටු', 'කොස්', 'වටක්කා', 'ලුණු මිරිස්',
 ];
 
 export default async function LkLanding() {
@@ -121,27 +121,27 @@ export default async function LkLanding() {
         </div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-16 sm:pt-28 sm:pb-24 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#C8F169]/30 bg-black/40 backdrop-blur-sm px-4 py-1.5 text-xs font-semibold text-[#C8F169] mb-6">
-            🇱🇰 ශ්‍රී ලාංකික ආහාරවලින්ම · සිංහල සහාය සමඟ
+            🇱🇰 ගෙදර උයන බත් සහ වෑංජන වලින්ම බඩේ තෙල් බස්සන AI තාක්ෂණය
           </div>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] [text-shadow:0_2px_40px_rgba(0,0,0,0.65)]">
-            ඔබේ ශරීරයට ගැළපෙන<br /><span className="god-text-gold">ආහාර වැඩසටහන</span> — තහවුරු කර ඇත
+            බඩගින්නේ මැරෙන්නේ නැතුව,<br />
+            <span className="god-text-gold">ගෙදර බත් පිඟානෙන්ම</span> බඩ බස්සන්න
           </h1>
-          <p className="mt-6 text-white/60 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            මිනිත්තු හතරක කෙටි ප්‍රශ්නාවලියකට උත්තර දෙන්න. AI ඔබේ කැලරි සහ ප්‍රෝටීන් ඉලක්ක NASM ප්‍රමිතියෙන් ගණනය කර,
-            ඔබේ නගරයේ කාලගුණයට සමමුහුර්තව — ඔබේ කැමැත්තට ගැළපෙන, දේශීය හෝ බටහිර ආහාරවලින් දින 7ක වැඩසටහනක් සකසයි.
-            ඔබ බලන්නට කලින් පරීක්ෂණ <b className="text-white/85">29කින්</b> එය තහවුරු කර ඇත.
+          <p className="mt-6 text-white/70 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+            ඩයට් එකට ඕට්ස් සහ තම්බපු එළවළු කාලා එපා වෙලාද? දහවල් 2:00ට එන නිදිමත සහ මහන්සියෙන් හෙම්බත් වෙලාද?
+            ජිම් වලට නොයා, ඔබ ගෙදර උයන බත්, පරිප්පු, මාළු සහ එළවළු වල ප්‍රමාණයන් ඔබේ ශරීරයට ගැළපෙන ලෙස AI මගින් සකසා ගන්න.
           </p>
           <div id="assessment-cta" className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="/?start=lk" className="god-btn-gold rounded-2xl h-14 px-10 flex items-center font-bold text-base">
-              නොමිලේ ඇගයීම ආරම්භ කරන්න →
+            <a href="/?start=lk" className="god-btn-gold rounded-2xl h-14 px-10 flex items-center font-bold text-base shadow-[0_0_30px_rgba(200,241,105,0.4)]">
+              නොමිලේ මිනිත්තු 2ක ඇගයීම ආරම්භ කරන්න →
             </a>
-            <div className="text-xs text-white/45">මිනිත්තු 4ක් · කාඩ්පතක් අවශ්‍ය නැත · ඇගයීම නොමිලේ</div>
+            <div className="text-xs text-white/50">මිනිත්තු 2යි · කාඩ්පතක් අවශ්‍ය නැත · 100% නොමිලේ</div>
           </div>
-          <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-white/40">
-            <span>✓ පරීක්ෂණ 29ක්</span>
-            <span>✓ NASM ප්‍රමිතිය</span>
-            <span>✓ සජීවී කාලගුණ සමමුහුර්තය</span>
-            <span>✓ වට්ටෝරු {RECIPE_COUNT}ක් — දේශීය + ජාත්‍යන්තර</span>
+          <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-white/45">
+            <span>✓ බඩගින්නේ සිටීමක් නැත</span>
+            <span>✓ ජිම් යාම අනිවාර්ය නොවේ</span>
+            <span>✓ පෝෂණ විශේෂඥ ප්‍රමිතියෙන් පරීක්ෂා කළ ආහාර ප්‍රමාණ</span>
+            <span>✓ වට්ටෝරු {RECIPE_COUNT}ක් — ශ්‍රී ලාංකික සහ බටහිර</span>
           </div>
         </div>
         {/* ඔබේ නගරයම මෙනුවේ — cuisine marquee */}
@@ -162,6 +162,72 @@ export default async function LkLanding() {
         </div>
       </section>
 
+      {/* ── පෙර්සනා පේන කාඩ්පත් — office workers / senior parents / gym dropouts ── */}
+      <section className="py-14 border-t border-white/5">
+        <div className="text-center mb-10">
+          <div className="text-[11px] text-[#C8F169] font-bold uppercase tracking-wider mb-2">ඔබට ගැළපෙන විසඳුම</div>
+          <h2 className="font-display text-2xl sm:text-4xl font-bold">සාම්ප්‍රදායික ඩයට් ක්‍රම වලින් ඔබව නිදහස් කරන ක්‍රමය</h2>
+        </div>
+        <div className="grid sm:grid-cols-3 gap-6">
+          <div className="god-panel rounded-3xl p-6 border-white/10 hover:border-[#C8F169]/40 transition-colors">
+            <div className="text-2xl mb-3">👩‍💼</div>
+            <h3 className="font-bold text-lg text-white mb-2">කාර්යාල සේවිකාවන් සහ හෝමෝන අසමතුලිතතා (PCOS)</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              ජිම් යන්න ගෙදරින් හෝ සහකරුගෙන් අවසර නැද්ද? පැය 9ක් පුටුවේ ඉඳලා බඩ ඉදිරියට ඇවිත්ද?
+              කිසිදු ජිම් එකකට නොයා, ඔබේ කාර්යාල ලන්ච් බොක්ස් එකේ බත් සහ වෑංජන නිවැරදි ප්‍රමාණයට සකසාගෙන හෝමෝන සමතුලිත කරගන්න.
+            </p>
+            <div className="mt-4 text-xs font-semibold text-[#C8F169]">✓ ජිම් අවශ්‍ය නැත · 100% ගෙදර කෑම</div>
+          </div>
+
+          <div className="god-panel rounded-3xl p-6 border-white/10 hover:border-[#C8F169]/40 transition-colors">
+            <div className="text-2xl mb-3">❤️</div>
+            <h3 className="font-bold text-lg text-white mb-2">වැඩිහිටි දෙමාපියන් සහ සන්ධි/කොලෙස්ටරෝල් ගැටලු</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              අම්මගේ කොලෙස්ටරෝල් සහ සීනි වැඩිවෙලා, දණහිස් අමාරුව නිසා ඇවිදින්නත් බැරිව බඩගින්නේ දුක් විඳිනවද?
+              අම්මා ආස පරිප්පු, බත් සහ මාළු හොදි සමඟම කොලෙස්ටරෝල් පාලනය කරන ආරක්ෂිත ආහාර සැලැස්මක් අම්මට තෑගි කරන්න.
+            </p>
+            <div className="mt-4 text-xs font-semibold text-[#C8F169]">✓ සන්ධි වලට බරක් නැත · හෘද සෞඛ්‍යය සුරකියි</div>
+          </div>
+
+          <div className="god-panel rounded-3xl p-6 border-white/10 hover:border-[#C8F169]/40 transition-colors">
+            <div className="text-2xl mb-3">📋</div>
+            <h3 className="font-bold text-lg text-white mb-2">ජිම් ගිහින් සති 2න් අත්හැරපු අයට</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              ජිම් වල දෙන පොදු කොළ කෑලි වල තියෙන තම්බපු චිකන් සහ ඕට්ස් කාලා එපා වෙලා සන්ධිත් අමාරු කරගත්තද?
+              ආහාර ප්‍රතිශත 90%ක් බලපාන සිරුරේ බර අඩු කරගැනීමට, ඔබේ සාමාන්‍ය ගෙදර බත් පිඟාන නිවැරදි කරගන්න.
+            </p>
+            <div className="mt-4 text-xs font-semibold text-[#C8F169]">✓ තුවාල අවදානම් නැත · රසවත් පෝෂණය</div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── එකම මුට්ටිය — Family Kitchen multiplier ── */}
+      <section className="py-14 border-t border-white/5">
+        <div className="god-panel rounded-3xl p-8 max-w-4xl mx-auto border-[#C8F169]/30 relative overflow-hidden">
+          <div className="text-center mb-6">
+            <span className="text-[10px] font-bold text-[#0A2415] bg-[#C8F169] rounded-full px-3 py-1 uppercase tracking-wide">Family Multiplier</span>
+            <h3 className="font-display text-2xl sm:text-3xl font-black mt-3">එකම මුට්ටියේ උයලා, මුළු පවුලම නිරෝගී වෙමු</h3>
+            <p className="text-sm text-white/60 mt-2 max-w-xl mx-auto">
+              ඔබට වෙනම, අම්මට වෙනම, තාත්තට වෙනම උයන්න අවශ්‍ය නැත. ගෙදර උයන එකම පරිප්පු, බත් සහ මාළු හොදි මුට්ටියෙන් එක් එක් කෙනාට අවශ්‍ය ප්‍රමාණය AI මඟින් මැන දෙයි.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4 text-center">
+            <div className="bg-black/40 rounded-2xl p-4 border border-white/5">
+              <div className="font-bold text-white text-sm">තාත්තා (අවුරුදු 58)</div>
+              <div className="text-xs text-[#8FE8B0] mt-1">කොලෙස්ටරෝල් ආරක්ෂාව · අඩු ලුණු</div>
+            </div>
+            <div className="bg-black/40 rounded-2xl p-4 border border-white/5">
+              <div className="font-bold text-white text-sm">අම්මා (අවුරුදු 52)</div>
+              <div className="text-xs text-[#8FE8B0] mt-1">හෝමෝන සමතුලිතතාව · බඩේ තෙල් දියකිරීම</div>
+            </div>
+            <div className="bg-black/40 rounded-2xl p-4 border border-white/5">
+              <div className="font-bold text-white text-sm">දියණිය / පුතා</div>
+              <div className="text-xs text-[#8FE8B0] mt-1">PCOS පාලනය · දවස පුරා සක්‍රීය ශක්තිය</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <main className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* ── AI board — cinematic portrait ── */}
         <section className="py-14 sm:py-16">
@@ -170,7 +236,7 @@ export default async function LkLanding() {
             <h2 className="font-display text-2xl sm:text-3xl font-bold">ඔබේම <span className="god-text-cyan">AI පෝෂණ මණ්ඩලය</span></h2>
           </div>
           <div className="relative rounded-[2rem] overflow-hidden border border-white/10 mb-8 shadow-[0_30px_90px_-25px_rgba(0,0,0,0.85)]">
-            <img src={CINEMA.board} alt="ඔබේ AI පෝෂණ මණ්ඩලය — ගෘහ නිර්මාණ ශිල්පියා, විභාගකරු, අනුගමන සකසන්නා" className="w-full aspect-[21/9] object-cover" loading="lazy" />
+            <img src={CINEMA.board} alt="ඔබේ AI පෝෂණ මණ්ඩලය — AI Metabolic Architect, Safety Auditor, Adaptive Bio-Coach" className="w-full aspect-[21/9] object-cover" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#07180F]/92 via-[#07180F]/30 to-transparent" />
             <div className="absolute bottom-5 left-6 right-6">
               <div className="text-[10px] text-[#8FE8B0] font-bold mb-1">බුද්ධියන් තිදෙනෙක්, එක් වැඩසටහනක්</div>
@@ -278,7 +344,7 @@ export default async function LkLanding() {
           <div className="grid md:grid-cols-3 gap-4 sm:gap-5">
             {GALLERY.map((g, i) => (
               <div key={g.slot} className="group relative rounded-[1.75rem] overflow-hidden border border-white/10">
-                <img src={g.src} alt={['උදේ ආහාරය — ප්‍රෝටීන් නැංගුරම් කළ', 'දවල් ආහාරය — මධ්‍යහ්න මහන්සියට එරෙහිව', 'රාත්‍රී ආහාරය — නින්දේදී ප්‍රතිසාධනය'][i]} loading="lazy"
+                <img src={g.src} alt={['උදේ ආහාරය — ප්‍රෝටීන් බහුල (High Protein) — ', 'දවල් ආහාරය — මධ්‍යහ්න මහන්සියට එරෙහිව', 'රාත්‍රී ආහාරය — නින්දේදී ප්‍රතිසාධනය'][i]} loading="lazy"
                   className="w-full aspect-[4/5] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
                 <div className="absolute inset-x-0 top-0 p-4 flex items-center justify-between">
@@ -290,9 +356,9 @@ export default async function LkLanding() {
                     {['උදේ මහන්සිය නැති කරන උදේ ආහාරය', 'දවසේ මහන්සියට එරෙහීව සකසන දවස් ආහාරය', 'නින්දේදී සුවය දෙන රාත්‍රී ආහාරය'][i]}
                   </h3>
                   <p className="text-white/55 text-xs leading-relaxed mt-1.5">
-                    {['ප්‍රෝටීන් නැංගුරම්, ඔබේ ප්‍රාදේශීය කඩේවලින්ම — දවසේ පුරා ශක්තිය රඳා තබයි.',
+                    {['ප්‍රෝටීන් බහුල (High Protein), ඔබේ ප්‍රාදේශීය කඩේවලින්ම — දවසේ පුරා ශක්තිය රඳා තබයි.',
                       'ව්‍යුහගත කාබෝහයිඩ්‍රේට්, ඇත්ත තන්තු — දවසේ පස්වරුවේ මහන්සියක් නැත.',
-                      'ප්‍රතිසාධන-බර මැක්‍රෝ — හෝටල් තැටියක් වගේ, ගෙදර කුස්සියේ ලේසියෙන්.'][i]}
+                      'රාත්‍රී මාංශපේශී ප්‍රතිසාධනය (Muscle Recovery) — හෝටල් තැටියක් වගේ, ගෙදර කුස්සියේ ලේසියෙන්.'][i]}
                   </p>
                 </div>
               </div>
@@ -327,7 +393,7 @@ export default async function LkLanding() {
                 <span className="ml-auto text-white/25 line-through text-sm">{formatLkr(LK_MONTHLY.listLkr)}</span>
               </div>
               <ul className="mt-4 space-y-2 text-sm text-white/60">
-                <li>✓ දින 7ක සම්පූර්ණ වැඩසටහම + වට්ටෝරු</li>
+                <li>✓ දින 7ක සම්පූර්ණ වැඩසටහන + වට්ටෝරු</li>
                 <li>✓ පරීක්ෂණ 29ක විභාග සහතිකය</li>
                 <li>✓ ආහාර මාරු කිරීම + දෛනික උපදේශක</li>
                 <li>✓ ඕනෑම වෙලාවක අත්හැරිය හැක</li>
@@ -356,10 +422,11 @@ export default async function LkLanding() {
               // AUDIT Phase 2/3.1: while the founder flash is genuinely open,
               // the lifetime card shows the CAMPAIGN price (රු 14,900) with
               // the real deadline — never the රු 98,150 standard price.
+              // 2026-11-23: direct-response reframe — 85% launch discount.
               <div className="god-panel god-panel-gold rounded-3xl p-6 relative overflow-hidden">
                 <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
                 <div className="flex items-center gap-2 text-xs font-bold text-[#C8F169] uppercase">
-                  දින 15 · ආරම්භක ෆ්ලෑෂ්
+                  85% Launch Discount · Lifetime Access (එක් වරක් ගෙවීම — දිනකට රු 40ක් වැනි මුදලක්)
                   <span className="ml-auto normal-case tracking-normal text-[10px] font-semibold text-white/50">පළමු {LAUNCH.spots}ට පමණයි</span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
@@ -367,10 +434,12 @@ export default async function LkLanding() {
                   <span className="text-white/35 text-sm">එක් වරක්</span>
                   <span className="ml-auto text-white/25 line-through text-sm">{formatLkr(LK_LIFETIME.lkr)}</span>
                 </div>
+                <div className="mt-1 text-[11px] font-semibold text-[#C8F169]">එකම එක වරක් පමණක් ගෙවන්න — මාසික ගාස්තු නැත (දිනකට රු 40ක් වැනි මුදලක්)</div>
                 <ul className="mt-4 space-y-2 text-sm text-white/60">
-                  <li>✓ ජීවන කාලීන සම්පූර්ණ ප්‍රවේශය — නැවත ගෙවීම් නැත</li>
-                  <li>✓ අනාගත සියලු අංග නොමිලේ</li>
-                  <li>✓ දින 30ක මුදල් ආපසු</li>
+                  <li>✓ ජීවිත කාලයටම සම්පූර්ණ ප්‍රවේශය (මාසික ගෙවීම් කිසිවිටෙක නැත)</li>
+                  <li>✓ වට්ටෝරු 810+ (ශ්‍රී ලාංකික සහ බටහිර)</li>
+                  <li>✓ දින 30ක 100% මුදල් ආපසු ගෙවීමේ සහතිකය</li>
+                  <li>✓ Sampath Bank බැංකු මාරුවෙන් ගෙවීමේ පහසුකම</li>
                 </ul>
                 <p className="mt-3 text-[11px] text-white/40 leading-relaxed">
                   ඉතිරි ස්ථාන {offer.seatsLeft}/{LAUNCH.spots} · අවසන්: {offer.endsAt ? colomboStamp(offer.endsAt) : '—'}

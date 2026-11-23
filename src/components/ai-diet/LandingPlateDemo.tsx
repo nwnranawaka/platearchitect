@@ -62,10 +62,10 @@ export default function LandingPlateDemo({ si = false }: { si?: boolean }) {
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#8FE8B0]/30 bg-[#8FE8B0]/10 px-4 py-1.5 text-xs font-bold text-[#8FE8B0]">
-            <Sparkles className="h-3.5 w-3.5" /> {L('TRY IT — NO SIGNUP', 'අහවරං අත්හදලා බලන්න')}
+            <Sparkles className="h-3.5 w-3.5" /> {L('TRY IT — NO SIGNUP', 'නොමිලේ අත්හදා බලන්න (Try It Free)')}
           </div>
           <h2 className="god-heading mt-4 text-3xl font-black tracking-tight sm:text-4xl">
-            {L("What's on your plate today?", 'අද ඔබේ පිටේ මොනවද තියෙන්නේ?')}
+            {L("What's on your plate today?", 'අද ඔබේ පිඟානේ මොනවද තියෙන්නේ?')}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/50">
             {L(

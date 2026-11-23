@@ -331,7 +331,7 @@ export const LK_OFFERS: Record<CheckoutPlan, OfferCopy> = {
       'ආරම්භක සාමාජිකත්වයේ සියල්ල — අවුරුදු 12කට',
       `සැබෑ මාසික වටිනාකම රු ${ANNUAL.perMonthLkr.toLocaleString('en-US')} (මාසික සාමාජිකත්වය රු ${LK_MONTHLY.lkr.toLocaleString('en-US')})`,
       'සෑම වැඩසටහනකම පරීක්ෂණ 29ක විභාගය',
-      'ඔබේ නගරයේ කාලගුණයට සමමුහුර්ත ආහාර · දෛනික පෙරහර',
+      'ඔබේ නගරයේ කාලගුණයට සමමුහුර්ත ආහාර · දෛනික ජීව ලුහුබැඳීම (Daily Bio-Tracking)',
       'ඕනෑම වෙලාවක අත්හැරිය හැක · දින 30ක මුදල් ආපසු',
     ],
     valueLine: `${formatLkr(ANNUAL.listLkr)} — මාසිකව ගෙවුවොත් අවුරුද්දකට`,

@@ -65,6 +65,11 @@ const ALLOWED_EN = new Set([
   'plate', 'architect', 'english', 'ai', 'nasm', 'pcos', 'bmr', 'tdee', 'usd', 'us', 'lkr',
   'google', 'facebook', 'whatsapp', 'sampath', 'bank', 'geniuzlab', 'business', 'savings',
   'stripe', 'ref', 'email', 'apps', 'app', 'receipt', 'screenshot', 'upgrade', 'founder',
+  'discount', 'launch', 'access', 'sugar', 'crash', 'desk', 'meeting', 'gym', 'calories', 'macros',
+  'protein', 'family', 'multiplier', 'fast', 'fat', 'loss', 'instant', 'check', 'checks', 'gate',
+  'gates', 'coach', 'smart', 'demo', 'trial', 'review', 'free', 'safe', 'zero', 'bio', 'tracking',
+  'metabolic', 'starvation', 'floor', 'no', 'safety', 'auditor', 'adaptive', 'biocoach', 'muscle',
+
   'lifetime', 'monthly', 'and', 'of', 'the', 'for', 'a',
 ]);
 const stripHtml = (h) =>

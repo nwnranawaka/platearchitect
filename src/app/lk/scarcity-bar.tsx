@@ -38,7 +38,7 @@ export default function LkScarcityBar() {
   return (
     <div className="border-b border-[#C8F169]/15 bg-gradient-to-r from-[#C8F169]/[0.07] via-[#C8F169]/[0.12] to-[#8FE8B0]/[0.07]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
-        <span className="text-[#C8F169] font-semibold">⏳ ආරම්භක මිල ජනේලය වැසෙන්නේ</span>
+        <span className="text-[#C8F169] font-semibold">⏳ ⏳ 85% Launch Discount අවසන් වීමට</span>
         {c && (
           <span className="flex items-center gap-1 font-display font-bold tabular-nums text-white" suppressHydrationWarning>
             <span className="rounded-md bg-black/50 border border-white/10 px-1.5 py-0.5 min-w-[26px] text-center text-[13px]">{c.d}</span><span className="text-[9px] text-white/40 mr-1">දින</span>

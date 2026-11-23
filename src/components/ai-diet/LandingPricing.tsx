@@ -117,14 +117,14 @@ export default function LandingPricing({ scarcity, onStart }: Props) {
           className="w-full text-left rounded-3xl p-5 mb-6 max-w-3xl mx-auto block border border-[#C8F169]/50 bg-[#C8F169]/[0.06] hover:border-[#C8F169]/70 transition-colors relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-0.5 god-shimmer" />
           <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#C8F169] uppercase">
-            <Flame className="h-3.5 w-3.5" /> Founder flash · first {LAUNCH.spots}
+            <Flame className="h-3.5 w-3.5" /> 85% Launch Discount · first {LAUNCH.spots}
             <span className="ml-auto normal-case tracking-normal text-[11px] font-bold">
               {flash.seatsLeft !== null ? `${flash.seatsLeft} seats left` : 'live now'}
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-display text-3xl font-black god-text-gold">රු {LAUNCH.lkr.toLocaleString('en-US')}</span>
-            <span className="text-white/35 text-sm">one-time · lifetime access ≈ {formatUsd(LAUNCH.usd)}</span>
+            <span className="text-white/35 text-sm">one-time · lifetime access ≈ {formatUsd(LAUNCH.usd)} — no monthly fees, ever</span>
             <span className="ml-auto text-white/25 line-through text-sm">{formatUsd(LIFETIME.price)}</span>
           </div>
         </motion.button>

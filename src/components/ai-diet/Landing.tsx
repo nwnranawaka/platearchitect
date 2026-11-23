@@ -58,10 +58,10 @@ const PILLARS = [
 ];
 
 const STEPS = [
-  { n: '01', t: 'The 8-signal health scan', d: '24 questions in about 4 minutes — the 16-point NASM core plus 8 signals basic apps never ask: energy dips, mood, body heat, digestion, exposure load, conditions, recovery, cravings. In Sinhala or English.' },
-  { n: '02', t: 'The 29-gate deterministic audit', d: `Pure code — ${AUDIT_GATE_COUNT} checks on every plan: calorie bands (±8%), safe calorie floors, protein windows (0.8–3.5 g/kg), allergen synonym scan, diet compliance, macro-math proof, portion realism. Instant, unbiased, impossible to charm.` },
-  { n: '03', t: 'The adversarial AI review', d: 'A second AI — a 20-year clinical dietitian persona whose only job is to REJECT your plan — hunts for medical-logic errors (PCOS → low-GI, reflux → light dinners, long-haul → no deficits). Failures are corrected or the day is rebuilt.' },
-  { n: '04', t: 'Real-time climate sync', d: 'Your city\u2019s live temperature rewires the plan: cooling formats on hot days, hearty formats when cold — and your hydration target rises automatically from +0.4 L at 29°C to +1.5 L at 35°C+.' },
+  { n: '01', t: 'Tell us how you actually eat', d: 'A free 2-minute quiz — your goal, your city, the dishes you love and the ones you hate. No calorie counting, no food scales, no gym schedule required. In Sinhala or English.' },
+  { n: '02', t: 'We fix your plate, not your willpower', d: 'The engine resizes your usual rice, curries and snacks to your body\u2019s exact numbers — same food, right portions. You never count a single calorie yourself.' },
+  { n: '03', t: 'A strict AI auditor double-checks everything', d: `Every plan must survive ${AUDIT_GATE_COUNT} safety gates — calorie floors, protein minimums, allergen scans, diet rules — then a second adversarial AI tries to REJECT it. PCOS, reflux, recovery weeks: the plan bends around your body. Nothing unsafe reaches you.` },
+  { n: '04', t: 'It adapts to your real life', d: 'Live weather, your energy dips, your stressful weeks — the plan adjusts automatically, so one bad Tuesday never becomes a failed diet. Hot day? Your water target rises before you feel thirsty.' },
 ];
 
 const FEATURES = [
@@ -75,13 +75,13 @@ const FEATURES = [
 
 const COMPARISON: [string, string, string, string][] = [
   ['', 'Plate Architect', 'Generic western apps', 'Human dietitian'],
-  ['Knows kenda, roti, kottu & sambol', 'yes', 'no', 'partially'],
-  ['Judges carbs by source, not one sugar number', 'yes', 'no', 'yes'],
-  ['Syncs to heat & humidity (water +0.4–1.5 L)', 'yes', 'no', 'no'],
+  ['Knows your rice & curry — not just salads', 'yes', 'no', 'partially'],
+  ['No starving — your normal meals, right portions', 'yes', 'no', 'yes'],
+  ['Works without a gym or meal-prep Sundays', 'yes', 'no', 'no'],
   ['Independent audit before delivery', 'yes', 'no', 'sometimes'],
   ['WHO / NASM / ACSM standards', 'yes', 'partial', 'yes'],
   ['Cost after 1 year', '$119.88', '$60–130', 'Varies — billed per visit'],
-  ['Ready in', '~1 minute', 'instant', '2–6 weeks wait'],
+  ['Ready in', '~2 minutes', 'instant', '2–6 weeks wait'],
 ];
 
 /** ── BLOCK 2 · live authority ticker — REAL counters only ── */

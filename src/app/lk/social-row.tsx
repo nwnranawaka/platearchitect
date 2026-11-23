@@ -20,7 +20,7 @@ export default function SocialRow() {
         <a key={p.id} href={`/api/auth/start?provider=${p.id}`}
           aria-label={`Continue with ${p.label}`}
           title={`Continue with ${p.label}`}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-xs font-bold text-white/80 transition-colors hover:border-[#C8F169]/50 hover:text-[#C8F169]">
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-xs font-bold text-white/80 transition-colors hover:border-[#C8F169]/50 hover:text-[#C8F169]">
           {p.id === 'google' ? 'G' : 'f'}
         </a>
       ))}

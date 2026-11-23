@@ -19,11 +19,14 @@ const suites = [
   ['verify-payments.mjs', 'payments sanity'],
   ['verify-launch-offer.mjs', '48h launch offer (API truth + checkout gate + popup render)'],
 ];
+// Per-suite ceilings: the links+payments suite crawls every internal link on
+// five pages (58+ live fetches) and needs ~7 min on the enriched catalog.
+const SUITE_TIMEOUTS = { 'audit-links-payments.mjs': 600_000 };
 let totalFails = 0;
 for (const [script, label] of suites) {
   const r = spawnSync('node', ['scripts/' + script], {
   encoding: 'utf8',
-  timeout: 300_000,
+  timeout: SUITE_TIMEOUTS[script] ?? 300_000,
   // Sweep-only limiter ceiling: 15 suites share one IP and several mint
   // auth/email sessions; the per-IP 10/10min default (production) would
   // trip mid-sweep. env-gated in the route — production stays 10.

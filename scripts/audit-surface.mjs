@@ -69,7 +69,7 @@ const ALLOWED_EN = new Set([
   'protein', 'family', 'multiplier', 'fast', 'fat', 'loss', 'instant', 'check', 'checks', 'gate',
   'gates', 'coach', 'smart', 'demo', 'trial', 'review', 'free', 'safe', 'zero', 'bio', 'tracking',
   'metabolic', 'starvation', 'floor', 'no', 'safety', 'auditor', 'adaptive', 'biocoach', 'muscle',
-  'try',
+  'try', 'it', 'to', 'your', 'is', 'on', 'in', 'not',
 
   'lifetime', 'monthly', 'and', 'of', 'the', 'for', 'a',
 ]);

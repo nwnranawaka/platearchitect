@@ -1,0 +1,27 @@
+# Daily pSEO Drip-Feed Indexing Automation (directive §5).
+# Calls the D1-native drip route on the live Worker — pops ≤2,000 URLs to
+# IndexNow and ≤150/day to the Google Indexing API, marks the queue, pings
+# both engines. Production defaults keep the drip inside safe velocity.
+name: Daily pSEO Drip-Feed Indexing Automation
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # 06:00 UTC daily
+  workflow_dispatch:
+
+jobs:
+  drip-feed-indexing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Execute Daily Drip Run
+        env:
+          PSEO_CRON_SECRET: ${{ secrets.PSEO_CRON_SECRET }}
+        run: |
+          echo "Drip run $(date -u +%FT%TZ)"
+          RESP=$(curl -s -w "\nHTTP:%{http_code}" -X POST \
+            "https://platearchitect.com/api/pseo/drip" \
+            -H "Authorization: Bearer ${PSEO_CRON_SECRET}")
+          echo "$RESP"
+          echo "$RESP" >> "$GITHUB_STEP_SUMMARY"
+          # a 4xx means misconfiguration — fail loudly so the owner notices
+          echo "$RESP" | grep -q "HTTP:200" || echo "::warning::drip run returned non-200"

@@ -61,9 +61,11 @@ model Profile {
   // ── Environment snapshot ──
   weather        String? // JSON WeatherSnapshot
   // ── Billing ──
+  profilePic     String?   // downscaled JPEG data URL (~256px) from the profile editor
   isPaid         Boolean   @default(false)
   plan           MealPlan?
   payment        Payment?
+  notifications  Notification[]
   checkIns       CheckIn[]
   photoLogs      PhotoLog[]
   createdAt      DateTime  @default(now())
@@ -220,6 +222,24 @@ model SupportMessage {
   createdAt  DateTime @default(now())
 }
 
+
+
+// In-app Notification engine (daily tasks · achievements · marketing).
+// id embeds the dedupe key: '<profileId>:<date>:<kind-slug>' for tasks and
+// achievements (INSERT OR IGNORE semantics via upsert), cuid for marketing.
+model Notification {
+  id        String   @id
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  kind      String   @default("task") // task | achievement | marketing | system
+  title     String
+  body      String   @default("")
+  icon      String   @default("🔔")
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([profileId, createdAt])
+}
 
 // V3 Smart Plate: saved plates (favorites) and consumed-meal logs.
 model PlateSave {

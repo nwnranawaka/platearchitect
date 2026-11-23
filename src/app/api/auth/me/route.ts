@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
   }, { headers: NO_STORE });
 }
 
-function profilePayload(p: { id: string; goal: string; country: string; city: string; diet: string; allergies: string; age: number; gender: string; weightKg: number; heightCm: number; workoutFreq: string; workoutType: string | null; sleepHours: number; stressLevel: string; cyclePhase: string | null; macroPref: string; cookingTime: number; targetCalories: number; proteinTarget: number; carbTarget: number; fatTarget: number; waterTarget: number; bmr: number; tdee: number; fullName: string | null; email: string | null; isPaid: boolean; plan: { engine: string } | null }) {
+function profilePayload(p: { id: string; goal: string; country: string; city: string; diet: string; allergies: string; age: number; gender: string; weightKg: number; heightCm: number; workoutFreq: string; workoutType: string | null; sleepHours: number; stressLevel: string; cyclePhase: string | null; macroPref: string; cookingTime: number; targetCalories: number; proteinTarget: number; carbTarget: number; fatTarget: number; waterTarget: number; bmr: number; tdee: number; fullName: string | null; email: string | null; isPaid: boolean; profilePic: string | null; plan: { engine: string } | null }) {
   return {
     id: p.id, goal: p.goal, country: p.country, city: p.city, diet: p.diet,
     allergies: JSON.parse(p.allergies || '[]'), age: p.age, gender: p.gender,
@@ -81,7 +81,7 @@ function profilePayload(p: { id: string; goal: string; country: string; city: st
     targetCalories: p.targetCalories, proteinTarget: p.proteinTarget,
     carbTarget: p.carbTarget, fatTarget: p.fatTarget, waterTarget: p.waterTarget,
     bmr: p.bmr, tdee: p.tdee,
-    fullName: p.fullName, email: p.email, isPaid: p.isPaid, hasPlan: !!p.plan,
+    fullName: p.fullName, email: p.email, profilePic: p.profilePic, isPaid: p.isPaid, hasPlan: !!p.plan,
     engine: p.plan?.engine ?? null,
   };
 }

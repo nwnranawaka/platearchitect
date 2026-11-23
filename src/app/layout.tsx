@@ -49,6 +49,12 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   manifest: '/manifest.webmanifest',
   alternates: { canonical: '/', languages: { en: '/', 'si-LK': '/lk' } },
+  verification: {
+    // search-engine ownership tokens (set via env or wrangler vars; omitted when unset)
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
+    other: { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION ?? '' },
+  },
   robots: {
     index: true,
     follow: true,

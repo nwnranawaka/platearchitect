@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner';
 import type { Meal, PlanResult, WeatherSnapshot } from '@/lib/types';
 import type { ProfileSummary } from '@/lib/store';
+import { useApp } from '@/lib/store';
 import { foodImage, HERO_IMAGE } from '@/lib/food-images';
 import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
 import { COUNTRIES } from '@/lib/countries';
@@ -28,6 +29,8 @@ import { Input } from '@/components/ui/input';
 import SmartPlate from './SmartPlate';
 import FamilyKitchen from './FamilyKitchen';
 import AuditStatusBanner from './AuditStatusBanner';
+import NotificationBell from './NotificationBell';
+import ProfileEditor from './ProfileEditor';
 import FounderBrand from './FounderBrand';
 
 interface Props {
@@ -36,6 +39,7 @@ interface Props {
   weather: WeatherSnapshot | null;
   onSignOut: () => void;
   onPlanUpdate?: (p: PlanResult) => void;
+  onProfileUpdate?: (p: Partial<ProfileSummary>) => void;
 }
 
 const SLOT_META: Record<string, { label: string; icon: string }> = {
@@ -74,7 +78,8 @@ const DASH_TABS = [
 const FAMILY_TAB: [string, string, typeof Activity] = ['family', 'Family', Users];
 type DashTab = (typeof DASH_TABS)[number] | typeof FAMILY_TAB;
 
-export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpdate }: Props) {
+export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpdate, onProfileUpdate }: Props) {
+  const setProfile = useApp((s) => s.setProfile);
   const [emblaRef, embla] = useEmblaCarousel({ align: 'start', loop: false });
   const [selectedDay, setSelectedDay] = useState(0);
   const [familyOn, setFamilyOn] = useState(false);
@@ -240,6 +245,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#C8F169]/30 bg-[#C8F169]/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#C8F169]">
               <Star className="h-3 w-3 fill-[#C8F169]" /> FOUNDER
             </span>
+            <NotificationBell profileId={profile.id} waterL={t.water} />
             <Button variant="ghost" size="icon" onClick={() => setSupportOpen(true)} aria-label="Message the team"
               title="Message the team"
               className="h-11 w-11 text-white/40 hover:text-white hover:bg-white/5">
@@ -288,10 +294,15 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
         <aside className="hidden lg:block lg:col-span-3 space-y-5 lg:sticky lg:top-20">
           <div className="god-panel rounded-3xl p-5 border border-white/10 bg-[#0B2416]/70 backdrop-blur-xl">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full border-2 border-[#C8F169] p-0.5 shrink-0">
-                <div className="w-full h-full rounded-full bg-stone-800 flex items-center justify-center font-bold text-sm text-[#C8F169]">
-                  {firstName.charAt(0).toUpperCase()}
-                </div>
+              <div className="relative w-12 h-12 rounded-full border-2 border-[#C8F169] p-0.5 shrink-0">
+                {profile.profilePic ? (
+                            <img src={profile.profilePic} alt="" className="w-full h-full rounded-full object-cover" />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-stone-800 flex items-center justify-center font-bold text-sm text-[#C8F169]">
+                    {firstName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <ProfileEditor profile={profile} onSaved={(p) => { setProfile({ ...profile, ...p }); onProfileUpdate?.(p); }} />
               </div>
               <div className="min-w-0">
                 <div className="font-bold text-sm text-white truncate">{greeting()}, {firstName} 👋</div>

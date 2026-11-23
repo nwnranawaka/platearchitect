@@ -23,6 +23,9 @@ export interface ProfileSummary {
   isPaid: boolean;
   fullName?: string | null;
   email?: string | null;
+  profilePic?: string | null;
+  engine?: string | null;
+  hasPlan?: boolean;
 }
 
 interface AppState {

@@ -473,7 +473,7 @@ export default function Home() {
       );
     case 'dashboard':
       return profile && plan ? (
-        <Dashboard profile={profile} plan={plan} weather={weather} onSignOut={handleSignOut} onPlanUpdate={setPlan} />
+        <Dashboard profile={profile} plan={plan} weather={weather} onSignOut={handleSignOut} onPlanUpdate={setPlan} onProfileUpdate={(p) => setProfile({ ...(profile ?? {}), ...p })} />
       ) : (
         <Landing onStart={() => setView('account')} hasPaidSession={false} />
       );

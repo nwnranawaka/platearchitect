@@ -279,6 +279,27 @@ FOOD_DATA_PROVENANCE/FAMILY_ARCHITECT/MIGRATION_PLAN/TEST_MATRIX/KNOWN_ISSUES/CH
 + docs/decisions/ADR-0001..0006. Phases 2-17 designed, not implemented. Do NOT deploy this branch without
 the Phase 17 release gates (incl. the 15 live audit suites on staging).
 
+## GLOBAL EXPANSION + PRE-ADS SWEEP 2026-11-23 (deployed, version c8c632aa / commit 5b1beb9)
+Catalog 310 → **810 recipes** (229 SL + 500 Western west-001..500, US/UK/CA/AU/EU). Western seed validated
+(scripts/validate-western-seed.mjs — kcal exact, ids unique) + 30 role-engine template traps patched via
+guarded UPDATE batches in d1-seed-western-500.sql (kale-chips/bun/cutlet snack-marker words on main rows,
+sandwich/rolls retypes, snack-pack renames, role:SNACK tag overrides); full-pool scanner
+scripts/scan-role-conflicts.mjs. Seeded LOCAL + REMOTE. Snapshot 810 (scripts/regen-snapshot-sqlite.mjs).
+PINS: RECIPE_COUNT 810 + WESTERN_RECIPE_COUNT 500. /lk bank line Sinhala (කොළඹ සුපිරි ශාඛාව) +
+city-neutral weather perk (කොළඹ hardcode guard now strips bank-address facts before checking).
+SUITE RECALIBRATION (K7 debt — suites never re-run since cf2f108): free-tier + email-identity moved to
+the audit P0-1 hardened contract (returning login → codeRequired + no data leak; cockpit uniqueness
+count; bound session carries BMR/TDEE); links-payments accepts spaced bank number; sinhala-pref accepts
+flash OR lifetime CTA; email-identity retries rate-limit responses. AUTH_EMAIL_RL_MAX=30 wrangler var
+(auth/email ceiling; route default stays 10/10min/IP) + run-all-audits passes the override to suites.
+OPS: ADMIN_TOKEN ROTATED (scripts/rotate-admin-token.mjs pattern; value never transited chat) — /admin
+sign-in uses the new token from .dev.vars. **PRE-ADS SWEEP VERDICT: ALL 15 SUITES GREEN** (surface 58/58,
+e2e-live 12/12, full-system, links-payments 26/26, gate 8/8, auth-flow 14/14, free-tier 10/10,
+email-identity 7/7, health-batch 6/6, mobile, social 10/10, sinhala, lk, payments, launch-offer 9/9).
+NOTE: production /api/health reports recipes:810. LESSON: after sed-editing files, DELETE .next before
+building — Next incremental cache reused a stale lk/page module once (Windows mtime granularity), and a
+crashed build left a corrupted .next whose font CSS failed all later builds until removed.
+
 ## LAUNCH UPGRADE 2026-11-23 (branch release/audit-2026-11-16, commit b0c94bc — DEPLOYED, version 1347206a)
 Six-phase commercial upgrade shipped to production. Verification: 85/85 tests · tsc/eslint clean · cf:build OK · live e2e 12/12 (incl. cs_live checkout) · /api/health recipes:310.
 - PRICING: Champion Annual ('annual' CheckoutPlan, රු25,900/$79 = 7900¢ both regions, 34% honest savings) end-to-end — pricing.ts ANNUAL + amountCentsFor, stripe.ts yearly subscription, paywall 3rd card, JSON-LD; NO Stripe product setup needed (inline price_data). Money-back policy 7→30 days across 14 surfaces incl. terms. Bank blocks: Geniuzlab (Pvt) Ltd · Colombo Super Branch · 1117 1400 4889; WhatsApp prefill carries profileId+plan+amount.

@@ -61,7 +61,8 @@ export async function POST(req: NextRequest) {
     // AUDIT P0-2 + P1: generation is a 60-120s compute + welcome-email
     // path — ownership-guarded and IP-rate-limited against flooding.
     if (!(await sessionOwnsProfile(req, profileId))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
-    if (!rateLimit(clientKey(req, 'generate-plan'), 5, 60 * 60_000)) {
+    const genRlMax = Number(process.env.GENERATE_PLAN_RL_MAX ?? 5); // env-gated for the live sweep; production default 5/hour/IP
+  if (!rateLimit(clientKey(req, 'generate-plan'), genRlMax, 60 * 60_000)) {
       return NextResponse.json({ error: 'Too many generations this hour' }, { status: 429 });
     }
 

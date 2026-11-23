@@ -9,7 +9,8 @@ export const runtime = 'nodejs';
  *  limiter (the cockpit credential was previously a plain string compare
  *  with no limiter). */
 export async function POST(req: NextRequest) {
-  if (!rateLimit(clientKey(req, 'admin-login'), 5, 15 * 60_000)) {
+  const adminRlMax = Number(process.env.ADMIN_LOGIN_RL_MAX ?? 5); // env-gated for the live sweep; production default 5/15min/IP
+  if (!rateLimit(clientKey(req, 'admin-login'), adminRlMax, 15 * 60_000)) {
     return NextResponse.json({ error: 'Too many attempts — locked for 15 minutes' }, { status: 429 });
   }
   const body = await req.json().catch(() => ({}) as { token?: string });

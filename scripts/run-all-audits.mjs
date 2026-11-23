@@ -27,7 +27,7 @@ for (const [script, label] of suites) {
   // Sweep-only limiter ceiling: 15 suites share one IP and several mint
   // auth/email sessions; the per-IP 10/10min default (production) would
   // trip mid-sweep. env-gated in the route — production stays 10.
-  env: { ...process.env, AUTH_EMAIL_RL_MAX: '100' },
+  env: { ...process.env, AUTH_EMAIL_RL_MAX: '100', GENERATE_PLAN_RL_MAX: '50', ADMIN_LOGIN_RL_MAX: '50' },
 });
   const out = (r.stdout ?? '') + (r.stderr ?? '');
   const fails = out.split('\n').filter((l) => /\bFAIL\b/.test(l));

@@ -299,6 +299,19 @@ session mints rate-limit transiently under repeated sweeps (~200 cs_live session
 re-run green after cooldown. **SWEEP VERDICT: ALL 15 SUITES GREEN on the conversion build; Sinhala-refactor
 build verified via per-suite standalone runs + final sweep.**
 
+## MOBILE DEVICE-AUDIT FIXES 2026-11-24 (deployed, version e4ee5b11+703d0bf3)
+Owner device-testing found 4 issues, all fixed + deployed:
+- /lk CTA ('නොමිලේ මිනිත්තු 2ක ඇගයීම') silently bounced Sinhala visitors back to the EN landing —
+  effect 0a stripped ?start=lk before restore read it; now preserved + routed straight to the account
+  gate (Playwright-verified: /lk CTA → gate renders, PASS).
+- Dashboard mobile bottom tabs too small/dim → 28px icons, 11px bold labels, text-white/75, active lime
+  tint + top border, 64px rows, spacer h-24.
+- /lk mobile header: Google/FB compact social row (src/app/lk/social-row.tsx, providers-aware) + පිවිසෙන්න
+  visible on mobile (was hidden sm:inline-flex); English link now sm+.
+- EN landing mobile: visible Log in link (→ account gate w/ social buttons); Start label split per
+  viewport. Health-batch suite follows the compact පිවිසෙන්න label. audit-mobile CLEAN 360+390;
+  ALL 15 SUITES GREEN on deployment (703d0bf3).
+
 ## STITCH DESIGN SYSTEM INTEGRATION 2026-11-23 (admin vault · dashboard grid · SmartPlate callouts)
 - ADMIN VAULT (src/app/admin/page.tsx): generic 'A' squares replaced with the official leaf emblem
   (/brand/founder-logo.png) in login + header; LoginScreen rebuilt as the Level-4 Frosted Obsidian Command

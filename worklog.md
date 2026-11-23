@@ -1,3 +1,9 @@
+## 2026-11-24 — MOBILE DEVICE-AUDIT FIXES (deployed, e4ee5b11/703d0bf3)
+4 owner-reported mobile issues fixed: /lk CTA→gate routing (start=lk preserved through URL cleanup +
+routed in restore effect — Playwright-verified), bottom tab bar 28px icons/64px rows/active tint, /lk
+mobile G+F row + පිවිසෙන්න visible, EN mobile Log in link + per-viewport Start label. audit-mobile CLEAN
+(360+390) · health-batch 6/6 (suite label follows compact පිවිසෙන්න) · ALL 15 SUITES GREEN.
+
 ## 2026-11-23 — STITCH DESIGN SYSTEM INTEGRATION (admin vault, dashboard grid, SmartPlate callouts)
 7-part refactor per deliverables spec: admin 'A' placeholders → founder-logo lockups; login → Level-4
 Frosted Obsidian Vault (role selector omitted — dishonest vs single-token auth); Dashboard max-w-7xl

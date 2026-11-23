@@ -66,7 +66,10 @@ export default function Home() {
     // reads the URL AFTER this line and must still see it to open the
     // account gate (2026-09-22: /?login=1&start=lk landed on the landing).
     const keepLogin = new URLSearchParams(window.location.search).get('login') === '1';
-    window.history.replaceState({}, '', keepLogin ? '/?login=1' : '/');
+    // start=lk must ALSO survive the cleanup — the restore effect reads it
+    // to route Sinhala-landing visitors straight to the account gate
+    // (2026-11-24 device-audit fix: /lk CTA no longer bounces to EN landing).
+    window.history.replaceState({}, '', keepLogin ? '/?login=1&start=lk' : '/?start=lk');
   }, []);
 
   // ── 1. onboarding complete → persist profile → generate plan ──
@@ -318,6 +321,10 @@ export default function Home() {
       const params = new URLSearchParams(window.location.search);
       const authParam = params.get('auth');
       const wantLogin = params.get('login') === '1';
+      // /?start=lk (the Sinhala landing CTA): a visitor must land on the
+      // account gate — never bounced back to the English marketing page
+      // (2026-11-24 device-audit fix).
+      const wantStart = params.get('start') === 'lk';
       if (authParam || wantLogin) window.history.replaceState({}, '', '/');
       if (['error', 'state', 'unconfigured'].includes(authParam ?? '')) {
         toast.error('Sign-in failed — please try again.');
@@ -398,7 +405,7 @@ export default function Home() {
       // /?login=1 (e.g. the Sinhala landing's Log in button): a clean
       // visitor with nothing to restore goes straight to the login/signup
       // gate instead of the English marketing page.
-      if (wantLogin && !routed) setView('account');
+      if ((wantLogin || wantStart) && !routed) setView('account');
     })();
     return () => { cancelled = true; };
   }, [hydrated]);

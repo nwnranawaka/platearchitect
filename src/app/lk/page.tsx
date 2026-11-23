@@ -9,6 +9,7 @@ import { RECIPE_COUNT } from '@/lib/audit-meta';
 import { CINEMA, GALLERY } from '@/lib/cinema-images';
 import LkScarcityBar from './scarcity-bar';
 import LkStickyCta from './sticky-cta';
+import LkSocialRow from './social-row';
 import LaunchPopup from '@/components/ai-diet/LaunchPopup';
 import FounderBrand from '@/components/ai-diet/FounderBrand';
 
@@ -104,10 +105,11 @@ export default async function LkLanding() {
             <FounderBrand variant="dark" />
             <div className="text-[10px] text-white/35 hidden sm:block">🇱🇰 ශ්‍රී ලංකාව සඳහා</div>
           </div>
-          <div className="flex items-center gap-3">
-            <a href="/?geo=global" className="text-xs text-white/40 hover:text-white transition-colors inline-block py-3.5">English</a>
-            <a href="/?login=1&start=lk" className="hidden sm:inline-flex min-h-[24px] sm:min-h-[36px] items-center text-xs text-white/55 hover:text-white transition-colors">පිවිසෙන්න · Log in</a>
-            <a href="/?start=lk" className="god-btn-gold rounded-lg h-11 px-4 flex items-center text-sm font-semibold">ආරම්භ කරන්න</a>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a href="/?geo=global" className="hidden sm:inline-block text-xs text-white/40 hover:text-white transition-colors py-3.5">English</a>
+            <LkSocialRow />
+            <a href="/?login=1&start=lk" className="inline-flex min-h-[36px] items-center text-xs text-white/60 hover:text-white transition-colors">පිවිසෙන්න</a>
+            <a href="/?start=lk" className="god-btn-gold rounded-lg h-10 px-3 sm:px-4 flex items-center text-sm font-semibold">ආරම්භ කරන්න</a>
           </div>
         </div>
       </header>

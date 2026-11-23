@@ -386,8 +386,8 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
           >
             {TABS.map(([v, label, Icon]) => (
               <TabsTrigger key={v} value={v}
-                className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-none px-0.5 py-2 text-[9px] font-semibold leading-tight text-white/50 data-[state=active]:bg-transparent data-[state=active]:text-[#C8F169] data-[state=active]:shadow-none [&>svg]:h-5 [&>svg]:w-5">
-                <Icon className="h-5 w-5" /> {label}
+                className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-none px-1 py-2.5 text-[11px] font-bold leading-tight text-white/75 data-[state=active]:bg-[#C8F169]/15 data-[state=active]:text-[#C8F169] data-[state=active]:shadow-none border-t-2 border-transparent data-[state=active]:border-[#C8F169] [&>svg]:h-7 [&>svg]:w-7">
+                <Icon className="h-7 w-7" /> {label}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -833,7 +833,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
         </div>
 
         {/* spacer so the fixed mobile tab bar never covers content */}
-        <div className="h-20 sm:hidden" aria-hidden />
+        <div className="h-24 sm:hidden" aria-hidden />
 
         {/* ── compliance footer ── */}
         <p className="mt-10 text-center text-[10px] text-white/25 leading-relaxed max-w-xl mx-auto">

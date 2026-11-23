@@ -14,7 +14,7 @@ const CONDITIONS = [
 interface Row { url: string; lastmod: string }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ silo: string }> }) {
-  const { silo } = await params;
+  const silo = (await params).silo.replace(/.xml$/, '');
   const { db } = await import('@/lib/db');
   const now = new Date().toISOString().slice(0, 10);
   let rows: Row[] = [];

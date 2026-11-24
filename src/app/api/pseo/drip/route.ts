@@ -9,8 +9,10 @@ import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
-const GOOGLE_DAILY_CAP = 150;
+const GOOGLE_DAILY_CAP = 30; // Within Cloudflare Worker 50 subrequests limit
 const INDEXNOW_BATCH = 2000;
+
+const formatUrl = (u: string) => (u.startsWith('http') ? u : `${SITE_URL}${u.startsWith('/') ? '' : '/'}${u}`);
 
 function authorized(req: Request): boolean {
   const secret = process.env.PSEO_CRON_SECRET;
@@ -44,7 +46,8 @@ async function handle(req: Request) {
       const payload = {
         host: 'platearchitect.com',
         key: indexNowKey,
-        urlList: batch.map((r) => `${SITE_URL}${r.url}`),
+        keyLocation: `https://platearchitect.com/${indexNowKey}.txt`,
+        urlList: batch.map((r) => formatUrl(r.url)),
       };
       const res = await fetch('https://api.indexnow.org/indexnow', {
         method: 'POST',
@@ -101,7 +104,7 @@ async function handle(req: Request) {
         });
         const tokenJson = (await tokenRes.json()) as { access_token?: string };
         if (!tokenJson.access_token) throw new Error('no access token from Google');
-        const urls = (await dripBatch(GOOGLE_DAILY_CAP, 'painpoints')).map((b) => `${SITE_URL}${b.url}`);
+        const urls = (await dripBatch(GOOGLE_DAILY_CAP, 'painpoints')).map((b) => formatUrl(b.url));
         let pushed = 0; let lastStatus = 0; let lastBody = '';
         for (const u of urls.slice(0, GOOGLE_DAILY_CAP)) {
           const r = await fetch('https://indexing.googleapis.com/v3/urlNotifications:publish', {

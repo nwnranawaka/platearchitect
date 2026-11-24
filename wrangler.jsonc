@@ -35,6 +35,9 @@
   "ai": {
     "binding": "AI"
   },
+  "triggers": {
+    "crons": ["0 6 * * *"]
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -45,6 +48,9 @@
   // ── Non-secret runtime vars (safe to commit defaults) ──
   "vars": {
     "NEXT_PUBLIC_APP_NAME": "AI Diet Architect",
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-DG95H2KE8Y",
+    "INDEXNOW_KEY": "7e9691af939c42a38bcbc1519f63dfee",
+    "GOOGLE_CLIENT_EMAIL": "platearchitect@plate-architect.iam.gserviceaccount.com",
     // V3 Family Kitchen (households ≤6 adults, per-member plates, shared
     // shopping list). "1" = the dashboard Family tab renders. Takes effect
     // on the NEXT deploy (vars are deploy-time).

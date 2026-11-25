@@ -1,0 +1,41 @@
+Hi Gayathri! 👋
+
+Welcome to the PlateArchitect launch campaign! We are ready to roll out our full organic social marketing engine, and you are leading our creative asset production and daily distribution.
+
+I have assembled the complete, organized "PlateArchitect Marketing Asset & Knowledge Package" for you in this Google Drive folder.
+
+Here is what you need to know and how we will work:
+
+----------------------------------------------------------------------
+🎯 YOUR IMMEDIATE FIRST PRIORITY (PHASE 1):
+----------------------------------------------------------------------
+1. Generate the visual poster assets for our 215 clinical pain points.
+   - Open `04_215_PAINPOINT_POSTER_MASTER_PROMPTS.csv` (or .json).
+   - Each row has an exact Midjourney / Ideogram / Flux prompt ready to copy-paste.
+   - Aspect ratio is 4:5 (optimal for Instagram / Facebook Feed) and 9:16 for Stories/Reels.
+   - Batch-generate them in folders grouped by Category (11 categories total).
+
+2. Overlay the Bold Headline & Brand Badge in Canva:
+   - Check `06_CANVA_DESIGN_SYSTEM_AND_BRAND_SPECS.md` for our brand colors (Forest Green #07180F, Gold #D4AF37, Electric Lime #C8F169) and font (Space Grotesk).
+   - Add the short bold headline hook (provided in column G) and the logo / domain `PlateArchitect.com`.
+
+----------------------------------------------------------------------
+📅 YOUR SECOND PRIORITY (PHASE 2 - SCHEDULING & POSTING):
+----------------------------------------------------------------------
+1. Follow `03_UPDATED_MARKETING_PLAN_AND_SCHEDULE.md` for our 30-day posting calendar.
+2. In `05_ALL_POSTERS_POSTING_METADATA.csv`, you have:
+   - Pre-written, high-converting bilingual captions (English + natural Sinhala hook).
+   - The exact target link for each post (`https://platearchitect.com/guides/...`).
+   - Researched hashtag sets.
+   - Recommended peak posting hours (Sri Lanka SLST & international expat timezones).
+
+----------------------------------------------------------------------
+📚 ESSENTIAL DOCUMENTS TO READ FIRST:
+----------------------------------------------------------------------
+- `01_READ_ME_FIRST_GAYATHRI_ONBOARDING_GUIDE.md`: Step-by-step master workflow.
+- `02_VA_KNOWLEDGE_BASE_PLATE_ARCHITECT.md`: Complete product guide, pricing (Sri Lanka Founder offer රු 14,900 / Sampath Bank details / Stripe), and FAQs to reply to comments/DMs.
+- `03_UPDATED_MARKETING_PLAN_AND_SCHEDULE.md`: The 30-day posting cadence and KPI tracking.
+
+Let's start by generating the first 25 assets for Category 1 (Office Ladies & PCOS). Let me know once you review the folder and have generated the first batch!
+
+Excited to have you on board — let's make this go viral! 🚀🔥

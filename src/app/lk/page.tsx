@@ -542,6 +542,7 @@ export default async function LkLanding() {
         </div>
         <div>AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>
         <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
+        <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
       </footer>
 
       <LaunchPopup region="lk" ctaHref="/?login=1&start=lk" />

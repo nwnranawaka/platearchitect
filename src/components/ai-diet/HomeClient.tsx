@@ -418,8 +418,9 @@ export default function HomeClient({ skipSsrLanding = false }: { skipSsrLanding?
     if (skipSsrLanding) {
       return (
         <div className="god-root min-h-screen flex flex-col justify-end">
-          <footer className="py-6 text-center text-[11px] text-white/25">
-            © 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.
+          <footer className="py-6 text-center text-[11px] text-white/25 space-y-1">
+            <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
+            <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
           </footer>
         </div>
       );

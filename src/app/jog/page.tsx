@@ -218,6 +218,7 @@ export default async function JogLanding() {
           </p>
           <div className="text-[10px] text-white/25">Plate Architect · platearchitect.com · ශ්‍රී ලංකාව සඳහා</div>
           <div className="text-[11px] text-white/35">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
+          <div className="text-[11px] text-white/30">Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
         </div>
       </footer>
     </div>

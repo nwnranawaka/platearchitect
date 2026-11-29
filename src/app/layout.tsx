@@ -30,7 +30,7 @@ const SITE_URL = 'https://platearchitect.com';
 const SITE_NAME = 'Plate Architect';
 const TITLE = 'Plate Architect — AI-Audited 7-Day Meal Plans From Your Local Foods';
 const DESCRIPTION =
-  'Answer 24 questions and get a NASM-standard 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then verified by a 29-gate AI audit before you see it. Founder price $9.99/mo or $299 lifetime.';
+  'Answer 24 questions and get a NASM-standard 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then verified by a 29-gate AI audit before you see it. Founder Annual Rs 14,900 per year (71% off the standard Rs 51,800), Lifetime Rs 68,705 once, Monthly Rs 3,280. Offer ends 31 December 2026.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

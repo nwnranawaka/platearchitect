@@ -10,18 +10,25 @@ export default function PrivacyPage() {
     <LegalShell
       title="Privacy Policy"
       subtitle="We built this product for people who care about what goes into their body. The same care applies to your data. This policy explains exactly what we collect, why, and the rights you have over it."
-      updated="September 2026"
+      updated="November 2026"
       sections={[
         {
           heading: 'Who we are',
           paragraphs: [
-            'Plate Architect ("we", "us") operates this application and website. For the purposes of the EU General Data Protection Regulation (GDPR) and similar laws, we act as the data controller of the personal data described in this policy. You can reach us at legal@aidietarchitect.app for any privacy matter.',
+            'Plate Architect ("we", "us") operates this application and website. PlateArchitect is a product of Geniuzlab, Sri Lanka (403, 8th Floor, Galle Road, Colombo 03, Sri Lanka). For the purposes of the EU General Data Protection Regulation (GDPR) and similar laws, we act as the data controller of the personal data described in this policy. You can reach us at legal@aidietarchitect.app for any privacy matter.',
           ],
         },
         {
           heading: 'Social sign-in',
           paragraphs: [
             'If you sign in with Google or Facebook, we receive your name, email address and a provider account identifier — nothing else from that account (no contacts, posts or friend lists). We use it solely to link your plan to your sign-in, keep you signed in, and send the emails you requested. You can disconnect at any time through your provider or by contacting us.',
+          ],
+        },
+        {
+          heading: 'WhatsApp messaging and support',
+          paragraphs: [
+            'When a customer messages the business on WhatsApp (+94 72 956 7777), we receive their phone number and message content, use it only to reply and deliver their plan or support, and store it in our WhatsApp automation system (hosted on Cloudflare) under the same retention and deletion rules as the rest of this policy.',
+            'Opt-out: replying STOP ends WhatsApp messages.',
           ],
         },
         {
@@ -105,6 +112,12 @@ export default function PrivacyPage() {
           heading: 'Changes to this policy',
           paragraphs: [
             'If we materially change how we handle your data, we will notify you in the product before the change takes effect. The "last updated" date above always reflects the current version.',
+          ],
+        },
+        {
+          heading: 'Additional Details',
+          paragraphs: [
+            'Founder Annual Rs 14,900 per year (71% off the standard Rs 51,800), Lifetime Rs 68,705 once, Monthly Rs 3,280. Offer ends 31 December 2026.',
           ],
         },
       ]}

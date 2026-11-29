@@ -712,6 +712,7 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
           </p>
           <div className="mt-5 text-xs text-white/25">Plate Architect · Architected with WHO, NASM & ACSM standards</div>
           <div className="mt-2 text-xs text-white/40">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
+          <div className="mt-1 text-xs text-white/35">Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
         </div>
       </footer>
 

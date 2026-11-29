@@ -71,7 +71,8 @@ const ALLOWED_EN = new Set([
   'metabolic', 'starvation', 'floor', 'no', 'safety', 'auditor', 'adaptive', 'biocoach', 'muscle',
   'try', 'it', 'to', 'your', 'is', 'on', 'in', 'not',
 
-  'lifetime', 'monthly', 'and', 'of', 'the', 'for', 'a',
+  'lifetime', 'monthly', 'and', 'of', 'the', 'for', 'a', 'is',
+  'platearchitect', 'product', 'sri', 'lanka', 'th', 'floor', 'galle', 'road', 'colombo', 'kirulapona', 'branch',
 ]);
 const stripHtml = (h) =>
   h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')

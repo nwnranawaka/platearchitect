@@ -439,7 +439,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                     <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab</b>
                     <span className="text-white/35">Bank</span><b className="text-white/85">Sampath Bank</b>
-                    <span className="text-white/35">Branch</span><b className="text-white/85">Colombo Super Branch</b>
+                    <span className="text-white/35">Branch</span><b className="text-white/85">Kirulapona</b>
                     <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">1117 1400 4889</b>
                     <span className="text-white/35">Type</span><span>Business Savings</span>
                     <span className="text-white/35">Amount</span><b className="text-[#C8F169]">{R[offer].priceLabel}{offer === 'monthly' || offer === 'runner' ? '/මාසය' : offer === 'annual' ? '/වසරකට' : ''}</b>

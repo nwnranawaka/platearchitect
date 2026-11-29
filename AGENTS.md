@@ -337,7 +337,7 @@ Catalog 310 → **810 recipes** (229 SL + 500 Western west-001..500, US/UK/CA/AU
 guarded UPDATE batches in d1-seed-western-500.sql (kale-chips/bun/cutlet snack-marker words on main rows,
 sandwich/rolls retypes, snack-pack renames, role:SNACK tag overrides); full-pool scanner
 scripts/scan-role-conflicts.mjs. Seeded LOCAL + REMOTE. Snapshot 810 (scripts/regen-snapshot-sqlite.mjs).
-PINS: RECIPE_COUNT 810 + WESTERN_RECIPE_COUNT 500. /lk bank line Sinhala (කොළඹ සුපිරි ශාඛාව) +
+PINS: RECIPE_COUNT 810 + WESTERN_RECIPE_COUNT 500. /lk bank line Sinhala (කිරුළපොන ශාඛාව) +
 city-neutral weather perk (කොළඹ hardcode guard now strips bank-address facts before checking).
 SUITE RECALIBRATION (K7 debt — suites never re-run since cf2f108): free-tier + email-identity moved to
 the audit P0-1 hardened contract (returning login → codeRequired + no data leak; cockpit uniqueness
@@ -354,7 +354,7 @@ crashed build left a corrupted .next whose font CSS failed all later builds unti
 
 ## LAUNCH UPGRADE 2026-11-23 (branch release/audit-2026-11-16, commit b0c94bc — DEPLOYED, version 1347206a)
 Six-phase commercial upgrade shipped to production. Verification: 85/85 tests · tsc/eslint clean · cf:build OK · live e2e 12/12 (incl. cs_live checkout) · /api/health recipes:310.
-- PRICING: Champion Annual ('annual' CheckoutPlan, රු25,900/$79 = 7900¢ both regions, 34% honest savings) end-to-end — pricing.ts ANNUAL + amountCentsFor, stripe.ts yearly subscription, paywall 3rd card, JSON-LD; NO Stripe product setup needed (inline price_data). Money-back policy 7→30 days across 14 surfaces incl. terms. Bank blocks: Geniuzlab · Colombo Super Branch · 1117 1400 4889; WhatsApp prefill carries profileId+plan+amount.
+- PRICING: Champion Annual ('annual' CheckoutPlan, රු25,900/$79 = 7900¢ both regions, 34% honest savings) end-to-end — pricing.ts ANNUAL + amountCentsFor, stripe.ts yearly subscription, paywall 3rd card, JSON-LD; NO Stripe product setup needed (inline price_data). Money-back policy 7→30 days across 14 surfaces incl. terms. Bank blocks: Geniuzlab · Kirulapona · 1117 1400 4889; WhatsApp prefill carries profileId+plan+amount.
 - SL CATALOG V2: +139 dishes slk-067..205 → **310 recipes / 229 Sri Lankan** (RECIPE_COUNT/SL_RECIPE_COUNT/COUNTRY_COUNT in audit-meta.ts). Seeded LOCAL + REMOTE D1; snapshot 310 (pre-v31 .bak kept); gen script scripts/gen-sl-catalog-v2.mjs. Pure sambol/mallum rows are accompaniment-class (CONDIMENT/LEAFY_SIDE, standalone-inert by design — phase1 invariant has a role-class exemption); keto snack pool 3→5. NEW FINDING: 145 pre-existing legacy rows drift 1–5% from the 4P+4C+9F contract (new rows exact).
 - LANDING: 12-block sequence (ATF hero + proof image, real-counter ticker, contrast matrix, 4-step mechanism, Smart Plate NLU, swap/undo, heat protocol, pace-band honesty, value stack $1,335 + 3-tier matrix, 30-day guarantee, expandable FAQ, sticky mobile bar). 4 Seedream assets public/cinema/. Spec deviations kept honest: "Precision Nutrition" (not Medicine), real counters (no "14,820 plates"), 34% (not 47%), Founder Flash stays LIFETIME (no expiry infra).
 - FIXES/OPS: Sonner Toaster mounted; manifest 29-gate copy; UAE dedupe (47 uniques); FAMILY_KITCHEN_ENABLED=1 LIVE; ADMIN_TOKEN rotation tool scripts/rotate-admin-token.mjs (still to run). OWNER CONFIRMED 2026-11-23: Stripe endpoint subscribed to ALL 4 events (charge.refunded included) · Resend DNS verified working. Migration-2026-11 verified ALREADY applied remote.

@@ -167,7 +167,7 @@ export default async function JogLanding() {
               <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab</b>
               <span className="text-white/35">Bank</span><b className="text-white/85">Sampath Bank</b>
               <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">1117 1400 4889</b>
-                    <span className="text-white/35">Branch</span><b className="text-white/85">Colombo Super Branch</b>
+              <span className="text-white/35">Branch</span><b className="text-white/85">Kirulapona</b>
               <span className="text-white/35">Amount</span><b className="text-[#C8F169]">රු 990</b>
               <span className="text-white/35">Ref</span><b className="text-[#C9F5DB]">ඔබේ email</b>
             </div>

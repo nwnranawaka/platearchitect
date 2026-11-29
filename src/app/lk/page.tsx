@@ -476,7 +476,7 @@ export default async function LkLanding() {
           <div className="god-panel rounded-2xl p-5 max-w-3xl mx-auto mt-5 text-sm">
             <div className="flex items-center gap-2 font-semibold mb-2">🏦 කාඩ්පතක් නැතිද? බැංකු මාරුවෙන් ගෙවන්න</div>
             <p className="text-white/55 leading-relaxed">
-              Sampath Bank · Geniuzlab · කොළඹ සුපිරි ශාඛාව · ගිණුම් අංක <b className="text-white/80 tabular-nums">1117 1400 4889</b> (Business Savings) වෙත
+              Sampath Bank · Geniuzlab · කිරුළපොන ශාඛාව · ගිණුම් අංක <b className="text-white/80 tabular-nums">1117 1400 4889</b> (Business Savings) වෙත
               මුදල මාරු කර, Ref ලෙස ඔබේ email ලියා, receipt screenshot එක
               WhatsApp <b className="text-white/80">+94 72 956 7777</b> අංකයට එවන්න — පැය 24ක් ඇතුළත ඔබේ ගිණුම upgrade වේ.
             </p>

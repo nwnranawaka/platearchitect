@@ -55,7 +55,7 @@ PlateArchitect is an intelligent clinical nutrition and metabolic plate architec
 - **Payment Method 2: Direct Sampath Bank Deposit / Online Banking Transfer**
   - **Bank:** Sampath Bank
   - **Account Name:** Geniuzlab
-  - **Branch:** Colombo Super Branch (කොළඹ සුපිරි ශාඛාව)
+  - **Branch:** Kirulapona (කිරුළපොන ශාඛාව)
   - **Account Number:** `1117 1400 4889`
   - **Account Type:** Business Savings
   - **Verification:** User transfers money, takes a screenshot of the receipt/slip, and clicks the WhatsApp button to send it to `+94 72 956 7777` with their email address.
@@ -88,7 +88,7 @@ When followers comment on Instagram, Facebook, or TikTok posts, copy-paste these
 > *"It's very simple! You can do an online transfer or bank deposit to our official company account:*  
 > *🏦 **Bank:** Sampath Bank*  
 > *👤 **Account Name:** Geniuzlab*  
-> *📍 **Branch:** Colombo Super Branch*  
+> *📍 **Branch:** Kirulapona*  
 > *🔢 **Account No:** 1117 1400 4889*  
 > *Amount: **රු 14,900***  
 > *Once done, simply WhatsApp your payment slip along with your email to **+94 72 956 7777** (or click https://wa.me/94729567777), and we will activate your lifetime access immediately!"*

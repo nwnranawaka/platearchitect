@@ -28,7 +28,7 @@ Alternative (deploy-var method): `wrangler deploy` with vars `LAUNCH_STARTS_AT` 
 
 ## 4. During the window (ops cadence)
 - Cockpit **Overview**: revenue/paid counters; **Campaign**: funnel events + paid-launch seats.
-- WhatsApp slips (071 957 7777): match Ref email → Users drawer → set plan → **Approve transfer** (creates the REAL 4543¢ Payment row → seat pool + revenue + receipt email). Reject fakes explicitly.
+- WhatsApp slips (+94 72 956 7777): match Ref email → Users drawer → set plan → **Approve transfer** (creates the REAL 4543¢ Payment row → seat pool + revenue + receipt email). Reject fakes explicitly.
 - If seats sell: pool auto-closes at 500 (`active:false, reason:sold_out`; checkout 410s).
 
 ## 5. End of window

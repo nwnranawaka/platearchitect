@@ -847,12 +847,15 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
         <div className="h-24 sm:hidden" aria-hidden />
 
         {/* ── compliance footer ── */}
-        <p className="mt-10 text-center text-[10px] text-white/25 leading-relaxed max-w-xl mx-auto">
-          Your plan is prepared by AI and double-checked by our safety system before it reaches you. It provides general
-          nutrition information only — it is not medical advice, diagnosis or treatment. Consult a qualified
-          healthcare professional before changing your diet.{' '}
-          <a href="/disclaimer" className="underline underline-offset-2 hover:text-white/50 inline-block py-3.5">Full disclaimer</a>
-        </p>
+        <footer className="mt-10 text-center text-[10px] text-white/25 leading-relaxed max-w-xl mx-auto space-y-1.5">
+          <p>
+            Your plan is prepared by AI and double-checked by our safety system before it reaches you. It provides general
+            nutrition information only — it is not medical advice, diagnosis or treatment. Consult a qualified
+            healthcare professional before changing your diet.{' '}
+            <a href="/disclaimer" className="underline underline-offset-2 hover:text-white/50 inline-block py-3.5">Full disclaimer</a>
+          </p>
+          <p className="text-white/35">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</p>
+        </footer>
       </main>
 
       {/* ── recipe dialog ── */}

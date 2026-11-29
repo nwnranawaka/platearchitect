@@ -99,4 +99,4 @@ At the end of each week, track these 5 numbers in a simple spreadsheet:
 2. **Total Posts Published:** Target = 14 Feed Posts + 25 Stories across platforms.
 3. **Bio Link & Guide Clicks:** Checked via Google Analytics 4 (`G-DG95H2KE8Y`).
 4. **Assessment Starts / Completions:** Tracked via site admin.
-5. **Bank Slips Received on WhatsApp:** Tracked via WhatsApp business line (`+94 71 957 7777`).
+5. **Bank Slips Received on WhatsApp:** Tracked via WhatsApp business line (`+94 72 956 7777`).

@@ -191,8 +191,9 @@ export default function FreeDashboard({ profile, weather, teaser, scarcity, onUp
         </div>
       </main>
 
-      <footer className="border-t border-white/5 py-5 text-center text-[11px] text-white/25">
-        Plate Architect · AI-generated nutrition guidance — not medical advice.
+      <footer className="border-t border-white/5 py-5 text-center text-[11px] text-white/25 space-y-1">
+        <div>Plate Architect · AI-generated nutrition guidance — not medical advice.</div>
+        <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
       </footer>
       <LaunchPopup region={profile.country === 'Sri Lanka' ? 'lk' : 'global'} onCta={onUpgrade} />
     </div>

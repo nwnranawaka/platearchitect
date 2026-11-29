@@ -119,7 +119,16 @@ export default function AdminPage() {
     loadUsers();
   };
 
-  if (authed === null) return <div className="min-h-screen bg-[#07180F] text-white/40 flex items-center justify-center font-mono text-sm">checking session…</div>;
+  if (authed === null) {
+    return (
+      <div className="min-h-screen bg-[#07180F] text-white/40 flex flex-col items-center justify-between font-mono text-sm">
+        <div className="flex-1 flex items-center justify-center">checking session…</div>
+        <footer className="py-6 text-center text-[11px] font-sans text-white/25">
+          © 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.
+        </footer>
+      </div>
+    );
+  }
   if (!authed) return <LoginScreen onOk={() => { setAuthed(true); loadOverview(); }} />;
 
   const k = overview?.kpis;
@@ -384,6 +393,10 @@ export default function AdminPage() {
         )}
       </main>
 
+      <footer className="py-6 text-center text-[11px] text-white/25">
+        © 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.
+      </footer>
+
       {/* user detail drawer */}
       {detail && <UserDrawer d={detail} onClose={() => setDetail(null)} onAction={userAction} />}
     </div>
@@ -526,6 +539,9 @@ function LoginScreen({ onOk }: { onOk: () => void }) {
             <ShieldCheck className="h-3 w-3 text-[#8FE8B0]" /> HMAC-signed session · 12h · httpOnly · all actions server-authoritative
           </div>
         </div>
+        <footer className="mt-6 text-center text-[11px] text-white/25">
+          © 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.
+        </footer>
       </motion.div>
     </div>
   );

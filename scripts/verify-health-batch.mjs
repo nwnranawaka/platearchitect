@@ -44,7 +44,7 @@ ok('gotukola no longer a snack', (await fetch(`${BASE}/api/recipes/liked-candida
 // 4. /lk login link + whatsapp
 const lk = await (await fetch(BASE + '/lk')).text();
 ok('/lk has Log in link', lk.includes('පිවිසෙන්න')); // 2026-11-24: compact Sinhala label on mobile
-ok('/lk footer has WhatsApp support', lk.includes('071 957 7777'));
+ok('/lk footer has WhatsApp support', lk.includes('+94 72 956 7777'));
 
 const fails = results.filter((x) => !x).length;
 console.log(`\n${results.length - fails}/${results.length} PASS`);

@@ -29,7 +29,7 @@ PlateArchitect is an intelligent clinical nutrition and metabolic plate architec
 | **Interactive Health Assessment** | `https://platearchitect.com/#assessment-cta` | The 15-question quiz calculating BMR, TDEE & macro targets |
 | **Knowledge Vault (Directory)** | `https://platearchitect.com/guides` | Directory of all 215 clinical pain-point guides |
 | **Sitemap Index** | `https://platearchitect.com/sitemap-index.xml` | Master index submitted to Google and Bing |
-| **Sampath Bank WhatsApp Slip** | `https://wa.me/9471957777` | Official slip submission line for local bank transfers |
+| **Sampath Bank WhatsApp Slip** | `https://wa.me/94729567777` | Official slip submission line for local bank transfers |
 
 ---
 
@@ -54,11 +54,11 @@ PlateArchitect is an intelligent clinical nutrition and metabolic plate architec
   - Handled via Stripe hosted secure checkout on `https://platearchitect.com/lk`.
 - **Payment Method 2: Direct Sampath Bank Deposit / Online Banking Transfer**
   - **Bank:** Sampath Bank
-  - **Account Name:** Geniuzlab (Pvt) Ltd
+  - **Account Name:** Geniuzlab
   - **Branch:** Colombo Super Branch (කොළඹ සුපිරි ශාඛාව)
   - **Account Number:** `1117 1400 4889`
   - **Account Type:** Business Savings
-  - **Verification:** User transfers money, takes a screenshot of the receipt/slip, and clicks the WhatsApp button to send it to `+94 71 957 7777` with their email address.
+  - **Verification:** User transfers money, takes a screenshot of the receipt/slip, and clicks the WhatsApp button to send it to `+94 72 956 7777` with their email address.
   - **Activation:** The Admin team verifies the slip and activates the user account within minutes.
 
 ### B. International & Diaspora Audience (US, UK, CA, AU, UAE, Global):
@@ -87,8 +87,8 @@ When followers comment on Instagram, Facebook, or TikTok posts, copy-paste these
 ### Script 4: "How do I pay via Bank Transfer?" / "Bank transfer කරන්නේ කොහොමද?"
 > *"It's very simple! You can do an online transfer or bank deposit to our official company account:*  
 > *🏦 **Bank:** Sampath Bank*  
-> *👤 **Account Name:** Geniuzlab (Pvt) Ltd*  
+> *👤 **Account Name:** Geniuzlab*  
 > *📍 **Branch:** Colombo Super Branch*  
 > *🔢 **Account No:** 1117 1400 4889*  
 > *Amount: **රු 14,900***  
-> *Once done, simply WhatsApp your payment slip along with your email to **+94 71 957 7777** (or click https://wa.me/9471957777), and we will activate your lifetime access immediately!"*
+> *Once done, simply WhatsApp your payment slip along with your email to **+94 72 956 7777** (or click https://wa.me/94729567777), and we will activate your lifetime access immediately!"*

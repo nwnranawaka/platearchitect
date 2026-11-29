@@ -710,7 +710,8 @@ export default function Landing({ onStart, onResume, hasPaidSession }: Props) {
             or treatment. Consult a qualified healthcare professional before changing your diet, especially if you are pregnant,
             managing a medical condition or taking medication.
           </p>
-          <div className="mt-5 text-xs text-white/25">Plate Architect © 2026 · Architected with WHO, NASM & ACSM standards</div>
+          <div className="mt-5 text-xs text-white/25">Plate Architect · Architected with WHO, NASM & ACSM standards</div>
+          <div className="mt-2 text-xs text-white/40">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
         </div>
       </footer>
 

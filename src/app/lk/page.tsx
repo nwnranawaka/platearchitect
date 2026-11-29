@@ -476,12 +476,12 @@ export default async function LkLanding() {
           <div className="god-panel rounded-2xl p-5 max-w-3xl mx-auto mt-5 text-sm">
             <div className="flex items-center gap-2 font-semibold mb-2">🏦 කාඩ්පතක් නැතිද? බැංකු මාරුවෙන් ගෙවන්න</div>
             <p className="text-white/55 leading-relaxed">
-              Sampath Bank · Geniuzlab (Pvt) Ltd · කොළඹ සුපිරි ශාඛාව · ගිණුම් අංක <b className="text-white/80 tabular-nums">1117 1400 4889</b> (Business Savings) වෙත
+              Sampath Bank · Geniuzlab · කොළඹ සුපිරි ශාඛාව · ගිණුම් අංක <b className="text-white/80 tabular-nums">1117 1400 4889</b> (Business Savings) වෙත
               මුදල මාරු කර, Ref ලෙස ඔබේ email ලියා, receipt screenshot එක
-              WhatsApp <b className="text-white/80">071 957 7777</b> අංකයට එවන්න — පැය 24ක් ඇතුළත ඔබේ ගිණුම upgrade වේ.
+              WhatsApp <b className="text-white/80">+94 72 956 7777</b> අංකයට එවන්න — පැය 24ක් ඇතුළත ඔබේ ගිණුම upgrade වේ.
             </p>
             <a
-              href="https://wa.me/9471957777?text=Hi!%20Here's%20my%20bank-transfer%20slip%20for%20Plate%20Architect.%20My%20Ref%20email%3A%20"
+              href="https://wa.me/94729567777?text=Hi!%20Here's%20my%20bank-transfer%20slip%20for%20Plate%20Architect.%20My%20Ref%20email%3A%20"
               target="_blank" rel="noopener noreferrer"
               data-wa-slip="1"
               className="mt-3 flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 font-bold text-black transition-transform hover:scale-[1.01]"
@@ -533,7 +533,7 @@ export default async function LkLanding() {
 
       <footer className="border-t border-white/5 py-8 text-center text-[11px] text-white/30 space-y-2">
         <div>Plate Architect — ශ්‍රී ලංකාව සඳහා</div>
-        <div>WHO · NASM ප්‍රමිතීන්ට අනුව · උපකාරයට WhatsApp <b className="text-white/50">071 957 7777</b></div>
+        <div>WHO · NASM ප්‍රමිතීන්ට අනුව · උපකාරයට WhatsApp <a href="https://wa.me/94729567777" target="_blank" rel="noopener noreferrer" className="font-bold text-white/50 hover:text-white/80">+94 72 956 7777</a></div>
         <div className="flex justify-center gap-4">
           <a href="/privacy" className="hover:text-white/60 inline-block py-3.5">රහස්‍යතා ප්‍රතිපත්තිය</a>
           <a href="/terms" className="hover:text-white/60 inline-block py-3.5">සේවා කොන්දේසි</a>
@@ -541,6 +541,7 @@ export default async function LkLanding() {
           <a href="/?geo=global" className="hover:text-white/60 inline-block py-3.5">English</a>
         </div>
         <div>AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>
+        <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
       </footer>
 
       <LaunchPopup region="lk" ctaHref="/?login=1&start=lk" />

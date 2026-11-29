@@ -15,7 +15,7 @@ Branch `release/audit-2026-11-16` · Commit `cf2f108` · **CAMPAIGN IS CONFIGURE
 | Seats | 500 — counted from **REAL paid 4543¢ Payment rows** (no drift, no seeding) |
 | Duration | **15 days** (owner decision 2026-11-16, extended from the original 48h — live window ends 2026-12-01T12:51Z), window `[startsAt, endsAt)` |
 | Timezone | Asia/Colombo (all disclosed wall-clock stamps use `colomboStamp()`; countdowns are server-anchored) |
-| Payment methods | Stripe hosted (card + Link/Apple Pay/Google Pay) + Sampath Bank transfer (Geniuzlab · 111714004889, Ref = email, slip → WhatsApp 071 957 7777) |
+| Payment methods | Stripe hosted (card + Link/Apple Pay/Google Pay) + Sampath Bank transfer (Geniuzlab · 111714004889, Ref = email, slip → WhatsApp +94 72 956 7777) |
 
 ## 2. Route/feature map (all existing, verified)
 

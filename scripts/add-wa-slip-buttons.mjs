@@ -2,14 +2,14 @@
 // bank-transfer blocks: paywall (knows email), founder-48 campaign, /lk pricing.
 import fs from 'node:fs';
 
-const waHref = (msg) => 'https://wa.me/9471957777?text=' + encodeURIComponent(msg);
+const waHref = (msg) => 'https://wa.me/94729567777?text=' + encodeURIComponent(msg);
 
 // ── 1. StripePaywall — email known ──
 let p = 'src/components/ai-diet/StripePaywall.tsx';
 let s = fs.readFileSync(p, 'utf8');
-const a1 = "                    <li>Receipt screenshot එක WhatsApp <b className=\"text-white/80\">071 957 7777</b> අංකයට යවන්න.</li>";
+const a1 = "                    <li>Receipt screenshot එක WhatsApp <b className=\"text-white/80\">+94 72 956 7777</b> අංකයට යවන්න.</li>";
 const b1 = [
-  '                    <li>Receipt screenshot එක WhatsApp <b className="text-white/80">071 957 7777</b> අංකයට යවන්න.</li>',
+  '                    <li>Receipt screenshot එක WhatsApp <b className="text-white/80">+94 72 956 7777</b> අංකයට යවන්න.</li>',
   '                  </ol>',
   '                  <a',
   '                    href={\'' + waHref("Hi! Here's my bank-transfer slip for Plate Architect. My Ref email: ") + '\' + encodeURIComponent(email ?? \'\')}',
@@ -55,7 +55,7 @@ console.log('founder48 WhatsApp button added');
 // ── 3. /lk pricing bank box ──
 p = 'src/app/lk/page.tsx';
 s = fs.readFileSync(p, 'utf8');
-const a3 = 'WhatsApp <b className="text-white/80">071 957 7777</b> අංකයට එවන්න — පැය 24ක් ඇතුළත ඔබේ ගිණුම upgrade වේ.';
+const a3 = 'WhatsApp <b className="text-white/80">+94 72 956 7777</b> අංකයට එවන්න — පැය 24ක් ඇතුළත ඔබේ ගිණුම upgrade වේ.';
 const b3 = a3 + `
             </p>
             <a

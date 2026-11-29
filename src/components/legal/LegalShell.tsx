@@ -70,7 +70,10 @@ export default function LegalShell({
           </p>
         </div>
 
-        <p className="mt-8 text-center text-xs text-white/25">Plate Architect © 2026 · legal@aidietarchitect.app</p>
+        <footer className="mt-8 text-center text-xs text-white/25 space-y-1.5">
+          <p>Plate Architect · legal@aidietarchitect.app</p>
+          <p className="text-white/40">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</p>
+        </footer>
       </main>
     </div>
   );

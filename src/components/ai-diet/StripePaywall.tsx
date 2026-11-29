@@ -437,7 +437,7 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
               {showBank && (
                 <div className="mt-3 text-xs text-white/60 space-y-2">
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab (Pvt) Ltd</b>
+                    <span className="text-white/35">Account Name</span><b className="text-white/85">Geniuzlab</b>
                     <span className="text-white/35">Bank</span><b className="text-white/85">Sampath Bank</b>
                     <span className="text-white/35">Branch</span><b className="text-white/85">Colombo Super Branch</b>
                     <span className="text-white/35">Account No.</span><b className="text-white/85 tabular-nums">1117 1400 4889</b>
@@ -447,20 +447,20 @@ export default function StripePaywall({ preview, scarcity, onPaid, onExit, profi
                   </div>
                   <ol className="list-decimal pl-4 space-y-1 pt-1 text-white/55">
                     <li>ඉහත ගිණුමට මුදල මාරු කරන්න — Ref ලෙස ඔබේ email ලියන්න.</li>
-                    <li>Receipt screenshot එක WhatsApp <b className="text-white/80">071 957 7777</b> අංකයට යවන්න.</li>
+                    <li>Receipt screenshot එක WhatsApp <b className="text-white/80">+94 72 956 7777</b> අංකයට යවන්න.</li>
                     <li>පැය 24ක් ඇතුළත ඔබේ ගිණුම {(offer === 'lifetime' || offer === 'launch') ? 'Lifetime' : 'Pro'} ලෙස upgrade වේ.</li>
                   </ol>
                   <a
-                    href={`https://wa.me/9471957777?text=${encodeURIComponent(`Hi! Here's my bank-transfer slip for Plate Architect.${email ? ` Ref email: ${email}.` : ''}${propsProfileId ? ` Profile: ${propsProfileId}.` : ''} Plan: ${R[offer].name} — ${R[offer].priceLabel}${offer === 'monthly' || offer === 'runner' ? '/mo' : offer === 'annual' ? '/yr' : ' once'}.`)}`}
+                    href={`https://wa.me/94729567777?text=${encodeURIComponent(`Hi! Here's my bank-transfer slip for Plate Architect.${email ? ` Ref email: ${email}.` : ''}${propsProfileId ? ` Profile: ${propsProfileId}.` : ''} Plan: ${R[offer].name} — ${R[offer].priceLabel}${offer === 'monthly' || offer === 'runner' ? '/mo' : offer === 'annual' ? '/yr' : ' once'}.`)}`}
                     target="_blank" rel="noopener noreferrer"
                     onClick={() => void import('@/lib/campaign').then((c) => c.track('whatsapp_click', { placement: 'paywall_bank', plan: offer }))}
                     data-wa-slip="1"
                     className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] font-bold text-black transition-transform hover:scale-[1.01]"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1a12 12 0 0 1-4.9-3.1 10 10 0 0 1-2-3.3c-.2-.7 0-1.3.3-1.7l.6-.7c.2-.2.5-.2.7-.2h.5c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.4.5c-.1.2-.2.3 0 .6.4.7 1 1.4 1.7 1.9.5.4 1 .7 1.6.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.3.4.5.1.3 0 .8-.1 1Z"/></svg>
-                    Upload Receipt via WhatsApp (071 957 7777) — one tap
+                    Upload Receipt via WhatsApp (+94 72 956 7777) — one tap
                   </a>
-                  <p className="text-white/30 text-[10px]">Transfer to the account above, put your email as the payment reference, and WhatsApp the slip to 071 957 7777 — we upgrade your account within 24 hours.</p>
+                  <p className="text-white/30 text-[10px]">Transfer to the account above, put your email as the payment reference, and WhatsApp the slip to +94 72 956 7777 — we upgrade your account within 24 hours.</p>
                 </div>
               )}
             </div>

@@ -31,6 +31,7 @@ export function PseoFooter() {
           <Link href="/disclaimer" className="hover:text-white/60 py-2 inline-block">Disclaimer</Link>
           <Link href="/lk" className="hover:text-white/60 py-2 inline-block">සිංහල</Link>
         </div>
+        <p className="mt-3 text-[11px] text-white/35">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</p>
       </div>
     </footer>
   );

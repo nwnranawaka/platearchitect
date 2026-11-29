@@ -2,7 +2,7 @@
 // Run: node marketing/posters/generate-sl.mjs
 // Real SL data (from live /lk paywall): රු1,490/මාසය (was රු4,490, 67% off),
 // lifetime රු29,900 (7/100 left), monthly 86/500 spots left,
-// Sampath Bank transfer + WhatsApp 071 957 7777, URL platearchitect.com/lk
+// Sampath Bank transfer + WhatsApp +94 72 956 7777, URL platearchitect.com/lk
 // ⚠️ Counters move — re-check live numbers before publishing and update here.
 import { writeFileSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -115,12 +115,12 @@ poster({ file: "sl-day6.svg", kicker: "විකිණීම් දිනය 6 �
 
 poster({ file: "sl-day7.svg", kicker: "විකිණීම් දිනය 7 · අවසන් අවස්ථාව", kickerColor: GOLD, headline: "ආරම්භක කවුළුව වසා යයි.", sub: "ස්ථාන පිරුණාම රු1,490 මිල අතුරුදහන් වේ. ජීවිතාන්තයට අගුලුලා ගන්නේ ඇත්තටම — මෙතන බොරු හදිසියක් නැත.", chip: "67% වට්ටම අවසන් වන්නේ ස්ථාන පිරුණු විට", cta: "දැන් වෙන් කරගන්න", urgency: "ඉතිරි 86 · ජීවිතාන්තයට 7ක් · platearchitect.com/lk" }, TAG);
 
-poster({ file: "sl-pay-bank.svg", kicker: "ගෙවීම · බැංකු හුවමාරුව", headline: "කාඩ්පතක් නැත? ප්‍රශ්නයක් නැත.", sub: "බැංකු මුදල් හුවමාරුවෙන් ගෙවා, slip එක WhatsApp කරන්න — ප්‍රවේශය වහාම ලබා දෙනු ලැබේ.", chip: "Sampath Bank · Geniuzlab · A/C 111714004889", cta: "WhatsApp 071 957 7777", urgency: "Ref: ඔබේ ඊමේල් ලිපිනය සඳහන් කරන්න" }, TAG);
+poster({ file: "sl-pay-bank.svg", kicker: "ගෙවීම · බැංකු හුවමාරුව", headline: "කාඩ්පතක් නැත? ප්‍රශ්නයක් නැත.", sub: "බැංකු මුදල් හුවමාරුවෙන් ගෙවා, slip එක WhatsApp කරන්න — ප්‍රවේශය වහාම ලබා දෙනු ලැබේ.", chip: "Sampath Bank · Geniuzlab · A/C 111714004889", cta: "WhatsApp +94 72 956 7777", urgency: "Ref: ඔබේ ඊමේල් ලිපිනය සඳහන් කරන්න" }, TAG);
 
 // ── Offer banners (SL placements) ──────────────────────────────────────────
 poster({ file: "sl-offer-feed.svg", w: 1080, h: 1350, kicker: "ආරම්භක සාමාජික අවස්ථාව", kickerColor: GOLD, headline: "67% වට්ටම. ජීවිතාන්තයට අගුලුලා.", sub: "පරීක්ෂණ 27කින් සත්‍යාපිත, කාලගුණය දන්නා AI පෝෂණ සැලැස්ම — ඔබේ රටේ කෑමවලින්.", chip: "රු1,490/මාසය · රු4,490 වෙනුවට · ඕනෑම වෙලාවක අවලංගු කළ හැක", cta: "ඔබේ ස්ථානය වෙන් කරගන්න", urgency: "ස්ථාන 500න් 414ක් වෙන්වී ඇත — සජීවී ගණන site එකේ" }, TAG);
 
-poster({ file: "sl-offer-story.svg", w: 1080, h: 1920, kicker: "ආරම්භක සාමාජික අවස්ථාව", kickerColor: GOLD, headline: "67% වට්ටම. ජීවිතාන්තයට අගුලුලා.", sub: "පරීක්ෂණ 27කින් සත්‍යාපිත, කාලගුණය දන්නා AI පෝෂණ සැලැස්ම — ඔබේ රටේ කෑමවලින්.", chip: "රු1,490/මාසය · රු4,490 වෙනුවට", cta: "දැන් වෙන් කරගන්න", urgency: "ඉතිරි 86 · WhatsApp 071 957 7777" }, TAG);
+poster({ file: "sl-offer-story.svg", w: 1080, h: 1920, kicker: "ආරම්භක සාමාජික අවස්ථාව", kickerColor: GOLD, headline: "67% වට්ටම. ජීවිතාන්තයට අගුලුලා.", sub: "පරීක්ෂණ 27කින් සත්‍යාපිත, කාලගුණය දන්නා AI පෝෂණ සැලැස්ම — ඔබේ රටේ කෑමවලින්.", chip: "රු1,490/මාසය · රු4,490 වෙනුවට", cta: "දැන් වෙන් කරගන්න", urgency: "ඉතිරි 86 · WhatsApp +94 72 956 7777" }, TAG);
 
 // PNG export — upload size + 8K-class masters (3x)
 const pngJobs = [
@@ -165,7 +165,7 @@ h1{color:#d4af37}p{opacity:.7;max-width:760px}
 img{max-width:460px;border-radius:12px;border:1px solid #d4af3744;margin:10px}
 </style></head>
 <body><h1>Plate Architect — ශ්‍රී ලංකා පුවරු (සිංහල)</h1>
-<p>නිවැරදි දත්ත: රු1,490/මාසය (රු4,490 වෙනුවට, 67%) · ජීවිතාන්තයට රු29,900 · ඉතිරි ස්ථාන 86/500 · WhatsApp 071 957 7777. පළ කිරීමට පෙර සජීවී ගණන නැවත පරීක්ෂා කරන්න. 8K masters: <code>*-8K-3240.png</code>.</p>
+<p>නිවැරදි දත්ත: රු1,490/මාසය (රු4,490 වෙනුවට, 67%) · ජීවිතාන්තයට රු29,900 · ඉතිරි ස්ථාන 86/500 · WhatsApp +94 72 956 7777. පළ කිරීමට පෙර සජීවී ගණන නැවත පරීක්ෂා කරන්න. 8K masters: <code>*-8K-3240.png</code>.</p>
 <div>${pngJobs.filter((j) => !j[3].includes("2X") && !j[3].includes("8K")).map(([,, , f]) => `<figure style="display:inline-block"><img src="${f}"><figcaption>${f}</figcaption></figure>`).join("")}</div>
 </body></html>`);
 console.log("wrote gallery-sl.html — done.");

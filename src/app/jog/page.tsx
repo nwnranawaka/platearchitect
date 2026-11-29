@@ -21,7 +21,7 @@ const STEPS = [
 const FAQ = [
   { q: 'ලංකාවේදීම ගන්න පුළුවන් ආහාර විතරද?', a: 'ඔව් — කොළ කැඳ, කිරිබත්, පරිප්පු වගේ දේශීය ආහාරවලින් හෝ මිශ්‍ර/බටහිර විලාසයකින්. වැඩසටහන ලැබුණාට පස්සේත් ඕනෑම ආහාරයක් වෙනතකට මාරු කරගන්න පුළුවන්.' },
   { q: 'රු 990 මිල ගැලවෙන්නේ කවදාද?', a: 'QR එක scan කළ මොහොතේ සිට පැය 24ක්. ඒ ඇතුළත ගිණුම හදලා ගෙවුවොත් රු 990 මිල ජීවිත කාලයටම අගුළු වේ. පළමු දිවිගෙන 500ට පමණි.' },
-  { q: 'ගෙවීම් කොහොමද?', a: 'ඩෙබිට්/ක්‍රෙඩිට් කාඩ්පතකින් (Stripe ආරක්ෂිතව) නැත්නම් Sampath Bank බැංකු මාරුවෙන් රු 990 පිටින්ම — receipt එක WhatsApp 071 957 7777 අංකයට යැව්වොත් ප්‍රමාණවත්.' },
+  { q: 'ගෙවීම් කොහොමද?', a: 'ඩෙබිට්/ක්‍රෙඩිට් කාඩ්පතකින් (Stripe ආරක්ෂිතව) නැත්නම් Sampath Bank බැංකු මාරුවෙන් රු 990 පිටින්ම — receipt එක WhatsApp +94 72 956 7777 අංකයට යැව්වොත් ප්‍රමාණවත්.' },
   { q: 'මේ වෛද්‍ය උපදෙස්ද?', a: 'නැත — සාමාන්‍ය පෝෂණ තොරතුරු පමණි, AI විසින් සකස් කර පරීක්ෂණ 29කින් තහවුරු කර ඇත. රෝගී තත්ත්වයක් ඇත්නම් වෛද්‍යවරයාගෙන් අසන්න.' },
 ];
 
@@ -172,7 +172,7 @@ export default async function JogLanding() {
               <span className="text-white/35">Ref</span><b className="text-[#C9F5DB]">ඔබේ email</b>
             </div>
             <div className="mt-2 text-[11px] text-white/45">
-              Receipt එක WhatsApp <b className="text-white/80">071 957 7777</b> අංකයට යවන්න — පැය 24ක් ඇතුළත upgrade වේ.
+              Receipt එක WhatsApp <b className="text-white/80">+94 72 956 7777</b> අංකයට යවන්න — පැය 24ක් ඇතුළත upgrade වේ.
             </div>
           </div>
         </div>
@@ -180,7 +180,7 @@ export default async function JogLanding() {
         {/* WhatsApp rescue */}
         <div className="mt-6 text-center">
           <a
-            href={`https://wa.me/94719577777?text=${waText}`}
+            href={`https://wa.me/94729567777?text=${waText}`}
             className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/40 bg-[#25D366]/10 px-5 py-2.5 text-sm font-semibold text-[#7ce6a3] hover:bg-[#25D366]/20 transition-colors"
           >
             💬 දැන් වෙලාවක් නැද්ද? WhatsApp කරන්න — මිල ලොක් කරන්න උදව් කරන්නම්
@@ -217,6 +217,7 @@ export default async function JogLanding() {
             <a href="/privacy" className="underline underline-offset-2 hover:text-white/50">රහස්‍යතාව</a> බලන්න.
           </p>
           <div className="text-[10px] text-white/25">Plate Architect · platearchitect.com · ශ්‍රී ලංකාව සඳහා</div>
+          <div className="text-[11px] text-white/35">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
         </div>
       </footer>
     </div>

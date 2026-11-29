@@ -60,7 +60,7 @@ Personas applied: top-1% growth marketer (funnel math first, every number source
 | After 24h | Standing runner rate **රු 1,990/mo** (charge $6.06 = 606¢) | Latecomers still convert; price integrity preserved; ladder 990 → 1,990 → 3,280 |
 | Cap | First 500 runner accounts get 990-for-life | Honest scarcity counter (reuse scarcity singleton pattern); aligns the story with the 500-registration goal |
 | Optional upsell | Runner Lifetime **රු 12,900** (charge $39.33 = 3933¢), 24h window only, 100 seats | Decoy/anchor vs 990 (13-mo breakeven); front-loads cash (~LKR 100k+ if ~10 take it) |
-| Payment rails | Card (Stripe USD) **or** Sampath bank transfer — exact රු 990, slip → WhatsApp 0719577777, grant via cockpit | Bank transfer = no FX fee, exact LKR, trust fallback; promote it as "රු 990 පිටින්ම" |
+| Payment rails | Card (Stripe USD) **or** Sampath bank transfer — exact රු 990, slip → WhatsApp +94 72 956 7777, grant via cockpit | Bank transfer = no FX fee, exact LKR, trust fallback; promote it as "රු 990 පිටින්ම" |
 | Guarantee | Existing 7-day money-back | Removes risk at track-level price point |
 
 **Copy frame (Sinhala):** "දිවීමට ගැලපෙන මිලක් — රු 990. අද ස්කෑන් කළොත් මිල ගැලවෙන්නේ පැය 24ක් විතරයි. පළමු දිවිගෙන 500ට මිල ජීවිත කාලයටම අගුළු කරනවා."
@@ -143,7 +143,7 @@ Every banner carries the offer strip: **"SCAN කරන්න → රු 990/ම
 3. **Trust:** "ලංකාවේ ආහාරවලින්ම — කොළ කැඳේ සිට කොත්තු දක්වා"; 27-පරීක්ෂණ audit chips; payment logos (Stripe/Sampath); 7-day money-back; weather-sync line localized ("කොළඹ වැස්සට වැඩසටහනත් වෙනස් වෙනවා").
 4. **How it works (runner-specific 3 steps):** 4-min assessment → AI builds runner macros (NASM math) → 27-gate audit → today's plate. Pre-tag profiles from /jog (source=jogger, activity level defaults high) so assessment feels made-for-them.
 5. **Payment section:** two tiles — Card (Stripe, "US$3.02 ≈ රු 990 + බැංකු ගාස්තුවෙන් තොරව බැංකු මාරුවෙන් රු 990 පිටින්ම") and **Bank transfer** (Sampath/Geniuzlab/111714004889, Ref=email, slip→WhatsApp). Countdown repeats here.
-6. **Rescue row:** "දැන් වෙලාවක් නැද්ද? WhatsApp කරන්න — මිල ගැලවෙන්න උදව් කරන්නම්" → wa.me/94719577777 prefilled. Captures would-be churn into the human channel.
+6. **Rescue row:** "දැන් වෙලාවක් නැද්ද? WhatsApp කරන්න — මිල ගැලවෙන්න උදව් කරන්නම්" → wa.me/94729567777 prefilled. Captures would-be churn into the human channel.
 7. FAQ (4 items from /lk, adapted) + medical disclaimer footer + Meta Pixel + GA4 + server events.
 8. **Routing/tech:** `/jog?t=X` sets HMAC cookie `pa_jog` {exp, track} on first hit (ignore if exists — lock persists from FIRST scan); on registration write `runnerOfferUntil` to profile; ensure geo middleware never redirects `/jog` (queries aren't redirected today; add explicit pass-through). Post-expiry page state: 990 → 1,990 standing rate, countdown gone (honest).
 9. PWA add-to-home prompt after plan generation (retention for payers).

@@ -418,25 +418,25 @@ export default function Founder48() {
               <div className="mt-8 rounded-2xl border border-[#FAF6EC]/12 bg-[#07180F]/70 p-5 text-sm">
                 <div className="mb-2 font-semibold">🏦 කාඩ්පතක් නැතිද? බැංකු මාරුවෙන් ගෙවන්න</div>
                 <ol className="list-inside list-decimal space-y-1.5 text-[#FAF6EC]/65">
-                  <li>Sampath Bank · Geniuzlab (Pvt) Ltd · Colombo Super Branch · ගිණුම් අංක <b className="text-[#FAF6EC] tabular-nums">1117 1400 4889</b></li>
+                  <li>Sampath Bank · Geniuzlab · Colombo Super Branch · ගිණුම් අංක <b className="text-[#FAF6EC] tabular-nums">1117 1400 4889</b></li>
                   <li>ඉහත ගිණුමට මුදල මාරු කරන්න — Ref ලෙස ඔබේ email ලියන්න.</li>
                   <li>
                     Receipt screenshot එක{' '}
                     <a
-                      href="https://wa.me/9471957777"
+                      href="https://wa.me/94729567777"
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => track('whatsapp_click', { placement: 'offer_bank' })}
                       className="font-bold text-[#C8F169] underline underline-offset-2"
                     >
-                      WhatsApp 071 957 7777
+                      WhatsApp +94 72 956 7777
                     </a>{' '}
                     අංකයට යවන්න.
                   </li>
                   <li>පැය 24ක් ඇතුළත ඔබේ ගිණුම Lifetime ලෙස upgrade වේ.</li>
                 </ol>
                 <a
-                  href="https://wa.me/9471957777?text=Hi!%20I%27m%20sending%20my%20bank-transfer%20slip%20for%20the%20Plate%20Architect%20founder%20offer%20%28%E0%B6%BB%E0%B7%94%2014%2C900%29.%20My%20Ref%20email%3A%20"
+                  href="https://wa.me/94729567777?text=Hi!%20I%27m%20sending%20my%20bank-transfer%20slip%20for%20the%20Plate%20Architect%20founder%20offer%20%28%E0%B6%BB%E0%B7%94%2014%2C900%29.%20My%20Ref%20email%3A%20"
                   target="_blank" rel="noopener noreferrer"
                   onClick={() => track('whatsapp_click', { placement: 'founder48_bank' })}
                   data-wa-slip="1"
@@ -477,7 +477,7 @@ export default function Founder48() {
       {/* ── footer ── */}
       <footer className="bg-[#07180F] py-10 text-center text-[#FAF6EC]/40">
         <div className="flex justify-center"><FounderBrand /></div>
-        <div className="mt-4 text-xs">WHO · NASM ප්‍රමිතීන්ට අනුව · උපකාරයට WhatsApp <b className="text-[#FAF6EC]/70">071 957 7777</b></div>
+        <div className="mt-4 text-xs">WHO · NASM ප්‍රමිතීන්ට අනුව · උපකාරයට WhatsApp <a href="https://wa.me/94729567777" target="_blank" rel="noopener noreferrer" className="font-bold text-[#FAF6EC]/70 hover:text-[#FAF6EC]">+94 72 956 7777</a></div>
         <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs">
           <a href="/privacy" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">රහස්‍යතා ප්‍රතිපත්තිය</a>
           <a href="/terms" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">සේවා කොන්දේසි</a>
@@ -485,6 +485,7 @@ export default function Founder48() {
           <a href="/lk" className="min-h-[44px] py-3 hover:text-[#FAF6EC]/80">platearchitect.com/lk</a>
         </div>
         <div className="mt-4 text-[11px] text-[#FAF6EC]/60">AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>
+        <div className="mt-2 text-[11px] text-[#FAF6EC]/60">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
       </footer>
 
       {/* ── sticky mobile CTA (post-hero) ── */}

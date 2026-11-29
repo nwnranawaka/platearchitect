@@ -12,8 +12,9 @@ ok('no "සැලසුම නොමිලේ" (false free claim)', !html.includ
 ok('honest "ඇගයීම නොමිලේ"', html.includes('ඇගයීම නොමිලේ'));
 ok('no අගුළුනු (grammar)', !html.includes('අගුළුනු'));
 ok('no තැපෑල (mail→click)', !html.includes('තැපෑල'));
+ok('no formal ඔබ pronoun on /lk', !/(?<![\u0D80-\u0DFF])ඔබ(?=(?:ට|ේ|ව|ගෙන්|න්|යි)?(?![\u0D80-\u0DFF]))/u.test(html));
 ok('brand in English', html.includes('Plate <span') || html.includes('Plate Architect'));
-ok('lifetime CTA fixed', html.includes('ජීවිත කාලික සාමාජිකත්වය ලබා ගන්න') || html.includes('ආරම්භක මිල අගුළු ගන්න'), 'flash card shows while the founder window is live');
+ok('Year-End CTA fixed', html.includes('මගේ Founder මිල ගන්න — රු 14,900'));
 ok('තහවුරු phrasing present', (html.match(/තහවුරු/g) || []).length >= 3);
 ok('food-style FAQ updated', html.includes('දේශීය (කොළ කැඳ') && html.includes('මාරු කරගන්න'));
 

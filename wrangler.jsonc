@@ -75,7 +75,7 @@
     // 48-hour launch flash deadline (server-authoritative; checkout fails
     // closed after it). ScarcityState.launchEndsAt (cockpit) overrides this
     // when set. PREVIEW PLACEHOLDER — final window armed at owner approval.
-    "LAUNCH_ENDS_AT": "2026-09-24T04:45:00.000Z"
+    "LAUNCH_ENDS_AT": "2026-12-31T18:29:59.000Z"
     // AI_BASE_URL / AI_API_KEY are NOT needed: the Workers AI binding
     // is used first. Set AI_API_KEY (+ AI_BASE_URL) as secrets to
     // override with an external OpenAI-compatible provider.

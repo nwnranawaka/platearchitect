@@ -15,7 +15,6 @@ import {
 import type { ProfileSummary } from '@/lib/store';
 import type { ScarcityInfo, WeatherSnapshot } from '@/lib/types';
 import { GOAL_LABEL, DIET_LABEL } from '@/lib/nasm';
-import LaunchPopup from './LaunchPopup';
 import FounderBrand from './FounderBrand';
 
 interface Teaser {
@@ -196,7 +195,6 @@ export default function FreeDashboard({ profile, weather, teaser, scarcity, onUp
         <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
         <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
       </footer>
-      <LaunchPopup region={profile.country === 'Sri Lanka' ? 'lk' : 'global'} onCta={onUpgrade} />
     </div>
   );
 }

@@ -1,52 +1,41 @@
 'use client';
 
 // ═══════════════════════════════════════════════════════════════
-// LK STICKY CTA — mobile-only conversion bar for the Sinhala
-// landing (audit Phase 7). Slides in after the hero, links to the
-// free assessment; founder-flash price shown ONLY when the server
-// says the window is genuinely live (fetched from /api/launch-offer,
-// never client-invented). Reduced-motion + safe-area respected.
+// LK STICKY CTA — stacked mobile conversion bar (<= 640px).
+// Price line full width + short CTA "Rs 14,900ට ගන්න →" never clips
+// on 390px phone screens. Fixed Year-End Special offer only.
 // ═══════════════════════════════════════════════════════════════
 import { useEffect, useState } from 'react';
-import { LAUNCH, formatLkr } from '@/lib/pricing';
 
 export default function LkStickyCta() {
   const [visible, setVisible] = useState(false);
-  const [livePrice, setLivePrice] = useState<number | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 560);
+    const onScroll = () => setVisible(window.scrollY > 420);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/launch-offer').then((r) => r.json()).then((j) => {
-      if (cancelled) return;
-      if (j?.active) setLivePrice(Number(j.lkr) || LAUNCH.lkr);
-    }).catch(() => {});
-    return () => { cancelled = true; };
   }, []);
 
   if (!visible) return null;
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#C8F169]/25 bg-[#0B2E1F]/95 px-4 backdrop-blur-md transition-transform duration-300 lg:hidden"
-      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', paddingTop: '0.75rem' }}
+      data-sticky-cta="1"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#C8F169]/30 bg-[#07180F]/95 px-4 backdrop-blur-md lg:hidden"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', paddingTop: '0.65rem' }}
     >
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-        <div className="min-w-0 text-[#FAF6EC]" style={{ fontFamily: "'Noto Sans Sinhala', 'Nirmala UI', system-ui, sans-serif" }}>
-          <div className="truncate text-sm font-black text-[#C8F169] tabular-nums">
-            {livePrice ? `${formatLkr(livePrice)} · දින 15` : 'ඇගයීම නොමිලේ'}
-          </div>
-          <div className="truncate text-[10px] text-[#FAF6EC]/50">මිනිත්තු 4ක් · කාඩ්පතක් අවශ්‍ය නැත</div>
+      <div
+        className="mx-auto max-w-5xl flex flex-col gap-2"
+        style={{ fontFamily: "'Noto Sans Sinhala', 'Nirmala UI', system-ui, sans-serif" }}
+      >
+        <div className="w-full text-center sm:text-left text-xs font-bold text-[#C8F169] leading-snug">
+          රු 14,900/අවුරුද්දට · දිනකට රු 41 · 71% OFF
         </div>
         <a
           href="/?start=lk"
-          className="inline-flex min-h-[48px] shrink-0 items-center rounded-xl bg-[#C8F169] px-5 text-sm font-black text-[#0A2415]"
+          className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#C8F169] px-4 text-sm font-black text-[#0A2415] shadow-md"
         >
-          ආරම්භ කරන්න
+          Rs 14,900ට ගන්න →
         </a>
       </div>
     </div>

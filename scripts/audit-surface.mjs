@@ -73,6 +73,7 @@ const ALLOWED_EN = new Set([
 
   'lifetime', 'monthly', 'and', 'of', 'the', 'for', 'a', 'is',
   'platearchitect', 'product', 'sri', 'lanka', 'th', 'floor', 'galle', 'road', 'colombo', 'kirulapona', 'branch',
+  'year-end', 'yearend', 'annual', 'special', 'offer', 'reel', 'build', 'wall', 'founders\'', 'who', 'acsm', 'dec', 'ncd', 'slhas', 'steps', 'off', 'rs',
 ]);
 const stripHtml = (h) =>
   h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')

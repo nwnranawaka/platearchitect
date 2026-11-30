@@ -193,7 +193,7 @@ export default function FreeDashboard({ profile, weather, teaser, scarcity, onUp
       <footer className="border-t border-white/5 py-5 text-center text-[11px] text-white/25 space-y-1">
         <div>Plate Architect · AI-generated nutrition guidance — not medical advice.</div>
         <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
-        <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
+        <div>{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</div>
       </footer>
     </div>
   );

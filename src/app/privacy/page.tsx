@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         {
           heading: 'Who we are',
           paragraphs: [
-            'Plate Architect ("we", "us") operates this application and website. PlateArchitect is a product of Geniuzlab, Sri Lanka (403, 8th Floor, Galle Road, Colombo 03, Sri Lanka). For the purposes of the EU General Data Protection Regulation (GDPR) and similar laws, we act as the data controller of the personal data described in this policy. You can reach us at legal@aidietarchitect.app for any privacy matter.',
+            'Plate Architect ("we", "us") operates this application and website. PlateArchitect is a product of Geniuzlab, Sri Lanka. Business address: Geniuzlab, "Sampath", Hanegama, Akuressa. For the purposes of the EU General Data Protection Regulation (GDPR) and similar laws, we act as the data controller of the personal data described in this policy. You can reach us at legal@aidietarchitect.app for any privacy matter.',
           ],
         },
         {

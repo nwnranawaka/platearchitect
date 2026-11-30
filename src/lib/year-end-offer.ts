@@ -37,7 +37,7 @@ export const YEAR_END_OFFER = {
 
 export const BUSINESS_LEGAL = {
   copyrightLine: '© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.',
-  addressLine: 'Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka',
+  addressLine: 'Geniuzlab, "Sampath", Hanegama, Akuressa',
   whatsappDisplay: '+94 72 956 7777',
   whatsappHref: 'https://wa.me/94729567777',
   bankName: 'Sampath Bank',

@@ -125,7 +125,7 @@ export default function AdminPage() {
         <div className="flex-1 flex items-center justify-center">checking session…</div>
         <footer className="py-6 text-center text-[11px] font-sans text-white/25 space-y-1">
           <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
-          <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
+          <div>{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</div>
         </footer>
       </div>
     );
@@ -396,7 +396,7 @@ export default function AdminPage() {
 
       <footer className="py-6 text-center text-[11px] text-white/25 space-y-1">
         <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
-        <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
+        <div>{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</div>
       </footer>
 
       {/* user detail drawer */}
@@ -543,7 +543,7 @@ function LoginScreen({ onOk }: { onOk: () => void }) {
         </div>
         <footer className="mt-6 text-center text-[11px] text-white/25 space-y-1">
           <div>© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
-          <div>Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
+          <div>{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</div>
         </footer>
       </motion.div>
     </div>

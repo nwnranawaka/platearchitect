@@ -84,7 +84,7 @@ export default function TermsPage() {
           heading: 'Contact',
           paragraphs: [
             'Questions about these terms: legal@aidietarchitect.app.',
-            'Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka.',
+            'Geniuzlab, "Sampath", Hanegama, Akuressa',
           ],
         },
       ]}

@@ -32,7 +32,7 @@ export function PseoFooter() {
           <Link href="/lk" className="hover:text-white/60 py-2 inline-block">සිංහල</Link>
         </div>
         <p className="mt-3 text-[11px] text-white/35">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</p>
-        <p className="mt-1 text-[11px] text-white/30">Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</p>
+        <p className="mt-1 text-[11px] text-white/30">{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</p>
       </div>
     </footer>
   );

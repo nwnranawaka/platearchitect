@@ -855,7 +855,7 @@ export default function Dashboard({ profile, plan, weather, onSignOut, onPlanUpd
             <a href="/disclaimer" className="underline underline-offset-2 hover:text-white/50 inline-block py-3.5">Full disclaimer</a>
           </p>
           <p className="text-white/35">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</p>
-          <p className="text-white/30">Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</p>
+          <p className="text-white/30">{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</p>
         </footer>
       </main>
 

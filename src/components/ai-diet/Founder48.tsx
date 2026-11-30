@@ -486,7 +486,7 @@ export default function Founder48() {
         </div>
         <div className="mt-4 text-[11px] text-[#FAF6EC]/60">AI මගින් සකස් කරන ලද ආහාර වැඩසටහන් — වෛද්‍ය උපදෙස් නොවේ.</div>
         <div className="mt-2 text-[11px] text-[#FAF6EC]/60">© 2026 Geniuzlab. PlateArchitect is a product of Geniuzlab, Sri Lanka.</div>
-        <div className="mt-1 text-[11px] text-[#FAF6EC]/50">Geniuzlab, 403, 8th Floor, Galle Road, Colombo 03, Sri Lanka</div>
+        <div className="mt-1 text-[11px] text-[#FAF6EC]/50">{'Geniuzlab, "Sampath", Hanegama, Akuressa'}</div>
       </footer>
 
       {/* ── sticky mobile CTA (post-hero) ── */}

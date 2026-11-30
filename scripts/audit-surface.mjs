@@ -72,7 +72,7 @@ const ALLOWED_EN = new Set([
   'try', 'it', 'to', 'your', 'is', 'on', 'in', 'not',
 
   'lifetime', 'monthly', 'and', 'of', 'the', 'for', 'a', 'is',
-  'platearchitect', 'product', 'sri', 'lanka', 'th', 'floor', 'galle', 'road', 'colombo', 'kirulapona', 'branch',
+  'platearchitect', 'product', 'sri', 'lanka', 'sampath', 'hanegama', 'akuressa', 'kirulapona', 'branch',
   'year-end', 'yearend', 'annual', 'special', 'offer', 'reel', 'build', 'wall', 'founders\'', 'who', 'acsm', 'dec', 'ncd', 'slhas', 'steps', 'off', 'rs',
 ]);
 const stripHtml = (h) =>

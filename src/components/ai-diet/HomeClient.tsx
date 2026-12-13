@@ -67,10 +67,16 @@ export default function HomeClient({ skipSsrLanding = false }: { skipSsrLanding?
     // reads the URL AFTER this line and must still see it to open the
     // account gate (2026-09-22: /?login=1&start=lk landed on the landing).
     const keepLogin = new URLSearchParams(window.location.search).get('login') === '1';
+    // /lk pricing buttons carry ?plan= — preserve it like the homepage
+    // pricing buttons (localStorage pa_selected_plan + query) so the
+    // paywall opens on the plan the visitor actually chose.
+    const planParam = new URLSearchParams(window.location.search).get('plan');
+    const keepPlan = planParam && ['annual', 'lifetime', 'monthly'].includes(planParam) ? planParam : null;
+    if (keepPlan) { try { window.localStorage.setItem('pa_selected_plan', keepPlan); } catch { /* private mode */ } }
     // start=lk must ALSO survive the cleanup — the restore effect reads it
     // to route Sinhala-landing visitors straight to the account gate
     // (2026-11-24 device-audit fix: /lk CTA no longer bounces to EN landing).
-    window.history.replaceState({}, '', keepLogin ? '/?login=1&start=lk' : '/?start=lk');
+    window.history.replaceState({}, '', `/?${keepLogin ? 'login=1&' : ''}start=lk${keepPlan ? `&plan=${keepPlan}` : ''}`);
   }, []);
 
   // ── 1. onboarding complete → persist profile → generate plan ──

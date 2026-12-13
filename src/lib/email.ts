@@ -8,7 +8,7 @@ import { db } from '@/lib/db';
 import { OFFER } from './pricing';
 
 const RESEND_API = 'https://api.resend.com/emails';
-const FROM = 'Plate Architect <hello@platearchitect.com>';
+const FROM = 'Plate Architect <support@platearchitect.com>'; // verified Resend domain sender; support@ is the published contact
 const SITE = 'https://platearchitect.com';
 
 interface SendArgs {
@@ -25,6 +25,7 @@ export async function sendEmail(args: SendArgs): Promise<{ ok: boolean; error?: 
   try {
     if (!key) {
       await db.emailLog.create({ data: { profileId: args.profileId, to: args.to, type: args.type, status: 'failed', error: 'RESEND_API_KEY not set' } });
+      console.error('[email] RESEND_API_KEY not set — cannot send', { type: args.type });
       return { ok: false, error: 'no key' };
     }
     const res = await fetch(RESEND_API, {
@@ -38,6 +39,7 @@ export async function sendEmail(args: SendArgs): Promise<{ ok: boolean; error?: 
     await db.emailLog.create({
       data: { profileId: args.profileId, to: args.to, type: args.type, status: ok ? 'sent' : 'failed', providerId: j.id ?? null, error: ok ? null : String(j.message ?? res.status).slice(0, 180) },
     });
+    if (!ok) console.error('[email] Resend rejected send', { type: args.type, status: res.status, message: String(j.message ?? '').slice(0, 180) });
     return { ok, error: ok ? undefined : String(j.message ?? res.status) };
   } catch (e) {
     try {

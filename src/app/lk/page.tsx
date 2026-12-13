@@ -394,7 +394,7 @@ export default function LkLanding() {
               <li>✓ දින 30ක 100% මුදල් ආපසු සහතිකය</li>
             </ul>
             <a
-              href="/?start=lk"
+              href="/?start=lk&plan=annual"
               className="god-btn-gold mt-6 w-full min-h-[48px] px-4 py-2.5 rounded-xl inline-flex items-center justify-center text-center font-bold text-sm"
             >
               {CTA_LABEL}
@@ -431,10 +431,10 @@ export default function LkLanding() {
               <li>✓ දින 30ක මුදල් ආපසු සහතිකය</li>
             </ul>
             <a
-              href="/?start=lk"
+              href="/?start=lk&plan=lifetime"
               className="mt-6 w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#C8F169]/40 text-[#C8F169] hover:bg-[#C8F169]/10 transition-colors inline-flex items-center justify-center text-center font-bold text-sm"
             >
-              {CTA_LABEL}
+              Lifetime ගන්න — රු {lifetime.lkr.toLocaleString('en-US')} එක් වරක්
             </a>
             <div className="mt-2.5 text-center text-[11px] text-white/40">
               {YEAR_END_OFFER.deadlineLabelSi}
@@ -454,10 +454,10 @@ export default function LkLanding() {
               මාසික ගෙවීමට වඩා, Founder Annual මගින් මාසයකට වැය වන්නේ රු 1,242ක් විතරයි (71% ඉතිරියක්).
             </p>
             <a
-              href="/?start=lk"
+              href="/?start=lk&plan=monthly"
               className="mt-6 w-full min-h-[44px] px-4 py-2 rounded-xl border border-white/15 text-white/80 hover:bg-white/5 transition-colors inline-flex items-center justify-center text-center font-semibold text-xs sm:text-sm"
             >
-              {CTA_LABEL}
+              Monthly ගන්න — රු {monthly.lkr.toLocaleString('en-US')}/මාසය
             </a>
             <div className="mt-2 text-center text-[11px] text-white/35">
               {YEAR_END_OFFER.deadlineLabelSi}

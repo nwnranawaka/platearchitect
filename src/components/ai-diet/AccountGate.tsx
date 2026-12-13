@@ -30,6 +30,14 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
   // 6-digit code before the session binds to their existing profile.
   const [codeStep, setCodeStep] = useState(false);
   const [code, setCode] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
 
   useEffect(() => {
     fetch('/api/auth/providers').then(r => r.json()).then(j => { if (Array.isArray(j?.providers)) setProviders(j.providers); }).catch(() => {});
@@ -75,6 +83,7 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
       if (j?.codeRequired) {
         // Existing account — verify possession of the mailbox (audit P0-1).
         setCodeStep(true);
+        setResendIn(60);
       } else {
         onComplete();
       }
@@ -83,6 +92,24 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const resendCode = async () => {
+    if (resendIn > 0 || busy) return;
+    setErr(null); setNotice(null); setBusy(true);
+    try {
+      const r = await fetch('/api/auth/email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email: email.trim() }),
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(j?.error ?? 'Could not resend your code');
+      setNotice('New code sent — check your inbox and spam folder.');
+      setResendIn(60);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Could not resend your code');
+      setResendIn(15);
+    } finally { setBusy(false); }
   };
 
   const verifyCode = async () => {
@@ -166,12 +193,17 @@ export default function AccountGate({ onComplete, onExit, preset }: Props) {
                   className="pl-9 bg-white/5 border-white/10 rounded-xl h-12 text-lg tracking-[0.4em] font-bold" />
               </div>
               {err && <div className="text-red-400 text-xs px-1">{err}</div>}
+              {notice && <div className="text-[#8FE8B0] text-xs px-1">{notice}</div>}
               <Button onClick={verifyCode} disabled={busy}
                 className="god-btn-gold w-full rounded-xl h-12 font-bold">
                 {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
                 Verify & continue <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
-              <button type="button" onClick={() => { setCodeStep(false); setCode(''); setErr(null); }}
+              <button type="button" onClick={resendCode} disabled={busy || resendIn > 0}
+                className="text-[11px] text-[#C8F169] hover:text-white underline py-3.5 px-1 disabled:opacity-40 disabled:no-underline">
+                {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
+              </button>
+              <button type="button" onClick={() => { setCodeStep(false); setCode(''); setErr(null); setNotice(null); }}
                 className="text-[11px] text-white/35 hover:text-white/60 underline py-3.5 px-1">
                 Use a different email
               </button>

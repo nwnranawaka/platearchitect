@@ -41,6 +41,7 @@ if (!rateLimit(clientKey(req, 'auth-email'), authEmailRlMax, 10 * 60_000)) {
   // FIRST (returning-user detection), then attach the cookie to the
   // response that actually goes out.
   let codeRequired = false;
+  let sendFailed = false;
   try {
     const existing = await db.profile.findFirst({ where: { email }, select: { id: true, fullName: true } });
     // P0 2026-12: verify EVERY email signup (typo-proofing) — code before quiz/payment.
@@ -48,15 +49,33 @@ if (!rateLimit(clientKey(req, 'auth-email'), authEmailRlMax, 10 * 60_000)) {
       codeRequired = true;
       const code = await currentEmailCode(email);
       const first = existing?.fullName?.split(' ')[0]?.slice(0, 40) ?? name.split(' ')[0] ?? 'there';
-      await sendEmail({
+      const sent = await sendEmail({
         to: email,
         subject: `${code} is your Plate Architect sign-in code`,
         html: authCodeEmail(first, code),
         type: 'auth_code',
         profileId: existing?.id,
       });
+      if (!sent.ok) {
+        // Fail VISIBLE: a code the user never receives must not look like
+        // success (preview 2026-12-13: silent no-arrival). No code, key
+        // or address in the log/response — provider error only.
+        sendFailed = true;
+        console.error('[auth-email] sign-in code email failed', { error: sent.error });
+      }
     }
-  } catch { /* code challenge is best-effort; binding stays locked without it */ }
+  } catch (e) {
+    sendFailed = true;
+    console.error('[auth-email] sign-in code challenge failed', { error: String((e as Error)?.message ?? e).slice(0, 180) });
+  }
+  if (sendFailed) {
+    const res = NextResponse.json(
+      { error: 'We could not send your sign-in code — please try again in a minute, or message us on WhatsApp +94 72 956 7777', code: 'email_send_failed', codeRequired: true },
+      { status: 502, headers: { 'Cache-Control': 'no-store' } },
+    );
+    res.cookies.set(USER_COOKIE, await mintEmailSession(email, name), cookieOpts(30 * 86400));
+    return res;
+  }
 
   const res = NextResponse.json({ ok: true, codeRequired }, { headers: { 'Cache-Control': 'no-store' } });
   res.cookies.set(USER_COOKIE, await mintEmailSession(email, name), cookieOpts(30 * 86400));

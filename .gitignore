@@ -77,3 +77,18 @@ tail*.log
 dev.log
 server.log
 *.bak.txt
+
+# local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# build outputs (any level)
+dist/
+build/
+
+# turbo cache
+.turbo/
+
+# but keep the env template committed
+!.env.example

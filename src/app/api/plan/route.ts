@@ -4,6 +4,7 @@ import { sessionOwnsProfile } from '@/lib/social-auth';
 import { advanceUpgrade, rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { buildNutritionStrategy } from '@/lib/vital-signals';
 import type { PlanResult, WeatherSnapshot } from '@/lib/types';
+import { resolveEntitlement } from '@/lib/entitlement';
 
 export const runtime = 'nodejs';
 
@@ -59,7 +60,8 @@ export async function GET(req: NextRequest) {
     targetCalories: p.targetCalories, proteinTarget: p.proteinTarget,
     carbTarget: p.carbTarget, fatTarget: p.fatTarget, waterTarget: p.waterTarget,
     bmr: p.bmr, tdee: p.tdee,
-    isPaid: p.isPaid,
+    isPaid: resolveEntitlement(p),
+    planTier: p.planTier, currentPeriodEnd: p.currentPeriodEnd, guaranteeEndsAt: p.guaranteeEndsAt,
   };
 
   // Paywall teaser: day 1, first 3 meals only + audit badge data
@@ -81,7 +83,7 @@ export async function GET(req: NextRequest) {
     profile: profileSummary,
     weather,
     engine: p.plan?.engine ?? null,
-    plan: p.isPaid ? plan : null,
+    plan: resolveEntitlement(p) ? plan : null,
     blurredPreview,
   });
 }

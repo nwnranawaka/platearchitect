@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic';
 // Allowlisted funnel events — mirrors CAMPAIGN_EVENTS in src/lib/campaign.ts.
 const ALLOWED = new Set([
   'founder_page_view', 'founder_cta_click', 'assessment_start', 'assessment_complete',
-  'founder_offer_view', 'stripe_checkout_start', 'stripe_payment_success',
-  'bank_transfer_start', 'bank_transfer_receipt_submitted', 'founder_activation', 'whatsapp_click',
+  'founder_offer_view', 'stripe_checkout_start',
+  'bank_transfer_start', 'bank_transfer_receipt_submitted', 'whatsapp_click',
 ]);
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
@@ -69,6 +69,8 @@ export async function POST(req: NextRequest) {
     if (cc && cc.length === 2) props.country = cc.toUpperCase();
     if (body?.props && typeof body.props === 'object') {
       for (const [k, v] of Object.entries(body.props).slice(0, 8)) {
+        // P0 health-data firewall: never store health/quiz fields in analytics
+        if (/condition|diagnos|weight|bmi|allerg|pcos|diabet|pregnan|kidney|age|height|goal|diet/i.test(k)) continue;
         if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
           props[k.slice(0, 40)] = typeof v === 'string' ? v.slice(0, 120) : v;
         }

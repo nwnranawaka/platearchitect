@@ -422,7 +422,7 @@ export default function LkLanding() {
               </span>
             </div>
             <div className="mt-2 text-xs text-[#C9F5DB] font-semibold">
-              ඉතිරිය රු {lifetime.saveLkr.toLocaleString('en-US')} (≈ {lifetime.usdApprox}) · නැවත ගෙවීම් නෑ
+              ඉතිරිය රු {lifetime.saveLkr.toLocaleString('en-US')} · නැවත ගෙවීම් නෑ
             </div>
             <ul className="mt-5 space-y-2 text-xs sm:text-sm text-white/70 flex-1">
               <li>✓ ජීවිත කාලයටම සම්පූර්ණ ප්‍රවේශය</li>

@@ -80,14 +80,23 @@ export type TargetSignal =
   | { kind: 'water_add_L'; liters: number; reason: string }; // alcohol / runs_hot / smoking
 
 /** Deterministic target-level adjustments from the scan (single source of truth). */
-export function signalTargetPlan(deep: DeepScanAnswers | null | undefined): TargetSignal[] {
+export function signalTargetPlan(
+  deep: DeepScanAnswers | null | undefined,
+  extraConditions?: readonly string[] | null,
+): TargetSignal[] {
   const out: TargetSignal[] = [];
-  const c = deep?.conditions ?? [];
+  // Conditions are asked in the main flow now (top level) as well as
+  // the Deep Scan — merge both so neither path is silently ignored.
+  const c = [...new Set([...(deep?.conditions ?? []), ...((extraConditions ?? []) as ConditionSign[])])];
   if (deep?.recovery === 'long_haul')
     out.push({ kind: 'maintenance_override', reason: 'Recovery overrides deficit — energy set to maintenance until energy stabilizes.' });
-  if (c.includes('pcos'))
+  // One combined 10% trim even when PCOS and diabetes co-occur —
+  // stacking two trims (~19%) is restriction nobody prescribed.
+  if (c.includes('pcos') && c.includes('diabetes'))
+    out.push({ kind: 'carb_trim_pct', pct: 10, reason: 'PCOS + blood-sugar management: carbohydrate trimmed 10% once, shifted low-GI, fiber-first meal order.' });
+  else if (c.includes('pcos'))
     out.push({ kind: 'carb_trim_pct', pct: 10, reason: 'PCOS: carbohydrate trimmed 10% and shifted low-GI for insulin sensitivity.' });
-  if (c.includes('diabetes'))
+  else if (c.includes('diabetes'))
     out.push({ kind: 'carb_trim_pct', pct: 10, reason: 'Blood-sugar management: carbs trimmed 10%, fiber-first meal order.' });
   if (c.includes('ibs_gerd') || (deep?.digestion ?? []).includes('irregular'))
     out.push({ kind: 'fiber_floor', grams: 28, reason: 'Gut regularity: daily fiber floor raised to 28 g with a gradual ramp.' });
@@ -143,7 +152,7 @@ export function buildNutritionStrategy(
     energyPattern: null, mood: [], bodyHeat: null, digestion: [],
     exposome: [], conditions: [], recovery: null, cravings: null,
   };
-  const cond = d.conditions.filter((x) => x !== 'none' && x !== 'prefer_not_say');
+  const cond = [...new Set([...d.conditions, ...(a.conditions ?? [])])].filter((x) => x !== 'none' && x !== 'prefer_not_say');
   const expo = d.exposome.filter((x) => x !== 'none_minimal');
   const dig = d.digestion.filter((x) => x !== 'none');
 
@@ -277,8 +286,8 @@ export function buildNutritionStrategy(
     signals.push(`Conditions: ${cond.map((x) => CONDITION_LABEL[x]).join(', ')}`);
     if (cond.includes('pcos')) { mood.push('PCOS: low-GI carbohydrate placement + anti-inflammatory fat profile + lean-protein anchoring.'); reduce.push({ nutrient: 'High-GI refined carbs', why: 'Insulin management is the PCOS lever — refined carbs and sugary drinks are the first cuts.', foods: [] }); }
     if (cond.includes('diabetes')) { gut.push('Glucose protocol: fiber-first eating order (vegetables → protein → carbs), carb-consistent spacing across days.'); redFlags.push('With diabetes, review any major diet change with your doctor — especially if medication doses may need adjustment.'); }
-    if (cond.includes('high_cholesterol')) { detox.push('Cholesterol protocol: soluble-fiber anchors (oats, legumes, okra) + unsaturated fats replace saturated; dietary cholesterol moderated.'); reduce.push({ nutrient: 'Saturated fat & processed meat', why: 'Primary dietary levers for LDL — swapped for fish, olive-type oils, nuts and legumes.', foods: [] }); }
-    if (cond.includes('high_bp')) { detox.push('DASH-style pattern: potassium-rich produce (banana, sweet potato, greens), sodium moderated, magnesium and calcium food sources daily.'); reduce.push({ nutrient: 'Sodium (hidden sources)', why: 'Breads, sauces and processed meats carry most dietary sodium — the scan targets the hidden 70%.', foods: [] }); }
+    if (cond.includes('high_cholesterol')) { detox.push('Cholesterol protocol: soluble-fiber anchors (oats, legumes, okra) + unsaturated fats replace saturated; dietary cholesterol moderated.'); reduce.push({ nutrient: 'Saturated fat (cap 5–6% of calories) & processed meat', why: 'Primary dietary levers for LDL — swapped for fish, olive-type oils, nuts and legumes.', foods: [] }); }
+    if (cond.includes('high_bp')) { detox.push('DASH-style pattern: potassium-rich produce (banana, sweet potato, greens), sodium capped at ≤1500 mg/day, magnesium and calcium food sources daily.'); reduce.push({ nutrient: 'Sodium (cap ≤1500 mg/day, hidden sources)', why: 'Breads, sauces and processed meats carry most dietary sodium — the scan targets the hidden 70%.', foods: [] }); }
     if (cond.includes('thyroid')) { emphasize.push({ nutrient: 'Selenium + iodine (gentle doses)', why: 'Thyroid hormone synthesis depends on both — brazil nuts (1–2), fish, eggs and iodized salt cover food-first.', foods: ['brazil nuts (1–2/day)', 'fish', 'eggs', 'iodized salt'] }); redFlags.push('Thyroid conditions: keep iodine moderate, not megadose — and keep your endocrinologist in the loop.'); }
     if (cond.includes('anemia')) { emphasize.push({ nutrient: 'Iron (heme + non-heme) with vitamin C', why: 'Anemia: iron-forward menu with absorption pairings; tea/coffee kept away from meals.', foods: ['red meat', 'lentils', 'spinach + lemon', 'pumpkin seeds'] }); }
     if (cond.includes('ibs_gerd')) gut.push('IBS-aware: gentle fiber ramp, regular meal rhythm, common trigger stack (carbonated, very spicy, very fatty) softened — a full low-FODMAP exclusion needs a dietitian, not an app.');

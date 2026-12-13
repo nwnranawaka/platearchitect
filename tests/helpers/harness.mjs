@@ -33,7 +33,7 @@ const TYPE_IMPORT_REWRITES = [
   ["import { Diet, MacroTargets, Meal, MealType, NutritionStrategy, OnboardingAnswers, PlanResult, WeatherSnapshot } from './types.ts';", "import type { Diet, MacroTargets, Meal, MealType, NutritionStrategy, OnboardingAnswers, PlanResult, WeatherSnapshot } from './types.ts';"],
 ];
 
-const FILES = ['types.ts', 'countries.ts', 'vital-signals.ts', 'nasm.ts', 'ai-client.ts', 'meal-roles.ts', 'culture.ts', 'audit-engine.ts', 'safe-ship.ts', 'plan-builder.ts'];
+const FILES = ['types.ts', 'countries.ts', 'vital-signals.ts', 'nasm.ts', 'ai-client.ts', 'meal-roles.ts', 'culture.ts', 'audit-engine.ts', 'safe-ship.ts', 'plan-builder.ts', 'pricing.ts', 'entitlement.ts', 'safety.ts'];
 
 /** Transform + cache the real lib files; returns import URLs. */
 export async function buildLib() {
@@ -56,6 +56,9 @@ export async function buildLib() {
   return {
     types: await mod('types.ts'),
     nasm: await mod('nasm.ts'),
+    pricing: await mod('pricing.ts'),
+    entitlement: await mod('entitlement.ts'),
+    safety: await mod('safety.ts'),
     vitalSignals: await mod('vital-signals.ts'),
     culture: await mod('culture.ts'),
     mealRoles: await mod('meal-roles.ts'),

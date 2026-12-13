@@ -43,16 +43,17 @@ if (!rateLimit(clientKey(req, 'auth-email'), authEmailRlMax, 10 * 60_000)) {
   let codeRequired = false;
   try {
     const existing = await db.profile.findFirst({ where: { email }, select: { id: true, fullName: true } });
-    if (existing) {
+    // P0 2026-12: verify EVERY email signup (typo-proofing) — code before quiz/payment.
+    {
       codeRequired = true;
       const code = await currentEmailCode(email);
-      const first = existing.fullName?.split(' ')[0]?.slice(0, 40) ?? 'there';
+      const first = existing?.fullName?.split(' ')[0]?.slice(0, 40) ?? name.split(' ')[0] ?? 'there';
       await sendEmail({
         to: email,
         subject: `${code} is your Plate Architect sign-in code`,
         html: authCodeEmail(first, code),
         type: 'auth_code',
-        profileId: existing.id,
+        profileId: existing?.id,
       });
     }
   } catch { /* code challenge is best-effort; binding stays locked without it */ }

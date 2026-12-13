@@ -4,14 +4,17 @@
 // LANDING PRICING — Founder Year-End Special (the ONLY offer)
 // Launch: 30 Nov 2026 · Ends: 31 Dec 2026, 23:59 Colombo time.
 //  1. Founder Annual (hero plan): Rs 14,900/yr · 71% OFF Rs 51,800
-//  2. Lifetime (secondary): Rs 68,705 once · 30% OFF Rs 98,150 (~$209)
-//  3. Monthly (anchor only): Rs 3,280/mo
-// Zero seat counters, zero popups, zero $299 / $9.99 hero pricing.
+//  2. Lifetime (secondary): Rs 68,705 once, no renewals
+//  3. Monthly: Rs 3,280/mo
+// Zero seat counters, zero popups. LKR only — display === charge.
+// Each button preserves its plan (?plan= + pa_selected_plan) into
+// the assessment and paywall.
 // ═══════════════════════════════════════════════════════════════
 import { Button } from '@/components/ui/button';
 import { Check, Crown, Landmark, MessageCircle, ShieldCheck, Star, Zap } from 'lucide-react';
 import { AUDIT_GATE_COUNT } from '@/lib/audit-meta';
 import { BUSINESS_LEGAL, YEAR_END_OFFER } from '@/lib/year-end-offer';
+import type { PublicPlan } from '@/lib/pricing';
 
 interface Props {
   onStart: () => void;
@@ -19,6 +22,17 @@ interface Props {
 
 export default function LandingPricing({ onStart }: Props) {
   const { annual, lifetime, monthly } = YEAR_END_OFFER;
+
+  // Preserve the chosen plan into the funnel: query + localStorage,
+  // then start the assessment in-app (href keeps middle-click honest).
+  const choose = (plan: PublicPlan) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      window.localStorage.setItem('pa_selected_plan', plan);
+      window.history.replaceState(null, '', `/?plan=${plan}#pricing`);
+    } catch { /* private mode — paywall defaults to Founder Annual */ }
+    onStart();
+  };
 
   return (
     <section id="pricing" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 border-t border-white/5">
@@ -30,7 +44,7 @@ export default function LandingPricing({ onStart }: Props) {
           Lock in the <span className="god-text-gold">Founder Year-End Special</span>
         </h2>
         <p className="mt-3 text-white/55 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Starts {YEAR_END_OFFER.launchDateLabelEn}. Ends {YEAR_END_OFFER.deadlineLabelEn}. One clear offer — zero surprise renewals, 30-day money-back guarantee.
+          Starts {YEAR_END_OFFER.launchDateLabelEn}. Ends {YEAR_END_OFFER.deadlineLabelEn}. One clear offer in Sri Lankan rupees — the price shown is the price charged. 30-day money-back guarantee from activation.
         </p>
       </div>
 
@@ -75,9 +89,10 @@ export default function LandingPricing({ onStart }: Props) {
             ))}
           </ul>
 
-          <Button onClick={onStart} className="god-btn-gold mt-6 w-full rounded-2xl font-bold h-12 text-base">
-            Get Annual — Rs 14,900
+          <Button asChild className="god-btn-gold mt-6 w-full rounded-2xl font-bold h-12 text-base">
+            <a href="/?plan=annual#pricing" onClick={choose('annual')}>Get Founder Annual — Rs 14,900/yr</a>
           </Button>
+          <p className="mt-3 text-[11px] text-white/45 leading-relaxed">{annual.renewalCopy}</p>
           <div className="mt-3 text-center text-[11px] text-white/45">
             Ends {YEAR_END_OFFER.deadlineLabelEn}
           </div>
@@ -88,7 +103,7 @@ export default function LandingPricing({ onStart }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-[0.15em] text-[#8FE8B0] uppercase">
             <span className="inline-flex items-center gap-1.5"><Crown className="h-4 w-4" /> Lifetime</span>
             <span className="rounded-full border border-[#8FE8B0]/40 bg-[#8FE8B0]/10 px-2.5 py-0.5 text-[10px] tracking-wide font-bold text-[#C9F5DB]">
-              {lifetime.discountPct}% OFF
+              NO RENEWALS
             </span>
           </div>
 
@@ -97,13 +112,10 @@ export default function LandingPricing({ onStart }: Props) {
               Rs {lifetime.lkr.toLocaleString('en-US')}
             </span>
             <span className="text-white/50 text-sm">once</span>
-            <span className="ml-auto text-white/35 line-through text-sm tabular-nums">
-              Rs {lifetime.standardLkr.toLocaleString('en-US')}
-            </span>
           </div>
 
           <div className="mt-2 text-xs text-[#C9F5DB] font-semibold">
-            Save Rs {lifetime.saveLkr.toLocaleString('en-US')} (about {lifetime.usdApprox}) · Pay once
+            Pay once · own it forever
           </div>
 
           <ul className="mt-6 space-y-2.5 text-sm flex-1 text-white/70">
@@ -121,12 +133,13 @@ export default function LandingPricing({ onStart }: Props) {
           </ul>
 
           <Button
-            onClick={onStart}
+            asChild
             variant="ghost"
             className="mt-6 w-full rounded-2xl font-bold h-12 border border-[#C8F169]/40 bg-[#0F2C1B] text-[#C8F169] hover:bg-[#153B25] hover:text-white"
           >
-            Get Annual — Rs 14,900
+            <a href="/?plan=lifetime#pricing" onClick={choose('lifetime')}>Get Lifetime — Rs 68,705 once</a>
           </Button>
+          <p className="mt-3 text-[11px] text-white/45 leading-relaxed">{lifetime.renewalCopy}</p>
           <div className="mt-3 text-center text-[11px] text-white/40">
             Ends {YEAR_END_OFFER.deadlineLabelEn}
           </div>
@@ -146,16 +159,17 @@ export default function LandingPricing({ onStart }: Props) {
           </div>
 
           <p className="mt-2 text-xs text-white/45 leading-relaxed flex-1">
-            Month-to-month access without the Year-End annual discount (standard annual is $79/year; Founder Annual brings it down to about Rs 1,242/month).
+            Month-to-month access at Rs 3,280/month. Founder Annual brings that down to about Rs 1,242/month, locked at Rs 14,900/year while continuously active.
           </p>
 
           <Button
-            onClick={onStart}
+            asChild
             variant="ghost"
             className="mt-6 w-full rounded-2xl font-semibold h-11 border border-white/15 bg-white/[0.04] text-white/85 hover:bg-white/10 hover:text-white text-sm"
           >
-            Get Annual — Rs 14,900
+            <a href="/?plan=monthly#pricing" onClick={choose('monthly')}>Get Monthly — Rs 3,280/mo</a>
           </Button>
+          <p className="mt-3 text-[11px] text-white/45 leading-relaxed">{monthly.renewalCopy}</p>
           <div className="mt-3 text-center text-[11px] text-white/35">
             Ends {YEAR_END_OFFER.deadlineLabelEn}
           </div>
@@ -167,12 +181,12 @@ export default function LandingPricing({ onStart }: Props) {
         <div className="grid md:grid-cols-2 gap-6 items-center text-sm">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8F169] mb-2">
-              <Landmark className="h-4 w-4" /> Bank Transfer (Sri Lanka) &amp; Cards
+              <Landmark className="h-4 w-4" /> Sri Lanka: Bank Transfer · International: Card via Stripe
             </div>
             <p className="text-white/70 text-xs sm:text-sm leading-relaxed">
               Transfer to <b className="text-white">{BUSINESS_LEGAL.bankName}, {BUSINESS_LEGAL.bankBranchEn}</b> · Account{' '}
               <b className="text-white tabular-nums">{BUSINESS_LEGAL.bankAccountCompact}</b> · Beneficiary{' '}
-              <b className="text-white">{BUSINESS_LEGAL.bankBeneficiary}</b>. Send your slip + email via WhatsApp, or pay securely by card at checkout.
+              <b className="text-white">{BUSINESS_LEGAL.bankBeneficiary}</b>. In Sri Lanka, transfer in Rs and send your slip + email via WhatsApp — acknowledgement within 15 minutes, activation within 4 business hours; card is also available. Outside Sri Lanka, pay by card via Stripe at checkout (charged in LKR; your bank converts).
             </p>
           </div>
           <div className="flex flex-col sm:flex-row md:justify-end gap-3">

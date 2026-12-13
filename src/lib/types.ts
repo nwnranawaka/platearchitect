@@ -6,10 +6,15 @@ export type Goal = 'fat_loss' | 'muscle_gain' | 'maintenance';
 export type Diet = 'vegan' | 'vegetarian' | 'pescatarian' | 'omnivore' | 'halal' | 'keto';
 export type Gender = 'male' | 'female';
 export type WorkoutFreq = 'sedentary' | '1_2' | '3_4' | '5_6' | 'athlete';
-export type WorkoutType = 'strength' | 'cardio' | 'hiit' | 'mixed';
+export type WorkoutType = 'strength' | 'cardio' | 'hiit' | 'mixed' | 'none';
 export type StressLevel = 'low' | 'moderate' | 'high';
 export type CyclePhase = 'menstrual' | 'follicular' | 'ovulatory' | 'luteal';
 export type MacroPref = 'balanced' | 'high_protein' | 'low_carb' | 'keto';
+// ── Safety intake (P0 2026-12-13) — main-flow, not Deep-Scan-only ──
+export type DiabetesType = 'type1' | 'type2' | 'prediabetes' | 'gestational' | 'none' | 'not_sure';
+export type MedicationFlag = 'insulin' | 'sulfonylurea' | 'metformin' | 'glp1' | 'blood_pressure' | 'cholesterol' | 'thyroid' | 'other' | 'none';
+export type Appetite = 'low' | 'normal' | 'high' | 'variable';
+export type MenopauseStatus = 'premenopausal' | 'perimenopause' | 'menopause' | 'postmenopause' | 'prefer_not_say';
 
 // ── Deep Health Scan — 8 vital signals beyond the standard 15 ──
 export type EnergyPattern = 'steady' | 'morning_crash' | 'afternoon_slump' | 'evening_fatigue' | 'all_day_fatigue';
@@ -129,6 +134,16 @@ export interface OnboardingAnswers {
   // explicit health-data acknowledgement captured before generation.
   pregnancy?: 'no' | 'pregnant' | 'breastfeeding' | null;
   consent?: boolean;
+  // P0 safety intake — asked in the main flow; hard-stop answers are
+  // referred out (see safety.ts), never sold a plan.
+  tryingToConceive?: boolean;
+  eatingDisorder?: boolean;
+  diabetesType?: DiabetesType | null;
+  medication?: MedicationFlag[];
+  appetite?: Appetite | null;
+  menopauseStatus?: MenopauseStatus | null;
+  /** Diagnosed conditions, top level (mirrored into deepScan.conditions). */
+  conditions?: ConditionSign[];
   // Food-style preference — local | mixed | western (plan-builder + AI prompts)
   cuisinePref?: 'local' | 'mixed' | 'western' | null;
 }

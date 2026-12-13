@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin-auth';
-import { LAUNCH, amountCentsFor } from '@/lib/pricing';
+import { amountCentsFor } from '@/lib/pricing';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,8 +19,8 @@ export async function GET(req: NextRequest) {
     by: ['name'],
     _count: true,
   });
-  const paidLaunch = await db.payment.count({
-    where: { amountCents: amountCentsFor('launch'), status: 'paid' },
+  const paidAnnual = await db.payment.count({
+    where: { amountCents: amountCentsFor('annual'), status: 'paid' },
   });
   const sources = await db.campaignEvent.groupBy({
     by: ['utmSource', 'utmCampaign'],
@@ -39,8 +39,7 @@ export async function GET(req: NextRequest) {
     {
       ok: true,
       events: Object.fromEntries(grouped.map((g) => [g.name, g._count])),
-      paidLaunch,
-      launchSpots: LAUNCH.spots,
+      paidAnnual,
       countries: countries.map((c) => ({ country: c.cc, events: Number(c.n) })),
       sources: sources
         .sort((a, b) => b._count - a._count)

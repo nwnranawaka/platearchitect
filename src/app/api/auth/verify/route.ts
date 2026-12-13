@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readUserSession, mintEmailSession, cookieOpts, USER_COOKIE } from '@/lib/social-auth';
 import { verifyEmailCode } from '@/lib/auth-codes';
 import { clientKey, rateLimit } from '@/lib/rate-limit';
+import { db } from '@/lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
   const ok = await verifyEmailCode(session.email, code);
   if (!ok) return NextResponse.json({ ok: false, error: 'That code is not valid — check the latest email' }, { status: 400 });
 
+  try { await db.profile.updateMany({ where: { email: session.email }, data: { emailVerifiedAt: new Date() } }); } catch { /* profile may not exist yet */ }
   const res = NextResponse.json({ ok: true, verified: true }, { headers: { 'Cache-Control': 'no-store' } });
   res.cookies.set(USER_COOKIE, await mintEmailSession(session.email, session.name, true), cookieOpts(30 * 86400));
   return res;

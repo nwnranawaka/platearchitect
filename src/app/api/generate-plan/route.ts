@@ -6,6 +6,7 @@ import { buildPlanFromDatabase } from '@/lib/plan-builder';
 import { runDeterministicAudit, autoRepairDays, AUDIT_CHECK_NAMES } from '@/lib/audit-engine';
 import { buildNutritionStrategy } from '@/lib/vital-signals';
 import { targetAdjustNotes } from '@/lib/nasm';
+import { hardStopReason, conditionNotes, conditionsOf } from '@/lib/safety';
 import { freshUpgradeState, rehydrateAnswersFromProfile } from '@/lib/plan-upgrade';
 import { sendEmail, welcomeEmail, alreadySent } from '@/lib/email';
 import { findCountry } from '@/lib/countries';
@@ -70,6 +71,27 @@ export async function POST(req: NextRequest) {
     if (!p) return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
 
     const answers = rehydrateAnswersFromProfile(p);
+    // Re-apply the safety gate on stored data: pregnancy column +
+    // safety intake persisted inside the deepScan JSON by /api/profile.
+    try {
+      const raw = p.deepScan ? JSON.parse(p.deepScan) as { _safety?: Record<string, unknown> } : null;
+      const sf = raw?._safety ?? {};
+      answers.tryingToConceive = sf.tryingToConceive === true;
+      answers.eatingDisorder = sf.eatingDisorder === true;
+      answers.diabetesType = (sf.diabetesType as OnboardingAnswers['diabetesType']) ?? null;
+      answers.medication = Array.isArray(sf.medication) ? sf.medication as OnboardingAnswers['medication'] : [];
+      answers.appetite = (sf.appetite as OnboardingAnswers['appetite']) ?? null;
+      answers.menopauseStatus = (sf.menopauseStatus as OnboardingAnswers['menopauseStatus']) ?? null;
+      answers.conditions = conditionsOf(answers);
+    } catch { /* corrupt JSON — gate below still sees age/BMI/conditions */ }
+    if (p.pregnancy === 'pregnant' || p.pregnancy === 'breastfeeding' || p.pregnancy === 'no') {
+      answers.pregnancy = p.pregnancy;
+    }
+    // ── HARD STOP (P0): referral only — no plan, no paywall, even if
+    // a plan was generated before this gate existed. ──
+    const hardStop = hardStopReason(answers);
+    if (hardStop) return NextResponse.json({ error: 'hard_stop', message: hardStop }, { status: 422 });
+    const notes = [...new Set([...conditionNotes(answers.conditions), ...targetAdjustNotes(answers).map((n) => n.note)])];
     // resolve favorite ids → dish names once, for the AI day prompts
     if (answers.likedRecipes?.length) {
       const liked = await db.recipe.findMany({ where: { id: { in: answers.likedRecipes.slice(0, 20) } }, select: { name: true } });
@@ -93,7 +115,7 @@ export async function POST(req: NextRequest) {
         });
       }
       const upgrading = existing.engine !== 'ai' && !!existing.upgrade && existing.upgrade.phase !== 'done';
-      return NextResponse.json({ ok: true, engine: existing.engine, upgrading });
+      return NextResponse.json({ ok: true, engine: existing.engine, upgrading, notes });
     }
 
     // 2) Fast deterministic baseline (usually < 2s) — the user sees a full
@@ -103,7 +125,7 @@ export async function POST(req: NextRequest) {
     //    first clean attempt ships; otherwise the best attempt ships with
     //    audit.passed=false and the blocking codes recorded — never silent.
     const strategy = buildNutritionStrategy(answers.deepScan, answers, weather);
-    strategy.targetAdjust = targetAdjustNotes(answers);
+    strategy.targetAdjust = notes.map((note) => ({ calories: 0, note }));
 
     const salts = [0, rotationSaltFor(profileId), (rotationSaltFor(profileId) + 7919) % 104729];
     let baseline: PlanResult | null = null;
@@ -150,7 +172,7 @@ export async function POST(req: NextRequest) {
       await sendEmail({ to: p.email, ...tpl, type: 'welcome', profileId }).catch(() => {});
     }
 
-    return NextResponse.json({ ok: true, engine: 'database', upgrading: true });
+    return NextResponse.json({ ok: true, engine: 'database', upgrading: true, notes });
   } catch (e) {
     console.error('[generate-plan] error', e);
     return NextResponse.json({ error: 'Plan generation failed' }, { status: 500 });

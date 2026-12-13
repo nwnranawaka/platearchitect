@@ -1,38 +1,42 @@
 // ─────────────────────────────────────────────────────────────
-// FOUNDER YEAR-END SPECIAL — single source for the Nov–Dec 2026
-// public landing pages (/ and /lk) + Meta Business Verification
-// legal/contact constants.
+// FOUNDER YEAR-END SPECIAL — landing-page view of the single offer
+// config in pricing.ts, plus legal/contact constants.
+// Prices are derived from OFFER; never restate a price here.
 // ─────────────────────────────────────────────────────────────
+import { OFFER } from './pricing';
 
 /** Ends 31 Dec 2026, 23:59 Colombo time (UTC+05:30). */
-export const YEAR_END_DEADLINE_ISO = '2026-12-31T18:29:59.000Z';
+export const YEAR_END_DEADLINE_ISO = new Date(OFFER.endsAt).toISOString();
 
 export const YEAR_END_OFFER = {
-  campaignName: 'Founder Year-End Special',
+  campaignName: OFFER.campaignName,
   launchDateLabelEn: '30 Nov 2026',
-  deadlineLabelEn: '31 Dec 2026, 23:59 Colombo time',
+  deadlineLabelEn: OFFER.endsAtLabel,
   deadlineShortEn: '31 Dec 2026',
   deadlineLabelSi: 'දෙසැම්බර් 31 රාත්‍රී 11:59ට අවසන් වේ',
 
   annual: {
-    lkr: 14_900,
-    standardLkr: 51_800,
-    saveLkr: 36_900,
+    lkr: OFFER.plans.annual.lkr,
+    standardLkr: OFFER.plans.annual.standardLkr,
+    saveLkr: OFFER.plans.annual.standardLkr - OFFER.plans.annual.lkr,
     perMonthLkr: 1_242,
     perDayLkr: 41,
     discountPct: 71,
-    usdApprox: '$45.43',
+    renewalCopy: OFFER.plans.annual.renewalCopy,
   },
   lifetime: {
-    lkr: 68_705,
-    standardLkr: 98_150,
-    saveLkr: 29_445,
-    usdApprox: '$209',
-    discountPct: 30,
+    lkr: OFFER.plans.lifetime.lkr,
+    // No standard-price anchor is advertised for Lifetime.
+    standardLkr: OFFER.plans.lifetime.lkr,
+    saveLkr: 0,
+    discountPct: 0,
+    renewalCopy: OFFER.plans.lifetime.renewalCopy,
   },
   monthly: {
-    lkr: 3_280,
+    lkr: OFFER.plans.monthly.lkr,
+    renewalCopy: OFFER.plans.monthly.renewalCopy,
   },
+  guaranteeCopy: OFFER.guaranteeCopy,
 } as const;
 
 export const BUSINESS_LEGAL = {

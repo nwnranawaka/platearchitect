@@ -63,6 +63,17 @@ model Profile {
   // ── Billing ──
   profilePic     String?   // downscaled JPEG data URL (~256px) from the profile editor
   isPaid         Boolean   @default(false)
+  // P0 2026-12: entitlement + verified-email state
+  emailVerifiedAt DateTime?
+  selectedPlan   String?
+  planTier       String? // annual | monthly | lifetime | runner | comp
+  subscriptionStatus String? // active | cancelled | past_due | refunded | comp
+  currentPeriodEnd DateTime?
+  guaranteeEndsAt DateTime?
+  stripeCustomerId String?
+  stripeSubscriptionId String?
+  compReason     String?
+  compExpiresAt  DateTime?
   plan           MealPlan?
   payment        Payment?
   notifications  Notification[]
@@ -194,6 +205,9 @@ model Payment {
   // so charge.refunded webhooks can find the row; method = card | link | bank.
   paymentIntentId String?
   method     String?
+  plan       String?
+  orderRef   String?
+  currentPeriodEnd DateTime?
   createdAt  DateTime @default(now())
 }
 

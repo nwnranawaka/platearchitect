@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { computeTargets, calcBMR, ACTIVITY_FACTOR, bmi, heatWaterBonusL } from '@/lib/nasm';
+import { computeTargets, calcBMR, ACTIVITY_FACTOR, bmi, heatWaterBonusL, targetExplanation } from '@/lib/nasm';
+import { hardStopReason, conditionNotes, conditionsOf, storedAllergyIds } from '@/lib/safety';
 import { fetchWeatherForCity } from '@/lib/weather';
 import { findCountry } from '@/lib/countries';
-import { EMPTY_DEEP_SCAN } from '@/lib/types';
+import { EMPTY_DEEP_SCAN, type ConditionSign, type MedicationFlag } from '@/lib/types';
 import { readUserSession, mintUserSession, cookieOpts, USER_COOKIE } from '@/lib/social-auth';
 import { normalizeEmail, EMAIL_RE } from '@/lib/email-normalize';
 import { clientKey, rateLimit } from '@/lib/rate-limit';
@@ -41,13 +42,14 @@ export async function POST(req: NextRequest) {
       country: body.country!,
       city: body.city!,
       diet: body.diet!,
-      allergies: Array.isArray(body.allergies) ? body.allergies : [],
+      // canonical separated allergens → downstream-understood stored ids
+      allergies: storedAllergyIds(Array.isArray(body.allergies) ? body.allergies : []),
       age: Number(body.age),
       gender: body.gender!,
       weightKg: Number(body.weightKg),
       heightCm: Number(body.heightCm),
       workoutFreq: body.workoutFreq!,
-      workoutType: body.workoutType ?? 'mixed',
+      workoutType: body.workoutType ?? (body.workoutFreq === 'sedentary' ? 'none' : 'mixed'),
       sleepHours: Number(body.sleepHours),
       stressLevel: body.stressLevel!,
       cyclePhase: body.gender === 'female' ? (body.cyclePhase ?? null) : null,
@@ -65,6 +67,19 @@ export async function POST(req: NextRequest) {
       pregnancy: body.pregnancy === 'pregnant' || body.pregnancy === 'breastfeeding' || body.pregnancy === 'no'
         ? (body.pregnancy as 'pregnant' | 'breastfeeding' | 'no')
         : null,
+      // P0 safety intake (main flow) — drives the hard-stop gate below
+      tryingToConceive: body.tryingToConceive === true,
+      eatingDisorder: body.eatingDisorder === true,
+      diabetesType: ['type1', 'type2', 'prediabetes', 'gestational', 'none', 'not_sure'].includes(body.diabetesType as string)
+        ? body.diabetesType : null,
+      medication: (Array.isArray(body.medication) ? body.medication : typeof body.medication === 'string' ? [body.medication] : [])
+        .filter((x): x is MedicationFlag => typeof x === 'string') as MedicationFlag[],
+      appetite: ['low', 'normal', 'high', 'variable'].includes(body.appetite as string) ? body.appetite : null,
+      menopauseStatus: ['premenopausal', 'perimenopause', 'menopause', 'postmenopause', 'prefer_not_say'].includes(body.menopauseStatus as string)
+        ? body.menopauseStatus : null,
+      conditions: Array.isArray(body.conditions)
+        ? body.conditions.filter((x): x is ConditionSign => typeof x === 'string')
+        : undefined,
       consent: body.consent === true,
       cuisinePref: body.cuisinePref === 'mixed' || body.cuisinePref === 'western' ? body.cuisinePref : 'local',
       // Deep Health Scan — normalize every signal defensively (all optional)
@@ -78,8 +93,27 @@ export async function POST(req: NextRequest) {
       } : EMPTY_DEEP_SCAN,
     };
 
-    // sanity clamps
-    if (answers.age < 14 || answers.age > 90) return NextResponse.json({ error: 'Age must be 14–90' }, { status: 400 });
+    // Conditions asked in the main flow merge into the Deep Scan copy
+    // (single stored list; 'none' only survives when nothing else does).
+    const mergedConditions = conditionsOf(answers);
+    answers.conditions = mergedConditions;
+    answers.deepScan = {
+      ...(answers.deepScan ?? EMPTY_DEEP_SCAN),
+      conditions: mergedConditions.length ? mergedConditions
+        : (Array.isArray(body.conditions) && body.conditions.includes('none')) || answers.deepScan?.conditions?.includes('none')
+          ? ['none'] : [],
+    };
+    // Cycle phase does not apply at 55+ or in/after menopause.
+    if (answers.age >= 55 || answers.menopauseStatus === 'menopause' || answers.menopauseStatus === 'postmenopause') {
+      answers.cyclePhase = null;
+    }
+
+    // ── HARD STOP (P0): referral, no profile, no plan, no paywall ──
+    const hardStop = hardStopReason(answers);
+    if (hardStop) return NextResponse.json({ error: 'hard_stop', message: hardStop }, { status: 422 });
+
+    // sanity clamps (age <18 already referred out above)
+    if (answers.age > 90) return NextResponse.json({ error: 'Age must be 18–90' }, { status: 400 });
     if (answers.weightKg < 30 || answers.weightKg > 300) return NextResponse.json({ error: 'Weight out of range' }, { status: 400 });
     if (answers.heightCm < 120 || answers.heightCm > 230) return NextResponse.json({ error: 'Height out of range' }, { status: 400 });
 
@@ -93,6 +127,12 @@ export async function POST(req: NextRequest) {
     const VALID_GOALS = new Set(['fat_loss', 'muscle_gain', 'maintenance']);
     if (!VALID_DIETS.has(answers.diet)) return NextResponse.json({ error: `Invalid diet: ${answers.diet}` }, { status: 400 });
     if (!VALID_GOALS.has(answers.goal)) return NextResponse.json({ error: `Invalid goal: ${answers.goal}` }, { status: 400 });
+    if (answers.gender !== 'male' && answers.gender !== 'female') {
+      return NextResponse.json({ error: `Invalid sex: ${answers.gender}` }, { status: 400 });
+    }
+    if (!['strength', 'cardio', 'hiit', 'mixed', 'none'].includes(answers.workoutType)) {
+      return NextResponse.json({ error: `Invalid workout type: ${answers.workoutType}` }, { status: 400 });
+    }
     if (!Number.isFinite(Number(body.sleepHours)) || Number(body.sleepHours) < 3 || Number(body.sleepHours) > 12) {
       return NextResponse.json({ error: 'Sleep hours must be 3–12' }, { status: 400 });
     }
@@ -177,7 +217,20 @@ export async function POST(req: NextRequest) {
         cyclePhase: answers.cyclePhase,
         macroPref: answers.macroPref,
         cookingTime: answers.cookingTime,
-        deepScan: JSON.stringify(answers.deepScan),
+        // safety intake rides inside the deepScan JSON so generate-plan
+        // can re-apply the hard-stop gate without a schema migration
+        deepScan: JSON.stringify({
+          ...answers.deepScan,
+          _safety: {
+            tryingToConceive: answers.tryingToConceive ?? false,
+            eatingDisorder: answers.eatingDisorder ?? false,
+            diabetesType: answers.diabetesType ?? null,
+            medication: answers.medication ?? [],
+            appetite: answers.appetite ?? null,
+            menopauseStatus: answers.menopauseStatus ?? null,
+            conditions: answers.conditions ?? [],
+          },
+        }),
         likedRecipes: JSON.stringify(answers.likedRecipes ?? []),
         fullName: answers.fullName ?? null,
         email: answers.email ?? null,
@@ -201,12 +254,15 @@ export async function POST(req: NextRequest) {
       ? await db.profile.update({ where: { id: existing.id }, data: payload })
       : await db.profile.create({ data: { ...payload, authProvider } });
 
+    const explanation = targetExplanation(answers);
     const res = NextResponse.json({
       profileId: profile.id,
       targets,
       weather,
       bmi: bmi(answers.weightKg, answers.heightCm),
       resumed: !!existing,
+      notes: [...new Set([...conditionNotes(answers.conditions), ...explanation.notes])],
+      explanation,
     });
     // A pending identity just adopted this (new or existing) profile — bind
     // the session cookie so returning visits (and cross-device logins)

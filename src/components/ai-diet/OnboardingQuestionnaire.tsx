@@ -18,10 +18,11 @@ import {
   BatteryCharging, Smile, ThermometerSun, Soup, Wind, Stethoscope, ShieldPlus, Cookie, ScanSearch,
   Sparkles, Flame, Heart, Mail, UtensilsCrossed,
 } from 'lucide-react';
-import { COUNTRIES, ALLERGENS } from '@/lib/countries';
+import { COUNTRIES } from '@/lib/countries';
+import { ALLERGEN_OPTIONS, hardStopReason } from '@/lib/safety';
 import { WORKOUT_FREQ_LABEL } from '@/lib/nasm';
 import { EMPTY_DEEP_SCAN, } from '@/lib/types';
-import type { OnboardingAnswers } from '@/lib/types';
+import type { ConditionSign, MedicationFlag, OnboardingAnswers } from '@/lib/types';
 
 interface Props {
   onComplete: (answers: OnboardingAnswers) => void;
@@ -36,16 +37,16 @@ const DEFAULTS: OnboardingAnswers = {
   city: '',
   diet: 'omnivore',
   allergies: [],
-  age: 28,
-  gender: 'male',
-  weightKg: 75,
-  heightCm: 175,
+  age: 0,
+  gender: '' as OnboardingAnswers['gender'],
+  weightKg: 0,
+  heightCm: 0,
   workoutFreq: '3_4',
   workoutType: 'mixed',
   sleepHours: 7,
   stressLevel: 'moderate',
   cyclePhase: null,
-  pregnancy: 'no',
+  pregnancy: null,
   macroPref: 'balanced',
   cookingTime: 30,
   deepScan: EMPTY_DEEP_SCAN,
@@ -68,10 +69,46 @@ const DIET_OPTS = [
 ] as const;
 
 const WORKOUT_TYPE_OPTS = [
-  { v: 'strength', label: 'Strength', icon: '🏋️' },
-  { v: 'cardio', label: 'Cardio', icon: '🏃' },
-  { v: 'hiit', label: 'HIIT', icon: '⚡' },
-  { v: 'mixed', label: 'Mixed', icon: '🔀' },
+  { v: 'strength', label: 'Strength', desc: 'Weights / resistance', icon: '🏋️' },
+  { v: 'cardio', label: 'Cardio', desc: 'Run, cycle, swim', icon: '🏃' },
+  { v: 'hiit', label: 'HIIT', desc: 'Intervals', icon: '⚡' },
+  { v: 'mixed', label: 'Mixed', desc: 'A bit of everything', icon: '🔀' },
+  { v: 'none', label: 'No training', desc: 'I do not train right now', icon: '🛋️' },
+] as const;
+
+const APPETITE_OPTS = [
+  { v: 'low', label: 'Low', desc: 'Often forget to eat / small meals fill me' },
+  { v: 'normal', label: 'Normal', desc: 'Hungry at mealtimes, satisfied after' },
+  { v: 'high', label: 'High', desc: 'Hungry often, large portions' },
+  { v: 'variable', label: 'Variable', desc: 'Swings day to day' },
+] as const;
+
+const MENOPAUSE_OPTS = [
+  { v: 'premenopausal', label: 'Not menopausal', desc: '' },
+  { v: 'perimenopause', label: 'Perimenopause', desc: 'Cycle changing' },
+  { v: 'menopause', label: 'Menopause', desc: 'No period 12+ months' },
+  { v: 'postmenopause', label: 'Postmenopause', desc: '' },
+  { v: 'prefer_not_say', label: 'Prefer not to say', desc: '' },
+] as const;
+
+const MEDICATION_OPTS = [
+  { v: 'none', label: 'No medication', icon: '✅' },
+  { v: 'insulin', label: 'Insulin', icon: '💉' },
+  { v: 'sulfonylurea', label: 'Sulfonylurea (gliclazide etc.)', icon: '💊' },
+  { v: 'metformin', label: 'Metformin', icon: '💊' },
+  { v: 'glp1', label: 'GLP-1 (Ozempic etc.)', icon: '💉' },
+  { v: 'blood_pressure', label: 'Blood pressure', icon: '🩺' },
+  { v: 'cholesterol', label: 'Cholesterol / statin', icon: '🫀' },
+  { v: 'thyroid', label: 'Thyroid', icon: '🦋' },
+  { v: 'other', label: 'Other medication', icon: '📋' },
+] as const;
+
+const DIABETES_TYPE_OPTS = [
+  { v: 'type1', label: 'Type 1', desc: '' },
+  { v: 'type2', label: 'Type 2', desc: '' },
+  { v: 'prediabetes', label: 'Pre-diabetes', desc: '' },
+  { v: 'gestational', label: 'Gestational', desc: '' },
+  { v: 'not_sure', label: 'Not sure', desc: '' },
 ] as const;
 
 const STRESS_OPTS = [
@@ -88,10 +125,10 @@ const CYCLE_OPTS = [
 ] as const;
 
 const MACRO_OPTS = [
-  { v: 'balanced', label: 'Balanced', desc: '30P / 40C / 30F', icon: '⚖️' },
-  { v: 'high_protein', label: 'High Protein', desc: '42P / 30C / 28F', icon: '🥩' },
-  { v: 'low_carb', label: 'Low Carb', desc: '38P / 20C / 42F', icon: '🚫🍞' },
-  { v: 'keto', label: 'Keto', desc: '28P / 5C / 67F', icon: '🥑' },
+  { v: 'balanced', label: 'Balanced', desc: 'Protein by goal · balanced carbs/fat', icon: '⚖️' },
+  { v: 'high_protein', label: 'High Protein', desc: 'Top of your protein range', icon: '🥩' },
+  { v: 'low_carb', label: 'Low Carb', desc: '~20% of calories from carbs', icon: '🚫🍞' },
+  { v: 'keto', label: 'Keto', desc: '≤30 g carbs / day', icon: '🥑' },
 ] as const;
 
 const COOK_OPTS = [
@@ -186,9 +223,9 @@ const STEP_META = [
   { icon: Scale, title: 'Weight & height', sub: 'Determines protein floors and calorie targets.' },
   { icon: Dumbbell, title: 'Workout frequency', sub: 'NASM activity scaling — be honest, not aspirational.' },
   { icon: Zap, title: 'Training style', sub: 'Carbs and protein are timed around your training.' },
-  { icon: Moon, title: 'Sleep', sub: 'Under 6h? We raise protein to protect lean mass.' },
+  { icon: Moon, title: 'Sleep & appetite', sub: 'Under 6h? Protein moves up inside your range to protect lean mass. Appetite shapes meal size and timing.' },
   { icon: Brain, title: 'Stress level', sub: 'High stress raises cortisol — your plan counters it.' },
-  { icon: Flower2, title: 'Menstrual cycle phase (optional)', sub: 'Hormone-synced nutrition — iron, magnesium & carb timing.' },
+  { icon: Flower2, title: 'Health conditions & safety', sub: 'Required for a safe plan — conditions and medication change targets, and some answers mean we refer you to specialist care instead of selling a plan.' },
   { icon: PieChart, title: 'Macro split preference', sub: 'NASM-compliant ranges — pick your style.' },
   { icon: Timer, title: 'Cooking time per meal', sub: 'Your plan fits your real life.' },
   // ── Deep Health Scan ──
@@ -198,7 +235,7 @@ const STEP_META = [
   { icon: ThermometerSun, title: 'How does your body run — hot or cold?', sub: 'Your thermal constitution is fused with live weather to steer cooling vs warming meals.' },
   { icon: Soup, title: 'How is your digestion?', sub: 'Bloating, reflux, regularity — the gut protocol shapes fiber pacing and cooking methods.', optional: true },
   { icon: Wind, title: 'What does your body process daily?', sub: 'Alcohol, smoke, late screens, processed foods, pollution — your detox-support load, honestly measured.', optional: true },
-  { icon: Stethoscope, title: 'Any diagnosed conditions?', sub: 'Each condition rewires the plan — PCOS goes low-GI, cholesterol goes soluble-fiber, BP goes DASH. Stored privately, never shared.', optional: true },
+  { icon: Stethoscope, title: 'Confirm your conditions', sub: 'Already answered in the main flow — adjust here if needed. PCOS goes low-GI, cholesterol goes soluble-fiber, BP goes DASH (sodium ≤1500 mg/day). Stored privately, never shared.' },
   { icon: ShieldPlus, title: 'Recovery & immunity status?', sub: 'Vaccinated this week, recovering from illness, or long-haul fatigue — recovery nutrition changes everything. Always optional.', optional: true },
   { icon: Cookie, title: 'What do you crave?', sub: 'Cravings are chemistry, not weakness — we blunt them with structure, not willpower.', optional: true },
 ];
@@ -213,15 +250,15 @@ function CloudSunIcon(props: { className?: string }) {
 }
 
 // step indices that auto-advance after selection
-const AUTO_ADVANCE = new Set([0, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 19, 23, 24]);
+const AUTO_ADVANCE = new Set([0, 2, 3, 4, 6, 7, 9, 10, 11, 12, 14, 15, 17, 19, 23, 24]); // 13 = safety step, never auto-advance
 // auto-advance steps where the user should get a beat to read their insight flash
 const SAVOR_MS = 850;
 // multi-select steps that offer a skip shortcut
-const SKIPPABLE = new Set([18, 20, 21, 22]);
+const SKIPPABLE = new Set([18, 20, 21]); // 22 conditions: mandatory in main flow, not skippable
 const TOTAL_Q = 24; // 16 core + 8 scan (intro screen not counted)
 
 // steps whose answer produces a personal "the engine is already working" insight
-const INSIGHT_STEPS = new Set([0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]);
+const INSIGHT_STEPS = new Set([0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]);
 
 function questionIndex(step: number): number {
   if (step <= 15) return step + 1;      // 1..16
@@ -238,8 +275,8 @@ function questionIndex(step: number): number {
 function insightFor(step: number, a: OnboardingAnswers): string | null {
   switch (step) {
     case 0:
-      if (a.goal === 'fat_loss') return '−20% calories with hard safety floors — lean mass stays protected.';
-      if (a.goal === 'muscle_gain') return '+12% lean-mass surplus, protein-anchored.';
+      if (a.goal === 'fat_loss') return 'Gradual pace (0.25–0.5% body weight/week) with hard calorie floors — lean mass stays protected.';
+      if (a.goal === 'muscle_gain') return 'Lean-mass surplus of 220–440 kcal/day, protein-anchored.';
       return 'Recomp calories — composition first, scale second.';
     case 1:
       return a.country ? `Local-only menu locked to ${a.country} markets.` : null;
@@ -257,7 +294,7 @@ function insightFor(step: number, a: OnboardingAnswers): string | null {
         ? `${a.allergies.length} allergen${a.allergies.length > 1 ? 's' : ''} → hidden-source scan enabled (satay, soy sauce, ghee…).`
         : null;
     case 6:
-      return a.age >= 45 ? '45+ → protein floor raised to protect muscle retention.' : null;
+      return a.age >= 60 ? '60+ → maintenance protein set at 1.0–1.2 g/kg to protect muscle.' : null;
     case 8:
       return 'Mifflin-St Jeor BMR computed — targets are now yours alone.';
     case 9:
@@ -265,6 +302,7 @@ function insightFor(step: number, a: OnboardingAnswers): string | null {
       if (a.workoutFreq === 'sedentary') return 'Sedentary-adjusted TDEE — no fake activity credit.';
       return null;
     case 10:
+      if (a.workoutType === 'none') return 'No training — targets use your real activity level, no fake exercise credit.';
       if (a.workoutType === 'strength') return 'Post-workout protein 30–40g scheduled near sessions.';
       if (a.workoutType === 'cardio' || a.workoutType === 'hiit') return 'Strategic carbs slotted around session days.';
       return null;
@@ -303,8 +341,9 @@ function insightFor(step: number, a: OnboardingAnswers): string | null {
       const n = a.deepScan?.exposome?.length ?? 0;
       return n ? `Detox load: ${n} signal${n > 1 ? 's' : ''} → cruciferous & citrus priorities.` : null;
     }
+    case 13:
     case 22: {
-      const c = a.deepScan?.conditions ?? [];
+      const c = a.conditions?.length ? a.conditions : (a.deepScan?.conditions ?? []);
       if (c.includes('pcos')) return 'PCOS rewire: low-GI carbs, −10% → healthy fats.';
       if (c.includes('diabetes')) return 'Diabetes rules: low-GI + tightened carb timing.';
       if (c.includes('high_cholesterol')) return 'Soluble fiber (oats, legumes) prioritized.';
@@ -361,6 +400,7 @@ const MILESTONES: Record<number, string> = {
 export default function OnboardingQuestionnaire({ onComplete, onExit, submitting, error }: Props) {
   const [step, setStep] = useState(0);
   const [consentOk, setConsentOk] = useState(false); // AUDIT Phase 6: explicit consent gate
+  const [referral, setReferral] = useState<string | null>(null); // P0 hard-stop copy
   useEffect(() => { void import('@/lib/campaign').then((c) => c.track('assessment_start')); }, []);
   const [a, setA] = useState<OnboardingAnswers>(() => {
     // social sign-in identity (from a pending session) prefills contact fields
@@ -422,6 +462,31 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
     setA((p) => ({ ...p, [k]: v }));
   }, []);
 
+  // Conditions live top-level (main flow, mandatory) and mirror into
+  // the Deep Scan copy. 'none' is exclusive.
+  const toggleCondition = useCallback((v: ConditionSign) => {
+    setA((p) => {
+      const cur = p.conditions ?? [];
+      const next = v === 'none'
+        ? (cur.includes('none') ? [] : ['none' as ConditionSign])
+        : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => x !== 'none'), v];
+      return {
+        ...p, conditions: next,
+        diabetesType: next.includes('diabetes') ? p.diabetesType : null,
+        deepScan: { ...(p.deepScan ?? EMPTY_DEEP_SCAN), conditions: next },
+      };
+    });
+  }, []);
+  const toggleMedication = useCallback((v: MedicationFlag) => {
+    setA((p) => {
+      const cur = p.medication ?? [];
+      const next = v === 'none'
+        ? (cur.includes('none') ? [] : ['none' as MedicationFlag])
+        : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => x !== 'none'), v];
+      return { ...p, medication: next };
+    });
+  }, []);
+
   const next = useCallback(() => {
     if (step === 1 && a.country) {
       // preview weather live after country selection
@@ -451,14 +516,21 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
       case 3: return true;
       case 4: return !!a.diet;
       case 5: return true;
-      case 6: return a.age >= 14 && a.age <= 90;
+      case 6: return a.age >= 18 && a.age <= 90; // <18 = hard-stop referral, shown inline
       case 7: return !!a.gender;
-      case 8: return a.weightKg >= 30 && a.weightKg <= 300 && a.heightCm >= 120 && a.heightCm <= 230;
+      case 8: return a.weightKg >= 30 && a.weightKg <= 300 && a.heightCm >= 120 && a.heightCm <= 230
+        && a.weightKg / ((a.heightCm / 100) ** 2) >= 18.5; // BMI <18.5 = referral
       case 9: return !!a.workoutFreq;
       case 10: return !!a.workoutType;
-      case 11: return a.sleepHours >= 3 && a.sleepHours <= 12;
+      case 11: return a.sleepHours >= 3 && a.sleepHours <= 12 && !!a.appetite;
       case 12: return !!a.stressLevel;
-      case 13: return true; // optional
+      case 13: // mandatory safety intake; hard-stop answers block with referral copy
+        return (a.conditions?.length ?? 0) > 0
+          && (a.medication?.length ?? 0) > 0
+          && a.eatingDisorder !== undefined
+          && (!a.conditions?.includes('diabetes') || !!a.diabetesType)
+          && (a.gender !== 'female' || (a.pregnancy !== null && a.pregnancy !== undefined && a.tryingToConceive !== undefined))
+          && !hardStopReason(a);
       case 14: return !!a.macroPref;
       case 15: return !!a.cookingTime;
       default:
@@ -472,7 +544,15 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
     }
   }, [step, a, consentOk]);
 
-  const finish = () => { if (canContinue && !submitting) onComplete({ ...a, likedRecipes: liked, cuisinePref: a.cuisinePref ?? 'local', consent: consentOk }); };
+  const finish = () => {
+    if (!canContinue || submitting) return;
+    const stop = hardStopReason(a); // backstop: referral, never a plan/paywall
+    if (stop) { setReferral(stop); return; }
+    onComplete({
+      ...a, likedRecipes: liked, cuisinePref: a.cuisinePref ?? 'local', consent: consentOk,
+      deepScan: { ...(a.deepScan ?? EMPTY_DEEP_SCAN), conditions: a.conditions ?? a.deepScan?.conditions ?? [] },
+    });
+  };
   const meta = STEP_META[Math.min(step, STEP_META.length - 1)];
   const Icon = meta.icon;
 
@@ -637,7 +717,7 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             {step === 5 && (
               <>
                 <OptionGrid cols={2}>
-                  {ALLERGENS.map((al) => {
+                  {ALLERGEN_OPTIONS.map((al) => {
                     const on = a.allergies.includes(al.id);
                     return (
                       <Option key={al.id} selected={on}
@@ -655,7 +735,12 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
 
             {step === 6 && (
               <div className="max-w-xs">
-                <NumberField value={a.age} onChange={(v) => set('age', v)} suffix="years" min={14} max={90} />
+                <NumberField value={a.age} onChange={(v) => set('age', v)} suffix="years" min={14} max={90} placeholder="Your age" />
+                {a.age > 0 && a.age < 18 && (
+                  <p className="mt-4 text-sm text-amber-200 bg-amber-400/10 border border-amber-300/30 rounded-xl px-4 py-3" role="alert">
+                    Plate Architect is for adults (18+). Growing bodies need pediatric-guided nutrition — please work with your doctor or a registered dietitian instead of an app-set target.
+                  </p>
+                )}
               </div>
             )}
 
@@ -667,9 +752,16 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             )}
 
             {step === 8 && (
-              <div className="grid sm:grid-cols-2 gap-4 max-w-lg">
-                <NumberField value={a.weightKg} onChange={(v) => set('weightKg', v)} suffix="kg" min={30} max={300} step={0.5} />
-                <NumberField value={a.heightCm} onChange={(v) => set('heightCm', v)} suffix="cm" min={120} max={230} />
+              <div className="max-w-lg">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <NumberField value={a.weightKg} onChange={(v) => set('weightKg', v)} suffix="kg" min={30} max={300} step={0.5} placeholder="Weight" />
+                  <NumberField value={a.heightCm} onChange={(v) => set('heightCm', v)} suffix="cm" min={120} max={230} placeholder="Height" />
+                </div>
+                {a.weightKg >= 30 && a.heightCm >= 120 && a.weightKg / ((a.heightCm / 100) ** 2) < 18.5 && (
+                  <p className="mt-4 text-sm text-amber-200 bg-amber-400/10 border border-amber-300/30 rounded-xl px-4 py-3" role="alert">
+                    Your BMI is below the healthy range (18.5), so we can&apos;t safely set general targets here. Please work with your doctor or a registered dietitian who can build a plan around your needs.
+                  </p>
+                )}
               </div>
             )}
 
@@ -683,10 +775,10 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             )}
 
             {step === 10 && (
-              <OptionGrid cols={4}>
+              <OptionGrid cols={3}>
                 {WORKOUT_TYPE_OPTS.map((o) => (
                   <Option key={o.v} selected={a.workoutType === o.v} onClick={pick(() => set('workoutType', o.v))}
-                    emoji={o.icon} label={o.label} />
+                    emoji={o.icon} label={o.label} desc={o.desc} />
                 ))}
               </OptionGrid>
             )}
@@ -704,9 +796,18 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                 <div className="flex justify-between text-[11px] text-white/30 mt-2"><span>3h</span><span>12h</span></div>
                 {a.sleepHours < 6 && (
                   <p className="mt-4 text-sm text-[#C9F5DB] bg-[#8FE8B0]/8 border border-[#8FE8B0]/25 rounded-xl px-4 py-3">
-                    Sleep debt detected → your plan will raise protein to protect lean mass and add magnesium-rich dinners.
+                    Sleep debt detected → protein moves up inside your range to protect lean mass, with magnesium-rich dinners.
                   </p>
                 )}
+                <div className="mt-8">
+                  <div className="text-sm font-semibold text-white/70 mb-2.5">How is your appetite, usually?</div>
+                  <OptionGrid cols={2}>
+                    {APPETITE_OPTS.map((o) => (
+                      <Option key={o.v} selected={a.appetite === o.v} onClick={() => set('appetite', o.v)}
+                        label={o.label} desc={o.desc} />
+                    ))}
+                  </OptionGrid>
+                </div>
               </div>
             )}
 
@@ -720,42 +821,122 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             )}
 
             {step === 13 && (
-              <>
-                {a.gender !== 'female' ? (
-                  <div className="god-panel rounded-2xl p-6 text-center text-white/45">
-                    This question applies to female clients — skipped for your profile.
+              <div className="space-y-8">
+                {/* Conditions — mandatory in the main flow, not Deep-Scan-only */}
+                <div>
+                  <div className="text-sm font-semibold text-white/70 mb-2.5">
+                    Any diagnosed conditions? <span className="text-white/35 font-normal">(required — choose None if none apply)</span>
                   </div>
-                ) : (
                   <OptionGrid cols={2}>
-                    {CYCLE_OPTS.map((o) => (
-                      <Option key={o.v} selected={a.cyclePhase === o.v} onClick={pick(() => set('cyclePhase', o.v))}
-                        label={o.label} desc={o.desc} />
+                    {CONDITION_OPTS.map((o) => (
+                      <Option key={o.v} selected={(a.conditions ?? []).includes(o.v)}
+                        onClick={() => toggleCondition(o.v)}
+                        emoji={o.icon} label={o.label} multi />
                     ))}
                   </OptionGrid>
-                )}
-                {a.gender === 'female' && (
-                  <button onClick={pick(() => set('cyclePhase', null))}
-                    className="mt-4 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
-                    Prefer not to say
-                  </button>
-                )}
-                {/* AUDIT 2026-11 (Phase 4 safety): pregnancy/breastfeeding
-                   status drives the maintenance-only engine guard — no
-                   deficit plans are ever generated for these clients. */}
-                {a.gender === 'female' && (
-                  <div className="mt-6">
-                    <div className="text-sm font-semibold text-white/70 mb-2.5">
-                      Are you currently pregnant or breastfeeding? <span className="text-white/35 font-normal">(drives how we set your targets)</span>
-                    </div>
+                </div>
+
+                {a.conditions?.includes('diabetes') && (
+                  <div>
+                    <div className="text-sm font-semibold text-white/70 mb-2.5">Which type of diabetes?</div>
                     <OptionGrid cols={3}>
-                      {([{ v: 'no', label: 'No', desc: '' }, { v: 'pregnant', label: 'Pregnant', desc: 'Maintenance-only plan' }, { v: 'breastfeeding', label: 'Breastfeeding', desc: 'Maintenance + hydration' }] as const).map((o) => (
-                        <Option key={o.v} selected={a.pregnancy === o.v} onClick={pick(() => set('pregnancy', o.v))}
-                          label={o.label} desc={o.desc} />
+                      {DIABETES_TYPE_OPTS.map((o) => (
+                        <Option key={o.v} selected={a.diabetesType === o.v}
+                          onClick={() => set('diabetesType', o.v)} label={o.label} />
                       ))}
                     </OptionGrid>
                   </div>
                 )}
-              </>
+
+                <div>
+                  <div className="text-sm font-semibold text-white/70 mb-2.5">
+                    Medication <span className="text-white/35 font-normal">(required — food changes can interact with some medicines)</span>
+                  </div>
+                  <OptionGrid cols={2}>
+                    {MEDICATION_OPTS.map((o) => (
+                      <Option key={o.v} selected={(a.medication ?? []).includes(o.v)}
+                        onClick={() => toggleMedication(o.v)}
+                        emoji={o.icon} label={o.label} multi />
+                    ))}
+                  </OptionGrid>
+                </div>
+
+                <div>
+                  <div className="text-sm font-semibold text-white/70 mb-2.5">
+                    Do you have a current or past eating disorder?
+                  </div>
+                  <OptionGrid cols={2}>
+                    <Option selected={a.eatingDisorder === false} onClick={() => set('eatingDisorder', false)} label="No" />
+                    <Option selected={a.eatingDisorder === true} onClick={() => set('eatingDisorder', true)} label="Yes" desc="We will refer you to specialist care" />
+                  </OptionGrid>
+                </div>
+
+                {a.gender === 'female' && (
+                  <>
+                    <div>
+                      <div className="text-sm font-semibold text-white/70 mb-2.5">Menopause status</div>
+                      <OptionGrid cols={2}>
+                        {MENOPAUSE_OPTS.map((o) => (
+                          <Option key={o.v} selected={a.menopauseStatus === o.v}
+                            onClick={() => {
+                              set('menopauseStatus', o.v);
+                              if (o.v === 'menopause' || o.v === 'postmenopause') set('cyclePhase', null);
+                            }}
+                            label={o.label} desc={o.desc} />
+                        ))}
+                      </OptionGrid>
+                    </div>
+
+                    {/* Cycle question skipped at 55+ or in/after menopause */}
+                    {a.age < 55 && a.menopauseStatus !== 'menopause' && a.menopauseStatus !== 'postmenopause' ? (
+                      <div>
+                        <div className="text-sm font-semibold text-white/70 mb-2.5">
+                          Menstrual cycle phase <span className="text-white/35 font-normal">(optional)</span>
+                        </div>
+                        <OptionGrid cols={2}>
+                          {CYCLE_OPTS.map((o) => (
+                            <Option key={o.v} selected={a.cyclePhase === o.v} onClick={() => set('cyclePhase', o.v)}
+                              label={o.label} desc={o.desc} />
+                          ))}
+                        </OptionGrid>
+                        <button onClick={() => set('cyclePhase', null)}
+                          className="mt-3 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
+                          Prefer not to say
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-white/40">Cycle-phase questions skipped — they don&apos;t apply at 55+ or in/after menopause.</p>
+                    )}
+
+                    <div>
+                      <div className="text-sm font-semibold text-white/70 mb-2.5">
+                        Are you pregnant or breastfeeding? <span className="text-white/35 font-normal">(required)</span>
+                      </div>
+                      <OptionGrid cols={3}>
+                        {([{ v: 'no', label: 'No', desc: '' }, { v: 'pregnant', label: 'Pregnant', desc: 'Specialist referral' }, { v: 'breastfeeding', label: 'Breastfeeding', desc: 'Specialist referral' }] as const).map((o) => (
+                          <Option key={o.v} selected={a.pregnancy === o.v} onClick={() => set('pregnancy', o.v)}
+                            label={o.label} desc={o.desc} />
+                        ))}
+                      </OptionGrid>
+                    </div>
+
+                    <div>
+                      <div className="text-sm font-semibold text-white/70 mb-2.5">Are you trying to conceive?</div>
+                      <OptionGrid cols={2}>
+                        <Option selected={a.tryingToConceive === false} onClick={() => set('tryingToConceive', false)} label="No" />
+                        <Option selected={a.tryingToConceive === true} onClick={() => set('tryingToConceive', true)} label="Yes" desc="Specialist referral" />
+                      </OptionGrid>
+                    </div>
+                  </>
+                )}
+
+                {/* Hard-stop referral — no plan, no paywall; change an answer if tapped by mistake */}
+                {hardStopReason(a) && (
+                  <p className="text-sm text-amber-200 bg-amber-400/10 border border-amber-300/30 rounded-xl px-4 py-3" role="alert">
+                    {hardStopReason(a)}
+                  </p>
+                )}
+              </div>
             )}
 
             {step === 14 && (
@@ -884,14 +1065,8 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
             {step === 22 && (
               <MultiGrid
                 options={CONDITION_OPTS}
-                selected={a.deepScan?.conditions ?? []}
-                onToggle={(v) => {
-                  const cur = a.deepScan?.conditions ?? [];
-                  const nextArr = cur.includes(v as typeof CONDITION_OPTS[number]['v']) ? cur.filter((x) => x !== v) : [...cur, v];
-                  set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), conditions: nextArr as typeof cur });
-                }}
-                onSkip={() => set('deepScan', { ...(a.deepScan ?? EMPTY_DEEP_SCAN), conditions: [] })}
-                skipLabel="Skip — prefer not to share"
+                selected={a.conditions ?? a.deepScan?.conditions ?? []}
+                onToggle={(v) => toggleCondition(v as ConditionSign)}
               />
             )}
 
@@ -941,6 +1116,9 @@ export default function OnboardingQuestionnaire({ onComplete, onExit, submitting
                     ))}
                   </div>
                 </motion.div>
+                {referral && (
+                  <p className="mt-4 text-sm text-amber-200 bg-amber-400/10 border border-amber-300/30 rounded-xl px-4 py-3" role="alert">{referral}</p>
+                )}
                 {/* contact — powers the emailed plan + personalization */}
                 <ContactCard a={a} set={set} />
                 {/* endowment recap — the user sees exactly what they architected */}
@@ -1135,8 +1313,8 @@ function MultiGrid({ options, selected, onToggle, onSkip, skipLabel }: {
   options: readonly { v: string; label: string; icon?: string; desc?: string }[];
   selected: readonly string[];
   onToggle: (v: string) => void;
-  onSkip: () => void;
-  skipLabel: string;
+  onSkip?: () => void;
+  skipLabel?: string;
 }) {
   return (
     <>
@@ -1146,10 +1324,12 @@ function MultiGrid({ options, selected, onToggle, onSkip, skipLabel }: {
             emoji={o.icon} label={o.label} desc={o.desc} multi />
         ))}
       </OptionGrid>
-      <button onClick={onSkip}
-        className="mt-4 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
-        {skipLabel}
-      </button>
+      {onSkip && skipLabel && (
+        <button onClick={onSkip}
+          className="mt-4 text-sm text-white/40 hover:text-[#C8F169] transition-colors underline underline-offset-4">
+          {skipLabel}
+        </button>
+      )}
     </>
   );
 }
@@ -1203,8 +1383,8 @@ function CountryPicker({ value, onChange }: { value: string; onChange: (v: strin
   );
 }
 
-function NumberField({ value, onChange, suffix, min, max, step = 1 }: {
-  value: number; onChange: (v: number) => void; suffix: string; min: number; max: number; step?: number;
+function NumberField({ value, onChange, suffix, min, max, step = 1, placeholder }: {
+  value: number; onChange: (v: number) => void; suffix: string; min: number; max: number; step?: number; placeholder?: string;
 }) {
   // tap-to-type: the big number IS the input (numeric keyboard on mobile).
   // Sliders proved too imprecise on phones — steppers remain for nudging.
@@ -1218,7 +1398,8 @@ function NumberField({ value, onChange, suffix, min, max, step = 1 }: {
     <div className="god-panel rounded-2xl p-5 text-center">
       <input
         type="text" inputMode="decimal" autoComplete="off"
-        value={draft ?? String(value)}
+        value={draft ?? (value ? String(value) : '')}
+        placeholder={placeholder ?? suffix}
         onChange={(e) => setDraft(e.target.value.replace(/[^\d.]/g, ''))}
         onBlur={(e) => commit(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
@@ -1228,10 +1409,10 @@ function NumberField({ value, onChange, suffix, min, max, step = 1 }: {
       <div className="text-white/40 text-xs uppercase tracking-widest mt-1">{suffix} — type or tap ±</div>
       <div className="flex items-center justify-center gap-4 mt-4">
         <Button variant="outline" size="icon" aria-label={`Decrease ${suffix}`}
-          onClick={() => onChange(Math.max(min, +(value - step).toFixed(1)))}
+          onClick={() => onChange(value ? Math.max(min, +(value - step).toFixed(1)) : 0)}
           className="rounded-full border-white/15 text-white/70 bg-transparent hover:bg-white/5 hover:text-white h-12 w-12 text-xl">−</Button>
         <Button variant="outline" size="icon" aria-label={`Increase ${suffix}`}
-          onClick={() => onChange(Math.min(max, +(value + step).toFixed(1)))}
+          onClick={() => onChange(value ? Math.min(max, +(value + step).toFixed(1)) : min)}
           className="rounded-full border-white/15 text-white/70 bg-transparent hover:bg-white/5 hover:text-white h-12 w-12 text-xl">+</Button>
       </div>
       <div className="text-[10px] text-white/25 mt-3 tabular-nums">{min}–{max} {suffix}</div>

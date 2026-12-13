@@ -9,6 +9,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import PwaRegister from "@/components/ai-diet/PwaRegister";
 import { AUDIT_GATE_COUNT } from "@/lib/audit-meta";
+import Link from "next/link";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,9 +29,9 @@ const spaceGrotesk = Space_Grotesk({
 
 const SITE_URL = 'https://platearchitect.com';
 const SITE_NAME = 'Plate Architect';
-const TITLE = 'Plate Architect — AI-Audited 7-Day Meal Plans From Your Local Foods';
+const TITLE = 'PlateArchitect — 7-Day Meal Plans From Your Local Foods, Checked 29 Ways';
 const DESCRIPTION =
-  'Answer 24 questions and get a NASM-standard 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then verified by a 29-gate AI audit before you see it. Founder Annual Rs 14,900 per year (71% off the standard Rs 51,800), Lifetime Rs 68,705 once, Monthly Rs 3,280. Offer ends 31 December 2026.';
+  'Answer 24 questions and get a 7-day meal plan built from foods actually sold in your country — synced to live weather and your energy, mood and recovery signals, then run through 29 published automated checks before you see it. Founder Annual Rs 14,900 per year (71% off the standard Rs 51,800), Lifetime Rs 68,705 once, Monthly Rs 3,280. Founder Year-End Special ends 31 December 2026, 23:59 Colombo time.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   keywords: [
     'AI diet plan', 'AI meal planner', 'personalized meal plan', '7-day meal plan',
-    'NASM nutrition', 'macro tracker', 'audited diet plan', 'local foods meal plan',
+    'macro tracker', 'checked meal plan', 'local foods meal plan', 'Sri Lanka meal plan',
     'weather-synced nutrition', 'meal plan app', 'AI nutrition coach',
   ],
   authors: [{ name: SITE_NAME }],
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: 'Plate Architect — AI-audited meal plans from your local foods',
     description:
-      "AI meal plans from foods actually sold in your country — weather-synced, NASM-standard, and audited by 29 gates before you see a single meal. Founder pricing locked for life.",
+      "AI meal plans from foods actually sold in your country — weather-synced and run through 29 published automated checks before you see a single meal. Founder Annual Rs 14,900/year, renewal locked while continuous; special ends 31 December 2026, 23:59 Colombo time.",
     locale: 'en_US',
     images: [
       {
@@ -95,7 +96,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Plate Architect — AI-audited meal plans from your local foods',
     description:
-      "NASM-standard 7-day plans, weather-synced, built from your country's foods — verified by a 29-gate AI audit before delivery.",
+      "7-day plans from your country's foods, weather-synced and run through 29 published automated checks before delivery. Founder Annual Rs 14,900/year until 31 December 2026, 23:59 Colombo time.",
     images: ['/og-banner.jpg'],
   },
   category: 'health',
@@ -115,32 +116,35 @@ const JSON_LD = JSON.stringify([
     offers: [
       {
         '@type': 'Offer',
-        name: 'Founder Membership',
-        price: '9.99',
-        priceCurrency: 'USD',
-        category: 'monthly subscription',
-        url: `${SITE_URL}/#pricing`,
-      },
-      {
-        '@type': 'Offer',
-        name: 'Champion Annual',
-        price: '79.00',
-        priceCurrency: 'USD',
+        name: 'Founder Annual',
+        price: '14900',
+        priceCurrency: 'LKR',
         category: 'annual subscription',
+        description: 'Rs 14,900 per year (71% off the standard Rs 51,800 per year); renewal locked at Rs 14,900 while the subscription stays continuous. Founder Year-End Special ends 31 December 2026, 23:59 Colombo time. 30-day money-back guarantee from activation.',
         url: `${SITE_URL}/#pricing`,
       },
       {
         '@type': 'Offer',
-        name: 'Lifetime Founding Architect',
-        price: '299.00',
-        priceCurrency: 'USD',
+        name: 'Monthly',
+        price: '3280',
+        priceCurrency: 'LKR',
+        category: 'monthly subscription',
+        description: 'Rs 3,280 per month, renewing monthly until cancelled. 30-day money-back guarantee from activation.',
+        url: `${SITE_URL}/#pricing`,
+      },
+      {
+        '@type': 'Offer',
+        name: 'Lifetime',
+        price: '68705',
+        priceCurrency: 'LKR',
         category: 'one-time',
+        description: 'Rs 68,705 once for the product lifetime of PlateArchitect. 30-day money-back guarantee from activation.',
         url: `${SITE_URL}/#pricing`,
       },
     ],
     featureList: [
       '7-day AI meal plans from local foods',
-      `${AUDIT_GATE_COUNT}-gate deterministic audit + adversarial AI review`,
+      `${AUDIT_GATE_COUNT} published automated checks + AI review (see /checks)`,
       'Live weather-synced food picks',
       '8-signal Deep Health Scan',
       'Meal swap with automatic re-audit',
@@ -208,6 +212,36 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON_LD }}
         />
         {children}
+        {/* Seller-identity footer — server-rendered on every page.
+            Owner-default seller block (13 Dec 2026) — LEGAL TO CONFIRM the
+            contracting entity (GENIUZLAB LTD as operator vs the Sri Lanka
+            support / bank-transfer recipient) before ads. */}
+        <footer className="border-t border-white/10 bg-[#07180F] px-4 py-8 text-center text-xs leading-relaxed text-white/55">
+          <p className="mx-auto max-w-3xl">
+            PlateArchitect is operated by GENIUZLAB LTD. Support is provided from Sri Lanka by
+            Geniuzlab, Sampath, Hanegama, Akuressa. Sri Lanka bank transfers are received by Geniuzlab,
+            Sampath Bank Kirulapona. International card payments are processed by Stripe.
+            Card statement: PLATEARCHITECT. WhatsApp{' '}
+            <a href="https://wa.me/94729567777" className="underline underline-offset-2 hover:text-white">+94 72 956 7777</a>
+            {' · '}
+            <a href="mailto:support@platearchitect.com" className="underline underline-offset-2 hover:text-white">support@platearchitect.com</a>
+          </p>
+          <p className="mt-2 text-white/40">Geniuzlab, ‘Sampath’, Hanegama, Akuressa, Sri Lanka</p>
+          <nav aria-label="Legal" className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="/terms" className="underline-offset-2 hover:text-white hover:underline">Terms</Link>
+            <Link href="/privacy" className="underline-offset-2 hover:text-white hover:underline">Privacy</Link>
+            <Link href="/refund" className="underline-offset-2 hover:text-white hover:underline">Refund</Link>
+            <Link href="/contact" className="underline-offset-2 hover:text-white hover:underline">Contact</Link>
+            <Link href="/disclaimer" className="underline-offset-2 hover:text-white hover:underline">Disclaimer</Link>
+            <Link href="/checks" className="underline-offset-2 hover:text-white hover:underline">How your plan is checked</Link>
+          </nav>
+          <p className="mx-auto mt-4 max-w-3xl text-white/35">
+            Meal plans are AI-generated general nutrition information for adults 18+, not medical
+            advice, diagnosis or treatment. Founder Annual Rs 14,900/year (standard Rs 51,800),
+            Monthly Rs 3,280/month, Lifetime Rs 68,705 once — Founder Year-End Special ends
+            31 December 2026, 23:59 Colombo time. 30-day money-back guarantee from activation.
+          </p>
+        </footer>
         <PwaRegister />
         <Toaster richColors position="top-right" theme="dark" />
       </body>

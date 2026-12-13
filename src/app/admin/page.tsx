@@ -253,7 +253,7 @@ export default function AdminPage() {
                 )}
                 <div className="mt-6 border-t border-white/10 pt-4">
                   <h4 className="mb-1 text-xs font-bold uppercase tracking-wider text-white/50">Founder flash window — start & deadline (Asia/Colombo clock)</h4>
-                  <p className="mb-2 text-[11px] leading-relaxed text-white/35">Arm/re-arm the රු14,900 lifetime window WITHOUT a redeploy. Both boundaries gate display AND checkout fail-closed. Empty = fall back to the LAUNCH_STARTS_AT / LAUNCH_ENDS_AT deploy vars (absent = no window).</p>
+                  <p className="mb-2 text-[11px] leading-relaxed text-white/35">Arm/re-arm the Founder Annual window WITHOUT a redeploy. Both boundaries gate display AND checkout fail-closed. Empty = fall back to the LAUNCH_STARTS_AT / LAUNCH_ENDS_AT deploy vars (absent = no window).</p>
                   <div className="flex flex-col gap-2">
                     <div className="flex flex-col sm:flex-row gap-2">
                       <Input
@@ -765,8 +765,8 @@ function UserDrawer({ d, onClose, onAction }: { d: Record<string, unknown>; onCl
             <select value={bankPlan} onChange={(e) => setBankPlan(e.target.value)} aria-label="Bank plan"
               className="h-9 rounded-xl bg-white/5 border border-white/10 px-2 text-xs">
               <option value="launch">launch · 4543¢ (රු14,900)</option>
-              <option value="lifetime">lifetime · 29900¢ ($299)</option>
-              <option value="monthly">monthly · 999¢ ($9.99)</option>
+              <option value="lifetime">lifetime · Rs 68,705</option>
+              <option value="monthly">monthly · Rs 3,280</option>
               <option value="runner">runner · 302¢ (රු990)</option>
             </select>
             <Button variant="outline" onClick={() => { onAction(id, 'bank_pending', bankPlan); }}

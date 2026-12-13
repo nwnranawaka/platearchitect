@@ -102,16 +102,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         create: {
           profileId: id, provider: 'bank', method: 'bank', amountCents, status,
           sessionRef: `bank:${plan}`,
-          currency: 'usd',
+          currency: 'lkr',
         },
         update: { provider: 'bank', method: 'bank', amountCents, status, sessionRef: `bank:${plan}` },
       });
 
       if (status === 'paid' && !p.isPaid) {
-        await db.profile.update({ where: { id }, data: { isPaid: true } });
+        await db.profile.update({ where: { id }, data: { isPaid: true, planTier: plan, subscriptionStatus: 'active', currentPeriodEnd: plan === 'annual' ? new Date(Date.now() + 365*864e5) : plan === 'monthly' ? new Date(Date.now() + 30*864e5) : null, guaranteeEndsAt: new Date(Date.now() + 30*864e5) } });
         if (plan === 'lifetime') await claimLifetimeSeat().catch(() => {});
         else if (plan === 'monthly') await claimSpot().catch(() => {});
-        if (plan === 'launch') await emitFounderActivationOnce(id);
+        await emitFounderActivationOnce(id).catch(() => {});
         await sendReceiptForPlan(id, plan);
       }
       if (status !== 'paid' && p.isPaid && (action === 'bank_reject')) {

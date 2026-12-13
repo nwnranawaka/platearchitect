@@ -5,7 +5,7 @@
 // Resend (records are in docs/deploy-cloudflare.md §6).
 // ─────────────────────────────────────────────────────────────
 import { db } from '@/lib/db';
-import { getScarcity } from './scarcity';
+import { OFFER } from './pricing';
 
 const RESEND_API = 'https://api.resend.com/emails';
 const FROM = 'Plate Architect <hello@platearchitect.com>';
@@ -102,25 +102,29 @@ export async function verifyUnsubToken(token: string): Promise<string | null> {
 export interface ReceiptData {
   name: string;
   email: string;
-  planName: string;      // offer display name (region-aware)
-  priceLabel: string;    // region-aware displayed price ("රු 14,900" / "$299")
-  chargeNote?: string;   // LK honesty line ("charged in USD ≈ $45.43")
-  cadence: string;       // "once · never pay again" | "/month"
+  planName: string;      // e.g. "Founder Annual"
+  priceLabel: string;    // charged LKR label, e.g. "Rs 14,900"
+  chargeNote?: string;   // optional extra line
+  cadence: string;       // "/year" | "/month" | "once"
+  renewalNote?: string;  // verbatim renewal copy from pricing.ts
+  guaranteeNote?: string;
 }
 
 export function receiptEmail(d: ReceiptData): { subject: string; html: string } {
   const once = d.cadence.includes('once');
+  const billing = once ? 'one-time' : d.cadence.includes('year') ? 'yearly' : 'monthly';
   return {
-    subject: `Your Plate Architect receipt — ${d.planName} (${d.priceLabel})`,
+    subject: `Your PlateArchitect receipt — ${d.planName} (${d.priceLabel})`,
     html: layout({
       preheader: `${d.planName} confirmed — your plan is unlocked.`,
       title: `Payment received, ${esc(d.name)}.`,
       bodyHtml: `
         <p><strong style="color:#C8F169;">${esc(d.planName)}</strong> is confirmed and your app is fully unlocked — every module, every future update${once ? ', forever' : ''}.</p>
-        ${statRow([['Plan', esc(d.planName)], ['Amount', esc(d.priceLabel)], ['Billing', once ? 'one-time' : 'monthly']])}
+        ${statRow([['Plan', esc(d.planName)], ['Amount', esc(d.priceLabel)], ['Billing', billing]])}
+        ${d.renewalNote ? `<p style="margin-top:14px;">${esc(d.renewalNote)}</p>` : ''}
         ${d.chargeNote ? `<p style="color:#8b9099;font-size:12px;margin-top:14px;">${esc(d.chargeNote)}</p>` : ''}
         <p style="margin-top:16px;">You can re-download your plan anytime, from any device — sign in with this email and your app restores itself.</p>
-        <p style="color:#8b9099;font-size:12px;">${once ? 'One-time purchase — you will never be charged again. ' : 'Cancel anytime in one tap. '}30-day money-back guarantee: reply to this email and we will make it right.</p>`,
+        <p style="color:#8b9099;font-size:12px;">${esc(d.guaranteeNote ?? OFFER.guaranteeCopy)}</p>`,
       ctaLabel: 'Open my plan →',
       ctaUrl: SITE,
       email: d.email,
@@ -195,17 +199,21 @@ export function welcomeEmail(d: WelcomeData): { subject: string; html: string } 
 export interface PitchData {
   name: string; email: string; goal: string; diet: string; city: string;
   kcal: number; protein: number; auditPassed: number; auditTotal: number;
-  seatsLeft: number; founderPrice: string;
+  /** @deprecated seat counters are retired; accepted and ignored. */
+  seatsLeft?: number;
+  /** @deprecated prices come from pricing.ts; accepted and ignored. */
+  founderPrice?: string;
 }
 
 export function pitchEmail(d: PitchData, variant: 'paywall' | 'winback' = 'paywall'): { subject: string; html: string } {
   const winback = variant === 'winback';
+  const annual = OFFER.plans.annual;
   return {
     subject: winback
-      ? `${d.name}, we kept your ${d.kcal} kcal plan safe — founder price still locked`
+      ? `${d.name}, we kept your ${d.kcal} kcal plan safe — Founder Annual is still open`
       : `${d.name}, your plan passed ${d.auditPassed}/${d.auditTotal} audit gates — here's what's still locked`,
     html: layout({
-      preheader: `${d.seatsLeft} founding seats left at $${d.founderPrice}/mo — locked for life.`,
+      preheader: `Founder Annual ${annual.priceLabel}/year (standard Rs ${annual.standardLkr.toLocaleString('en-US')}/year) until ${OFFER.endsAtLabel}.`,
       title: winback ? `Your plan isn't going anywhere, ${esc(d.name)}.` : `One step left, ${esc(d.name)}.`,
       bodyHtml: `
         <p>You architected something real: a <strong style="color:#ffffff;">${d.kcal} kcal, ${d.protein}g-protein</strong> plan for ${esc(d.goal.replace('_', ' ').toLowerCase())}, built from local ${esc(d.city)} foods, weather-synced, and verified by ${d.auditPassed}/${d.auditTotal} independent audit gates.</p>
@@ -215,9 +223,10 @@ export function pitchEmail(d: PitchData, variant: 'paywall' | 'winback' = 'paywa
           <li style="margin-bottom:6px;">One-tap meal swaps — every swap re-audited against your macros</li>
           <li style="margin-bottom:6px;">Your daily coach — briefs, streaks, hydration, photo logging</li>
         </ul>
-        <p><strong style="color:#C8F169;">Founder price: $${d.founderPrice}/mo — locked for life</strong> (list $29). Only <strong style="color:#C8F169;">${d.seatsLeft} founding seats</strong> remain. 30-day money-back guarantee, cancel in one tap.</p>`,
-      ctaLabel: winback ? 'Unlock my plan — $9.99/mo founder →' : 'Unlock my plan →',
-      ctaUrl: SITE,
+        <p><strong style="color:#C8F169;">Founder Annual: ${annual.priceLabel}/year</strong> (standard Rs ${annual.standardLkr.toLocaleString('en-US')}/year) until ${OFFER.endsAtLabel}. ${esc(annual.renewalCopy)}</p>
+        <p style="color:#8b9099;font-size:12px;">${esc(OFFER.guaranteeCopy)} Lifetime (Rs ${OFFER.plans.lifetime.lkr.toLocaleString('en-US')} once) and Monthly (Rs ${OFFER.plans.monthly.lkr.toLocaleString('en-US')}/month) are also available at checkout.</p>`,
+      ctaLabel: winback ? `Unlock my plan — Founder Annual ${annual.priceLabel}/yr →` : 'Unlock my plan →',
+      ctaUrl: `${SITE}/?plan=annual#pricing`,
       email: d.email,
     }),
   };
